@@ -1,0 +1,104 @@
+import json
+import random
+
+import pytest
+
+from vtf.factory import generate
+from vtf.generators import QA, REGISTRY
+from vtf.grading import grade
+from vtf.util import read_jsonl
+
+
+@pytest.fixture(scope="module")
+def dataset(tmp_path_factory):
+    out = tmp_path_factory.mktemp("ds")
+    generate(str(out), 70, seed=123, quiet=True)
+    return out
+
+
+def test_generation_is_byte_deterministic(dataset, tmp_path):
+    generate(str(tmp_path), 70, seed=123, quiet=True)
+    a = json.loads((dataset / "manifest.json").read_text())
+    b = json.loads((tmp_path / "manifest.json").read_text())
+    assert a["tasks_sha256"] == b["tasks_sha256"]
+    assert a["images"] == b["images"]
+
+
+def test_different_seed_gives_different_data(dataset, tmp_path):
+    generate(str(tmp_path), 70, seed=124, quiet=True)
+    a = json.loads((dataset / "manifest.json").read_text())
+    b = json.loads((tmp_path / "manifest.json").read_text())
+    assert set(a["images"].values()).isdisjoint(b["images"].values())
+
+
+def test_every_task_reverifies_from_pixels(dataset):
+    for t in read_jsonl(dataset / "tasks.jsonl"):
+        gen = REGISTRY[t["generator"]]
+        qa = QA(t["qtype"], t["question"], t["answer"], t["answer_type"], t["skills"], t["tolerance"],
+                t["choices"], t["qa_meta"])
+        assert gen.verify(str(dataset / t["image"]), t["params"], t["render_meta"], qa).ok, t["id"]
+
+
+def test_no_duplicate_images(dataset):
+    tasks = read_jsonl(dataset / "tasks.jsonl")
+    assert len({t["image_sha256"] for t in tasks}) == len(tasks)
+
+
+def test_oracle_answers_grade_correct(dataset):
+    for t in read_jsonl(dataset / "tasks.jsonl"):
+        assert grade(t, json.dumps({"answer": t["answer"]}))[0], t["id"]
+
+
+@pytest.mark.parametrize("level", [3, 7])
+@pytest.mark.parametrize("name", sorted(REGISTRY))
+def test_verifier_catches_wrong_answers(name, level, tmp_path):
+    """Corrupt the stored answer: the independent pixel path must disagree."""
+    gen = REGISTRY[name]
+    caught = checked = 0
+    for s in range(15):
+        rng = random.Random(s)
+        try:
+            p = gen.sample(rng, level)
+        except ValueError:
+            continue
+        path = str(tmp_path / f"{s}.png")
+        meta = gen.render(p, path)
+        for qa in gen.questions(p, meta, rng):
+            if gen.ambiguity(p, meta, qa) or not gen.verify(path, p, meta, qa).ok:
+                continue
+            if qa.answer_type == "bool":
+                qa.answer = not qa.answer
+            elif qa.answer_type in ("int", "float"):
+                qa.answer = qa.answer + max(3, 3 * qa.tolerance)
+            elif qa.answer_type == "time":
+                h, m = map(int, qa.answer.split(":"))
+                qa.answer = f"{h % 12 + 1}:{m:02d}"
+            elif qa.answer_type == "enum":
+                others = [c for c in (qa.choices or []) if c != qa.answer]
+                if not others:
+                    continue
+                qa.answer = others[0]
+            checked += 1
+            caught += not gen.verify(path, p, meta, qa).ok
+    assert checked > 0 and caught == checked
+
+
+def test_bar_chart_rejects_indistinguishable_bars():
+    gen = REGISTRY["bar_chart"]
+    p = {"values": [100, 99, 20], "categories": ["A", "B", "C"]}
+    meta = {"px_per_unit": 1.0}
+    qa = QA("argmax", "", "A", "enum", [], meta={"args": {}})
+    assert gen.ambiguity(p, meta, qa)
+
+
+def test_clock_rejects_overlapping_hands():
+    gen = REGISTRY["clock"]
+    p = {"hour": 12, "minute": 1, "difficulty": 3}
+    assert gen.ambiguity(p, {}, QA("read_time", "", "12:01", "time", []))
+
+
+def test_clock_rejects_hand_swappable_times():
+    """9:24 and 4:47 put the hands in the same two places; with near-equal hands that is unanswerable."""
+    gen = REGISTRY["clock"]
+    assert gen.ambiguity({"hour": 9, "minute": 24, "difficulty": 7}, {}, QA("read_time", "", "9:24", "time", []))
+    assert not gen.ambiguity({"hour": 9, "minute": 24, "difficulty": 3}, {}, QA("read_time", "", "9:24", "time", []))

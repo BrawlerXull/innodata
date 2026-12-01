@@ -1,0 +1,220 @@
+"""Model adapters. Every adapter takes (image_path, prompt, task) and returns the raw reply text.
+
+Offline baselines (``oracle``, ``random``) need no keys and let the whole pipeline run anywhere.
+API adapters read their credentials from the environment and import their SDK lazily, so only
+the SDKs you actually use need to be installed.
+"""
+from __future__ import annotations
+
+import base64
+import json
+import os
+import random
+import re
+import urllib.request
+
+from vtf.util import derive_seed
+
+
+def _b64(path: str) -> str:
+    with open(path, "rb") as f:
+        return base64.standard_b64encode(f.read()).decode()
+
+
+class Model:
+    name = "base"
+
+    def __init__(self, model_id: str | None = None, effort: str | None = None):
+        self.model_id = model_id
+        self.effort = effort
+
+    @property
+    def key(self) -> str:
+        parts = [self.name] + [p for p in (self.model_id, self.effort) if p]
+        return re.sub(r"[^A-Za-z0-9_.-]+", "_", "-".join(parts))
+
+    def answer(self, image_path: str, prompt: str, task: dict) -> str:
+        raise NotImplementedError
+
+
+class Oracle(Model):
+    """Returns the ground truth. Accuracy must be 100%; anything lower is a grader bug."""
+    name = "oracle"
+
+    def answer(self, image_path, prompt, task):
+        return json.dumps({"answer": task["answer"]})
+
+
+class RandomGuess(Model):
+    """Chance baseline: guesses using only the answer type (never looks at the gold answer)."""
+    name = "random"
+
+    def answer(self, image_path, prompt, task):
+        rng = random.Random(derive_seed("random-baseline", task["id"]))
+        at = task["answer_type"]
+        if at == "bool":
+            a = rng.random() < 0.5
+        elif at == "enum":
+            a = rng.choice(task["choices"])
+        elif at == "time":
+            a = f"{rng.randint(1, 12)}:{rng.randrange(60):02d}"
+        elif at == "int":
+            a = rng.randint(0, 12)
+        else:
+            hi = task.get("render_meta", {}).get("axis_max", 100)
+            a = round(rng.uniform(0, hi), 1)
+        return json.dumps({"answer": a})
+
+
+class Claude(Model):
+    name = "claude"
+
+    def __init__(self, model_id=None, effort=None):
+        super().__init__(model_id or "claude-opus-5-5", effort)
+        import anthropic
+
+        self.client = anthropic.Anthropic(max_retries=4)
+
+    def answer(self, image_path, prompt, task):
+        kwargs = {}
+        if self.effort:
+            kwargs["output_config"] = {"effort": self.effort}
+        resp = self.client.beta.messages.create(
+            model=self.model_id,
+            max_tokens=16000,
+            betas=["server-side-fallback-2026-07-01"],
+            fallbacks="default",
+            messages=[{"role": "user", "content": [
+                {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": _b64(image_path)}},
+                {"type": "text", "text": prompt},
+            ]}],
+            **kwargs,
+        )
+        if resp.stop_reason == "refusal":
+            return "[refusal]"
+        return "".join(b.text for b in resp.content if b.type == "text")
+
+
+class OpenAIChat(Model):
+    name = "openai"
+
+    def __init__(self, model_id=None, effort=None):
+        if not model_id:
+            raise SystemExit("--model-id is required for openai (e.g. the vision model you have access to)")
+        super().__init__(model_id, effort)
+        from openai import OpenAI
+
+        self.client = OpenAI()
+
+    def answer(self, image_path, prompt, task):
+        resp = self.client.chat.completions.create(model=self.model_id, messages=[{"role": "user", "content": [
+            {"type": "text", "text": prompt},
+            {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{_b64(image_path)}"}},
+        ]}])
+        return resp.choices[0].message.content or ""
+
+
+class Gemini(Model):
+    name = "gemini"
+
+    def __init__(self, model_id=None, effort=None):
+        if not model_id:
+            raise SystemExit("--model-id is required for gemini")
+        super().__init__(model_id, effort)
+        from google import genai
+
+        self.client = genai.Client()
+
+    def answer(self, image_path, prompt, task):
+        from google.genai import types
+
+        with open(image_path, "rb") as f:
+            img = f.read()
+        resp = self.client.models.generate_content(
+            model=self.model_id, contents=[types.Part.from_bytes(data=img, mime_type="image/png"), prompt])
+        return resp.text or ""
+
+
+class Ollama(Model):
+    """Local open-weight VLMs (e.g. qwen2.5vl, llava) via an Ollama server."""
+    name = "ollama"
+
+    def __init__(self, model_id=None, effort=None):
+        if not model_id:
+            raise SystemExit("--model-id is required for ollama (e.g. qwen2.5vl:7b)")
+        super().__init__(model_id, effort)
+        self.host = os.environ.get("OLLAMA_HOST", "http://localhost:11434")
+
+    def answer(self, image_path, prompt, task):
+        body = json.dumps({"model": self.model_id, "prompt": prompt, "images": [_b64(image_path)],
+                           "stream": False, "options": {"temperature": 0}}).encode()
+        req = urllib.request.Request(f"{self.host}/api/generate", data=body,
+                                     headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=300) as r:
+            return json.loads(r.read())["response"]
+
+
+class ClaudeCode(Model):
+    """Claude via the local Claude Code CLI (`claude -p`), using your Claude Code login: no API key.
+
+    Isolation: each image is copied alone into a fresh temp directory, which is the CLI's working
+    directory, and only the Read tool is allowed, so the model cannot see tasks.jsonl or answers.
+    Note: answers come from Claude *inside the Claude Code harness* (its system prompt and tools),
+    not from a bare API call.
+    """
+    name = "claude-code"
+
+    DENY = "Bash Edit Write Glob Grep WebFetch WebSearch Agent NotebookEdit Skill"
+
+    def answer(self, image_path, prompt, task):
+        import shutil
+        import subprocess
+        import tempfile
+
+        if not shutil.which("claude"):
+            raise RuntimeError("`claude` CLI not found on PATH")
+        with tempfile.TemporaryDirectory(prefix="vtf-cc-") as d:
+            shutil.copy(image_path, os.path.join(d, "image.png"))
+            full = ("Use the Read tool to view the image file image.png in the current directory, "
+                    "then answer. Do not use any other files.\n\n" + prompt)
+            cmd = ["claude", "-p", full, "--allowedTools", "Read", "--disallowedTools", self.DENY,
+                   "--output-format", "stream-json", "--verbose", "--no-session-persistence"]
+            if self.model_id:
+                cmd += ["--model", self.model_id]
+            proc = subprocess.run(cmd, cwd=d, stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                                  timeout=600)
+        if proc.returncode != 0:
+            raise RuntimeError(f"claude exited {proc.returncode}: {proc.stderr[-400:] or proc.stdout[-400:]}")
+        tools, out = [], None
+        for line in proc.stdout.splitlines():
+            try:
+                ev = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if ev.get("type") == "assistant":
+                tools += [{"name": b["name"], "input": b.get("input", {})}
+                          for b in ev["message"]["content"] if b.get("type") == "tool_use"]
+            elif ev.get("type") == "result":
+                out = ev
+        if out is None or out.get("is_error"):
+            raise RuntimeError(f"claude error: {str((out or {}).get('result'))[:400]}")
+        # integrity audit: the only file the model may open is its own copy of the image
+        def own_image(fp: str) -> bool:  # relative "image.png" resolves inside the temp dir (the CLI's cwd)
+            return fp in ("image.png", "./image.png") or (
+                fp.endswith("/image.png") and os.path.basename(os.path.dirname(fp)).startswith("vtf-cc-"))
+
+        leaks = [t for t in tools if not (t["name"] == "Read" and own_image(str(t["input"].get("file_path", ""))))]
+        if leaks:
+            raise RuntimeError(f"isolation breach, unexpected tool use: {leaks}")
+        meta = {"cost_usd": out.get("total_cost_usd"), "models": sorted(out.get("modelUsage", {})),
+                "tool_calls": tools, "permission_denials": out.get("permission_denials", [])}
+        return out.get("result", ""), meta
+
+
+MODELS = {m.name: m for m in (Oracle, RandomGuess, Claude, ClaudeCode, OpenAIChat, Gemini, Ollama)}
+
+
+def make_model(name: str, model_id: str | None = None, effort: str | None = None) -> Model:
+    if name not in MODELS:
+        raise SystemExit(f"unknown model {name!r}; choose from {sorted(MODELS)}")
+    return MODELS[name](model_id, effort)
