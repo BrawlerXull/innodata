@@ -1,0 +1,336 @@
+{"attempt": 0, "difficulty": 5, "generator": "shapes", "qtype": "largest_color", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 29, "stage": "ambiguity"}
+{"attempt": 0, "derived": "None", "difficulty": 5, "generator": "clock", "qtype": "mirror_minutes", "reason": "expected 1 minute-hand run, got 2", "slot": 30, "stage": "verify", "stored": "53"}
+{"attempt": 0, "derived": "None", "difficulty": 5, "generator": "clock", "qtype": "mirror_time", "reason": "expected 1 minute-hand run, got 2", "slot": 30, "stage": "verify", "stored": "'1:53'"}
+{"attempt": 0, "difficulty": 5, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 30, "stage": "no_valid_question"}
+{"attempt": 0, "difficulty": 6, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 36, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "clock", "qtype": "minutes_past", "reason": "hands could be swapped (another valid time)", "slot": 37, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "clock", "qtype": "read_time", "reason": "hands could be swapped (another valid time)", "slot": 37, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 37, "stage": "no_valid_question"}
+{"attempt": 0, "difficulty": 7, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 43, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 7, "generator": "clock", "qtype": "mirror_time", "reason": "hour and minute hands overlap", "slot": 44, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 7, "generator": "clock", "qtype": "mirror_minutes", "reason": "hour and minute hands overlap", "slot": 44, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 7, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 44, "stage": "no_valid_question"}
+{"attempt": 0, "difficulty": 3, "generator": "clock", "qtype": "hour", "reason": "hour and minute hands overlap", "slot": 65, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 3, "generator": "clock", "qtype": "read_time", "reason": "hour and minute hands overlap", "slot": 65, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 3, "generator": "clock", "qtype": "minutes_past", "reason": "hour and minute hands overlap", "slot": 65, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 3, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 65, "stage": "no_valid_question"}
+{"attempt": 0, "difficulty": 5, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 78, "stage": "ambiguity"}
+{"attempt": 0, "derived": "[5, 1, 3, 0, 2, 0]", "difficulty": 5, "generator": "wires", "qtype": "trace", "reason": "traced mapping differs from scene", "slot": 83, "stage": "verify", "stored": "'6'"}
+{"attempt": 0, "derived": "[5, 1, 3, 0, 2, 0]", "difficulty": 5, "generator": "wires", "qtype": "trace_reverse", "reason": "traced mapping differs from scene", "slot": 83, "stage": "verify", "stored": "'A'"}
+{"attempt": 0, "difficulty": 5, "generator": "wires", "reason": "all questions ambiguous or unverified", "slot": 83, "stage": "no_valid_question"}
+{"attempt": 0, "difficulty": 6, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 85, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "clock", "qtype": "minutes_past", "reason": "hour and minute hands overlap", "slot": 86, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "clock", "qtype": "read_time", "reason": "hour and minute hands overlap", "slot": 86, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 86, "stage": "no_valid_question"}
+{"attempt": 0, "derived": "[0, 0, 1, 0, 1, 3, 2]", "difficulty": 6, "generator": "wires", "qtype": "trace_reverse", "reason": "traced mapping differs from scene", "slot": 90, "stage": "verify", "stored": "'C'"}
+{"attempt": 0, "derived": "[0, 0, 1, 0, 1, 3, 2]", "difficulty": 6, "generator": "wires", "qtype": "trace", "reason": "traced mapping differs from scene", "slot": 90, "stage": "verify", "stored": "'5'"}
+{"attempt": 0, "difficulty": 6, "generator": "wires", "reason": "all questions ambiguous or unverified", "slot": 90, "stage": "no_valid_question"}
+{"attempt": 0, "difficulty": 7, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 92, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 1, "generator": "clock", "qtype": "hour", "reason": "hour and minute hands overlap", "slot": 100, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 1, "generator": "clock", "qtype": "minutes_past", "reason": "hour and minute hands overlap", "slot": 100, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 1, "generator": "clock", "qtype": "read_time", "reason": "hour and minute hands overlap", "slot": 100, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 1, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 100, "stage": "no_valid_question"}
+{"attempt": 0, "difficulty": 2, "generator": "shapes", "qtype": "largest_color", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 106, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 3, "generator": "wires", "reason": "could not route wire without shallow crossings", "slot": 118, "stage": "sample"}
+{"attempt": 1, "difficulty": 3, "generator": "wires", "reason": "could not route wire without shallow crossings", "slot": 118, "stage": "sample"}
+{"attempt": 2, "difficulty": 3, "generator": "wires", "reason": "could not route wire without shallow crossings", "slot": 118, "stage": "sample"}
+{"attempt": 3, "difficulty": 3, "generator": "wires", "reason": "could not route wire without shallow crossings", "slot": 118, "stage": "sample"}
+{"attempt": 4, "difficulty": 3, "generator": "wires", "reason": "could not route wire without shallow crossings", "slot": 118, "stage": "sample"}
+{"attempt": 0, "difficulty": 5, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 127, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 5, "generator": "clock", "qtype": "hour", "reason": "hour hand almost at next hour", "slot": 128, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 134, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 7, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 141, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 7, "generator": "clock", "qtype": "read_time", "reason": "hands could be swapped (another valid time)", "slot": 142, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 7, "generator": "clock", "qtype": "minutes_past", "reason": "hands could be swapped (another valid time)", "slot": 142, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 7, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 142, "stage": "no_valid_question"}
+{"attempt": 1, "derived": "None", "difficulty": 7, "generator": "clock", "qtype": "mirror_time", "reason": "expected 1 minute-hand run, got 2", "slot": 142, "stage": "verify", "stored": "'2:59'"}
+{"attempt": 1, "derived": "None", "difficulty": 7, "generator": "clock", "qtype": "mirror_minutes", "reason": "expected 1 minute-hand run, got 2", "slot": 142, "stage": "verify", "stored": "59"}
+{"attempt": 1, "difficulty": 7, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 142, "stage": "no_valid_question"}
+{"attempt": 2, "difficulty": 7, "generator": "clock", "qtype": "mirror_time", "reason": "hour and minute hands overlap", "slot": 142, "stage": "ambiguity"}
+{"attempt": 2, "difficulty": 7, "generator": "clock", "qtype": "mirror_minutes", "reason": "hour and minute hands overlap", "slot": 142, "stage": "ambiguity"}
+{"attempt": 2, "difficulty": 7, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 142, "stage": "no_valid_question"}
+{"attempt": 3, "difficulty": 7, "generator": "clock", "qtype": "mirror_time", "reason": "hour and minute hands overlap", "slot": 142, "stage": "ambiguity"}
+{"attempt": 3, "difficulty": 7, "generator": "clock", "qtype": "mirror_minutes", "reason": "hour and minute hands overlap", "slot": 142, "stage": "ambiguity"}
+{"attempt": 3, "difficulty": 7, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 142, "stage": "no_valid_question"}
+{"attempt": 4, "difficulty": 7, "generator": "clock", "qtype": "read_time", "reason": "hands could be swapped (another valid time)", "slot": 142, "stage": "ambiguity"}
+{"attempt": 4, "difficulty": 7, "generator": "clock", "qtype": "minutes_past", "reason": "hands could be swapped (another valid time)", "slot": 142, "stage": "ambiguity"}
+{"attempt": 4, "difficulty": 7, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 142, "stage": "no_valid_question"}
+{"attempt": 0, "difficulty": 1, "generator": "shapes", "qtype": "largest_color", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 148, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 2, "generator": "shapes", "qtype": "largest_color", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 155, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 5, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 176, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 5, "generator": "clock", "qtype": "mirror_minutes", "reason": "hour and minute hands overlap", "slot": 177, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 5, "generator": "clock", "qtype": "mirror_time", "reason": "hour and minute hands overlap", "slot": 177, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 5, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 177, "stage": "no_valid_question"}
+{"attempt": 0, "difficulty": 6, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 183, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "clock", "qtype": "minutes_past", "reason": "hands could be swapped (another valid time)", "slot": 184, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "clock", "qtype": "read_time", "reason": "hands could be swapped (another valid time)", "slot": 184, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 184, "stage": "no_valid_question"}
+{"attempt": 1, "difficulty": 6, "generator": "clock", "qtype": "read_time", "reason": "hands could be swapped (another valid time)", "slot": 184, "stage": "ambiguity"}
+{"attempt": 1, "difficulty": 6, "generator": "clock", "qtype": "minutes_past", "reason": "hands could be swapped (another valid time)", "slot": 184, "stage": "ambiguity"}
+{"attempt": 1, "difficulty": 6, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 184, "stage": "no_valid_question"}
+{"attempt": 2, "difficulty": 6, "generator": "clock", "qtype": "mirror_time", "reason": "hands could be swapped (another valid time)", "slot": 184, "stage": "ambiguity"}
+{"attempt": 2, "difficulty": 6, "generator": "clock", "qtype": "mirror_minutes", "reason": "hands could be swapped (another valid time)", "slot": 184, "stage": "ambiguity"}
+{"attempt": 2, "difficulty": 6, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 184, "stage": "no_valid_question"}
+{"attempt": 3, "difficulty": 6, "generator": "clock", "qtype": "mirror_time", "reason": "hands could be swapped (another valid time)", "slot": 184, "stage": "ambiguity"}
+{"attempt": 3, "difficulty": 6, "generator": "clock", "qtype": "mirror_minutes", "reason": "hands could be swapped (another valid time)", "slot": 184, "stage": "ambiguity"}
+{"attempt": 3, "difficulty": 6, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 184, "stage": "no_valid_question"}
+{"attempt": 4, "difficulty": 6, "generator": "clock", "qtype": "minutes_past", "reason": "hands could be swapped (another valid time)", "slot": 184, "stage": "ambiguity"}
+{"attempt": 4, "difficulty": 6, "generator": "clock", "qtype": "read_time", "reason": "hands could be swapped (another valid time)", "slot": 184, "stage": "ambiguity"}
+{"attempt": 4, "difficulty": 6, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 184, "stage": "no_valid_question"}
+{"attempt": 5, "difficulty": 6, "generator": "clock", "qtype": "read_time", "reason": "hands could be swapped (another valid time)", "slot": 184, "stage": "ambiguity"}
+{"attempt": 5, "difficulty": 6, "generator": "clock", "qtype": "minutes_past", "reason": "hands could be swapped (another valid time)", "slot": 184, "stage": "ambiguity"}
+{"attempt": 5, "difficulty": 6, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 184, "stage": "no_valid_question"}
+{"attempt": 0, "derived": "[3, 6, 4, 2, 1, 3, 0]", "difficulty": 6, "generator": "wires", "qtype": "trace_reverse", "reason": "traced mapping differs from scene", "slot": 188, "stage": "verify", "stored": "'D'"}
+{"attempt": 0, "derived": "[3, 6, 4, 2, 1, 3, 0]", "difficulty": 6, "generator": "wires", "qtype": "trace", "reason": "traced mapping differs from scene", "slot": 188, "stage": "verify", "stored": "'3'"}
+{"attempt": 0, "difficulty": 6, "generator": "wires", "reason": "all questions ambiguous or unverified", "slot": 188, "stage": "no_valid_question"}
+{"attempt": 0, "difficulty": 7, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 190, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 1, "generator": "shapes", "qtype": "largest_color", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 197, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 3, "generator": "shapes", "qtype": "largest_color", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 211, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 3, "generator": "wires", "reason": "could not route wire without shallow crossings", "slot": 216, "stage": "sample"}
+{"attempt": 0, "difficulty": 5, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 225, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 5, "generator": "shapes", "qtype": "largest_color", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 225, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "bar_chart", "qtype": "above_average", "reason": "a bar ends within 4px of the mean", "slot": 231, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "clock", "qtype": "minutes_past", "reason": "hands could be swapped (another valid time)", "slot": 233, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "clock", "qtype": "read_time", "reason": "hands could be swapped (another valid time)", "slot": 233, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 233, "stage": "no_valid_question"}
+{"attempt": 1, "difficulty": 6, "generator": "clock", "qtype": "minutes_past", "reason": "hands could be swapped (another valid time)", "slot": 233, "stage": "ambiguity"}
+{"attempt": 1, "difficulty": 6, "generator": "clock", "qtype": "read_time", "reason": "hands could be swapped (another valid time)", "slot": 233, "stage": "ambiguity"}
+{"attempt": 1, "difficulty": 6, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 233, "stage": "no_valid_question"}
+{"attempt": 0, "difficulty": 7, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 239, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 7, "generator": "clock", "qtype": "minutes_past", "reason": "hands could be swapped (another valid time)", "slot": 240, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 7, "generator": "clock", "qtype": "read_time", "reason": "hands could be swapped (another valid time)", "slot": 240, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 7, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 240, "stage": "no_valid_question"}
+{"attempt": 0, "difficulty": 7, "generator": "table", "qtype": "argmax_sum", "reason": "tie in combined score", "slot": 242, "stage": "ambiguity"}
+{"attempt": 0, "derived": "[4, 0, 1, 7, 3, 2, 5, 1]", "difficulty": 7, "generator": "wires", "qtype": "trace", "reason": "traced mapping differs from scene", "slot": 244, "stage": "verify", "stored": "'8'"}
+{"attempt": 0, "derived": "[4, 0, 1, 7, 3, 2, 5, 1]", "difficulty": 7, "generator": "wires", "qtype": "trace_reverse", "reason": "traced mapping differs from scene", "slot": 244, "stage": "verify", "stored": "'D'"}
+{"attempt": 0, "difficulty": 7, "generator": "wires", "reason": "all questions ambiguous or unverified", "slot": 244, "stage": "no_valid_question"}
+{"attempt": 0, "difficulty": 5, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 274, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 5, "generator": "shapes", "qtype": "largest_color", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 274, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 281, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "clock", "qtype": "minutes_past", "reason": "hands could be swapped (another valid time)", "slot": 282, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "clock", "qtype": "read_time", "reason": "hands could be swapped (another valid time)", "slot": 282, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 282, "stage": "no_valid_question"}
+{"attempt": 0, "derived": "[3, 1, 5, 1, 0, 2, 4]", "difficulty": 6, "generator": "wires", "qtype": "trace", "reason": "traced mapping differs from scene", "slot": 286, "stage": "verify", "stored": "'2'"}
+{"attempt": 0, "derived": "[3, 1, 5, 1, 0, 2, 4]", "difficulty": 6, "generator": "wires", "qtype": "trace_reverse", "reason": "traced mapping differs from scene", "slot": 286, "stage": "verify", "stored": "'B'"}
+{"attempt": 0, "difficulty": 6, "generator": "wires", "reason": "all questions ambiguous or unverified", "slot": 286, "stage": "no_valid_question"}
+{"attempt": 1, "derived": "[6, 2, 4, 5, 0, 5, 1]", "difficulty": 6, "generator": "wires", "qtype": "trace_reverse", "reason": "traced mapping differs from scene", "slot": 286, "stage": "verify", "stored": "'C'"}
+{"attempt": 1, "derived": "[6, 2, 4, 5, 0, 5, 1]", "difficulty": 6, "generator": "wires", "qtype": "trace", "reason": "traced mapping differs from scene", "slot": 286, "stage": "verify", "stored": "'5'"}
+{"attempt": 1, "difficulty": 6, "generator": "wires", "reason": "all questions ambiguous or unverified", "slot": 286, "stage": "no_valid_question"}
+{"attempt": 2, "derived": "[5, 4, 2, 1, 4, 0, 0]", "difficulty": 6, "generator": "wires", "qtype": "trace", "reason": "traced mapping differs from scene", "slot": 286, "stage": "verify", "stored": "'2'"}
+{"attempt": 2, "derived": "[5, 4, 2, 1, 4, 0, 0]", "difficulty": 6, "generator": "wires", "qtype": "trace_reverse", "reason": "traced mapping differs from scene", "slot": 286, "stage": "verify", "stored": "'D'"}
+{"attempt": 2, "difficulty": 6, "generator": "wires", "reason": "all questions ambiguous or unverified", "slot": 286, "stage": "no_valid_question"}
+{"attempt": 0, "difficulty": 7, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 288, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 3, "generator": "wires", "reason": "could not route wire without shallow crossings", "slot": 314, "stage": "sample"}
+{"attempt": 0, "difficulty": 5, "generator": "bar_chart", "qtype": "above_average", "reason": "a bar ends within 4px of the mean", "slot": 322, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 330, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 7, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 337, "stage": "ambiguity"}
+{"attempt": 0, "derived": "[5, 5, 7, 3, 6, 5, 4, 0]", "difficulty": 7, "generator": "wires", "qtype": "trace", "reason": "traced mapping differs from scene", "slot": 342, "stage": "verify", "stored": "'7'"}
+{"attempt": 0, "derived": "[5, 5, 7, 3, 6, 5, 4, 0]", "difficulty": 7, "generator": "wires", "qtype": "trace_reverse", "reason": "traced mapping differs from scene", "slot": 342, "stage": "verify", "stored": "'E'"}
+{"attempt": 0, "difficulty": 7, "generator": "wires", "reason": "all questions ambiguous or unverified", "slot": 342, "stage": "no_valid_question"}
+{"attempt": 1, "derived": "[3, 6, 0, 2, 1, 6, 4, 3]", "difficulty": 7, "generator": "wires", "qtype": "trace_reverse", "reason": "traced mapping differs from scene", "slot": 342, "stage": "verify", "stored": "'H'"}
+{"attempt": 1, "derived": "[3, 6, 0, 2, 1, 6, 4, 3]", "difficulty": 7, "generator": "wires", "qtype": "trace", "reason": "traced mapping differs from scene", "slot": 342, "stage": "verify", "stored": "'4'"}
+{"attempt": 1, "difficulty": 7, "generator": "wires", "reason": "all questions ambiguous or unverified", "slot": 342, "stage": "no_valid_question"}
+{"attempt": 0, "difficulty": 3, "generator": "shapes", "qtype": "more_than", "reason": "tie between shape counts", "slot": 358, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 4, "generator": "shapes", "qtype": "more_than", "reason": "tie between shape counts", "slot": 365, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 379, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 7, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 386, "stage": "ambiguity"}
+{"attempt": 0, "derived": "[4, 3, 7, 2, 6, 6, 1, 5]", "difficulty": 7, "generator": "wires", "qtype": "trace_reverse", "reason": "traced mapping differs from scene", "slot": 391, "stage": "verify", "stored": "'G'"}
+{"attempt": 0, "derived": "[4, 3, 7, 2, 6, 6, 1, 5]", "difficulty": 7, "generator": "wires", "qtype": "trace", "reason": "traced mapping differs from scene", "slot": 391, "stage": "verify", "stored": "'2'"}
+{"attempt": 0, "difficulty": 7, "generator": "wires", "reason": "all questions ambiguous or unverified", "slot": 391, "stage": "no_valid_question"}
+{"attempt": 1, "derived": "[1, 6, 5, 3, 2, 7, 4, 6]", "difficulty": 7, "generator": "wires", "qtype": "trace_reverse", "reason": "traced mapping differs from scene", "slot": 391, "stage": "verify", "stored": "'D'"}
+{"attempt": 1, "derived": "[1, 6, 5, 3, 2, 7, 4, 6]", "difficulty": 7, "generator": "wires", "qtype": "trace", "reason": "traced mapping differs from scene", "slot": 391, "stage": "verify", "stored": "'4'"}
+{"attempt": 1, "difficulty": 7, "generator": "wires", "reason": "all questions ambiguous or unverified", "slot": 391, "stage": "no_valid_question"}
+{"attempt": 0, "difficulty": 1, "generator": "clock", "qtype": "hour", "reason": "hour and minute hands overlap", "slot": 394, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 1, "generator": "clock", "qtype": "minutes_past", "reason": "hour and minute hands overlap", "slot": 394, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 1, "generator": "clock", "qtype": "read_time", "reason": "hour and minute hands overlap", "slot": 394, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 1, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 394, "stage": "no_valid_question"}
+{"attempt": 0, "difficulty": 2, "generator": "bar_chart", "reason": "could not sample separated values", "slot": 399, "stage": "sample"}
+{"attempt": 0, "difficulty": 3, "generator": "clock", "qtype": "hour", "reason": "hour and minute hands overlap", "slot": 408, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 3, "generator": "clock", "qtype": "minutes_past", "reason": "hour and minute hands overlap", "slot": 408, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 3, "generator": "clock", "qtype": "read_time", "reason": "hour and minute hands overlap", "slot": 408, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 3, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 408, "stage": "no_valid_question"}
+{"attempt": 0, "difficulty": 4, "generator": "shapes", "qtype": "largest_color", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 414, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 5, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 421, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 5, "generator": "shapes", "qtype": "largest_color", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 421, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 428, "stage": "ambiguity"}
+{"attempt": 0, "derived": "[3, 5, 2, 0, 6, 6, 4]", "difficulty": 6, "generator": "wires", "qtype": "trace_reverse", "reason": "traced mapping differs from scene", "slot": 433, "stage": "verify", "stored": "'F'"}
+{"attempt": 0, "derived": "[3, 5, 2, 0, 6, 6, 4]", "difficulty": 6, "generator": "wires", "qtype": "trace", "reason": "traced mapping differs from scene", "slot": 433, "stage": "verify", "stored": "'2'"}
+{"attempt": 0, "difficulty": 6, "generator": "wires", "reason": "all questions ambiguous or unverified", "slot": 433, "stage": "no_valid_question"}
+{"attempt": 1, "derived": "[6, 3, 4, 1, 4, 0, 2]", "difficulty": 6, "generator": "wires", "qtype": "trace_reverse", "reason": "traced mapping differs from scene", "slot": 433, "stage": "verify", "stored": "'D'"}
+{"attempt": 1, "derived": "[6, 3, 4, 1, 4, 0, 2]", "difficulty": 6, "generator": "wires", "qtype": "trace", "reason": "traced mapping differs from scene", "slot": 433, "stage": "verify", "stored": "'2'"}
+{"attempt": 1, "difficulty": 6, "generator": "wires", "reason": "all questions ambiguous or unverified", "slot": 433, "stage": "no_valid_question"}
+{"attempt": 0, "difficulty": 7, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 435, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 4, "generator": "shapes", "qtype": "more_than", "reason": "tie between shape counts", "slot": 463, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 5, "generator": "bar_chart", "qtype": "count_above", "reason": "a bar ends within 4px of the threshold", "slot": 469, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "clock", "qtype": "read_time", "reason": "hour and minute hands overlap", "slot": 478, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "clock", "qtype": "minutes_past", "reason": "hour and minute hands overlap", "slot": 478, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 478, "stage": "no_valid_question"}
+{"attempt": 1, "difficulty": 6, "generator": "clock", "qtype": "read_time", "reason": "hour and minute hands overlap", "slot": 478, "stage": "ambiguity"}
+{"attempt": 1, "difficulty": 6, "generator": "clock", "qtype": "minutes_past", "reason": "hour and minute hands overlap", "slot": 478, "stage": "ambiguity"}
+{"attempt": 1, "difficulty": 6, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 478, "stage": "no_valid_question"}
+{"attempt": 2, "difficulty": 6, "generator": "clock", "qtype": "read_time", "reason": "hands could be swapped (another valid time)", "slot": 478, "stage": "ambiguity"}
+{"attempt": 2, "difficulty": 6, "generator": "clock", "qtype": "minutes_past", "reason": "hands could be swapped (another valid time)", "slot": 478, "stage": "ambiguity"}
+{"attempt": 2, "difficulty": 6, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 478, "stage": "no_valid_question"}
+{"attempt": 0, "difficulty": 7, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 484, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 2, "generator": "clock", "qtype": "hour", "reason": "hour and minute hands overlap", "slot": 499, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 2, "generator": "clock", "qtype": "minutes_past", "reason": "hour and minute hands overlap", "slot": 499, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 2, "generator": "clock", "qtype": "read_time", "reason": "hour and minute hands overlap", "slot": 499, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 2, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 499, "stage": "no_valid_question"}
+{"attempt": 0, "difficulty": 5, "generator": "bar_chart", "qtype": "above_average", "reason": "a bar ends within 4px of the mean", "slot": 518, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 5, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 519, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 5, "generator": "shapes", "qtype": "largest_color", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 519, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "bar_chart", "qtype": "above_average", "reason": "a bar ends within 4px of the mean", "slot": 525, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 526, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 7, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 533, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 7, "generator": "clock", "qtype": "minutes_past", "reason": "hands could be swapped (another valid time)", "slot": 534, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 7, "generator": "clock", "qtype": "read_time", "reason": "hands could be swapped (another valid time)", "slot": 534, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 7, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 534, "stage": "no_valid_question"}
+{"attempt": 1, "difficulty": 7, "generator": "clock", "qtype": "mirror_time", "reason": "hands could be swapped (another valid time)", "slot": 534, "stage": "ambiguity"}
+{"attempt": 1, "difficulty": 7, "generator": "clock", "qtype": "mirror_minutes", "reason": "hands could be swapped (another valid time)", "slot": 534, "stage": "ambiguity"}
+{"attempt": 1, "difficulty": 7, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 534, "stage": "no_valid_question"}
+{"attempt": 0, "derived": "[5, 7, 4, 0, 1, 2, 6, 2]", "difficulty": 7, "generator": "wires", "qtype": "trace_reverse", "reason": "traced mapping differs from scene", "slot": 538, "stage": "verify", "stored": "'C'"}
+{"attempt": 0, "derived": "[5, 7, 4, 0, 1, 2, 6, 2]", "difficulty": 7, "generator": "wires", "qtype": "trace", "reason": "traced mapping differs from scene", "slot": 538, "stage": "verify", "stored": "'5'"}
+{"attempt": 0, "difficulty": 7, "generator": "wires", "reason": "all questions ambiguous or unverified", "slot": 538, "stage": "no_valid_question"}
+{"attempt": 1, "derived": "[6, 2, 5, 1, 4, 7, 0, 0]", "difficulty": 7, "generator": "wires", "qtype": "trace", "reason": "traced mapping differs from scene", "slot": 538, "stage": "verify", "stored": "'5'"}
+{"attempt": 1, "derived": "[6, 2, 5, 1, 4, 7, 0, 0]", "difficulty": 7, "generator": "wires", "qtype": "trace_reverse", "reason": "traced mapping differs from scene", "slot": 538, "stage": "verify", "stored": "'E'"}
+{"attempt": 1, "difficulty": 7, "generator": "wires", "reason": "all questions ambiguous or unverified", "slot": 538, "stage": "no_valid_question"}
+{"attempt": 0, "difficulty": 3, "generator": "shapes", "qtype": "largest_color", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 554, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 3, "generator": "wires", "reason": "could not route wire without shallow crossings", "slot": 559, "stage": "sample"}
+{"attempt": 0, "derived": "[4, 0, 0, 1, 3]", "difficulty": 4, "generator": "wires", "qtype": "trace", "reason": "traced mapping differs from scene", "slot": 566, "stage": "verify", "stored": "'4'"}
+{"attempt": 0, "derived": "[4, 0, 0, 1, 3]", "difficulty": 4, "generator": "wires", "qtype": "trace_reverse", "reason": "traced mapping differs from scene", "slot": 566, "stage": "verify", "stored": "'E'"}
+{"attempt": 0, "difficulty": 4, "generator": "wires", "reason": "all questions ambiguous or unverified", "slot": 566, "stage": "no_valid_question"}
+{"attempt": 0, "difficulty": 5, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 568, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 575, "stage": "ambiguity"}
+{"attempt": 0, "derived": "[5, 6, 2, 4, 6, 3, 0]", "difficulty": 6, "generator": "wires", "qtype": "trace", "reason": "traced mapping differs from scene", "slot": 580, "stage": "verify", "stored": "'3'"}
+{"attempt": 0, "derived": "[5, 6, 2, 4, 6, 3, 0]", "difficulty": 6, "generator": "wires", "qtype": "trace_reverse", "reason": "traced mapping differs from scene", "slot": 580, "stage": "verify", "stored": "'C'"}
+{"attempt": 0, "difficulty": 6, "generator": "wires", "reason": "all questions ambiguous or unverified", "slot": 580, "stage": "no_valid_question"}
+{"attempt": 0, "difficulty": 7, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 582, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 7, "generator": "clock", "qtype": "mirror_time", "reason": "hands could be swapped (another valid time)", "slot": 583, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 7, "generator": "clock", "qtype": "mirror_minutes", "reason": "hands could be swapped (another valid time)", "slot": 583, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 7, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 583, "stage": "no_valid_question"}
+{"attempt": 1, "difficulty": 7, "generator": "clock", "qtype": "mirror_time", "reason": "hour and minute hands overlap", "slot": 583, "stage": "ambiguity"}
+{"attempt": 1, "difficulty": 7, "generator": "clock", "qtype": "mirror_minutes", "reason": "hour and minute hands overlap", "slot": 583, "stage": "ambiguity"}
+{"attempt": 1, "difficulty": 7, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 583, "stage": "no_valid_question"}
+{"attempt": 0, "derived": "[0, 5, 4, 2, 5, 6, 1, 7]", "difficulty": 7, "generator": "wires", "qtype": "trace_reverse", "reason": "traced mapping differs from scene", "slot": 587, "stage": "verify", "stored": "'A'"}
+{"attempt": 0, "derived": "[0, 5, 4, 2, 5, 6, 1, 7]", "difficulty": 7, "generator": "wires", "qtype": "trace", "reason": "traced mapping differs from scene", "slot": 587, "stage": "verify", "stored": "'1'"}
+{"attempt": 0, "difficulty": 7, "generator": "wires", "reason": "all questions ambiguous or unverified", "slot": 587, "stage": "no_valid_question"}
+{"attempt": 0, "difficulty": 3, "generator": "wires", "reason": "could not route wire without shallow crossings", "slot": 608, "stage": "sample"}
+{"attempt": 1, "difficulty": 3, "generator": "wires", "reason": "could not route wire without shallow crossings", "slot": 608, "stage": "sample"}
+{"attempt": 0, "difficulty": 5, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 617, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 624, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 7, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 631, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 1, "generator": "shapes", "qtype": "largest_color", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 638, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 2, "generator": "shapes", "qtype": "largest_color", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 645, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 3, "generator": "shapes", "qtype": "largest_color", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 652, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 3, "generator": "wires", "reason": "could not route wire without shallow crossings", "slot": 657, "stage": "sample"}
+{"attempt": 1, "difficulty": 3, "generator": "wires", "reason": "could not route wire without shallow crossings", "slot": 657, "stage": "sample"}
+{"attempt": 2, "difficulty": 3, "generator": "wires", "reason": "could not route wire without shallow crossings", "slot": 657, "stage": "sample"}
+{"attempt": 3, "difficulty": 3, "generator": "wires", "reason": "could not route wire without shallow crossings", "slot": 657, "stage": "sample"}
+{"attempt": 0, "difficulty": 4, "generator": "shapes", "qtype": "largest_color", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 659, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 7, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 680, "stage": "ambiguity"}
+{"attempt": 0, "derived": "[1, 4, 7, 6, 2, 3, 0, 7]", "difficulty": 7, "generator": "wires", "qtype": "trace_reverse", "reason": "traced mapping differs from scene", "slot": 685, "stage": "verify", "stored": "'G'"}
+{"attempt": 0, "derived": "[1, 4, 7, 6, 2, 3, 0, 7]", "difficulty": 7, "generator": "wires", "qtype": "trace", "reason": "traced mapping differs from scene", "slot": 685, "stage": "verify", "stored": "'1'"}
+{"attempt": 0, "difficulty": 7, "generator": "wires", "reason": "all questions ambiguous or unverified", "slot": 685, "stage": "no_valid_question"}
+{"attempt": 1, "derived": "[5, 0, 0, 6, 4, 2, 3, 7]", "difficulty": 7, "generator": "wires", "qtype": "trace_reverse", "reason": "traced mapping differs from scene", "slot": 685, "stage": "verify", "stored": "'C'"}
+{"attempt": 1, "derived": "[5, 0, 0, 6, 4, 2, 3, 7]", "difficulty": 7, "generator": "wires", "qtype": "trace", "reason": "traced mapping differs from scene", "slot": 685, "stage": "verify", "stored": "'1'"}
+{"attempt": 1, "difficulty": 7, "generator": "wires", "reason": "all questions ambiguous or unverified", "slot": 685, "stage": "no_valid_question"}
+{"attempt": 0, "difficulty": 1, "generator": "shapes", "qtype": "largest_color", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 687, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 2, "generator": "shapes", "qtype": "largest_color", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 694, "stage": "ambiguity"}
+{"attempt": 0, "derived": "[0, 0, 4, 1, 2]", "difficulty": 4, "generator": "wires", "qtype": "trace_reverse", "reason": "traced mapping differs from scene", "slot": 713, "stage": "verify", "stored": "'A'"}
+{"attempt": 0, "derived": "[0, 0, 4, 1, 2]", "difficulty": 4, "generator": "wires", "qtype": "trace", "reason": "traced mapping differs from scene", "slot": 713, "stage": "verify", "stored": "'1'"}
+{"attempt": 0, "difficulty": 4, "generator": "wires", "reason": "all questions ambiguous or unverified", "slot": 713, "stage": "no_valid_question"}
+{"attempt": 0, "difficulty": 5, "generator": "bar_chart", "qtype": "above_average", "reason": "a bar ends within 4px of the mean", "slot": 714, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 5, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 715, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 722, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "clock", "qtype": "read_time", "reason": "hands could be swapped (another valid time)", "slot": 723, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "clock", "qtype": "minutes_past", "reason": "hands could be swapped (another valid time)", "slot": 723, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 723, "stage": "no_valid_question"}
+{"attempt": 1, "difficulty": 6, "generator": "clock", "qtype": "mirror_minutes", "reason": "hands could be swapped (another valid time)", "slot": 723, "stage": "ambiguity"}
+{"attempt": 1, "difficulty": 6, "generator": "clock", "qtype": "mirror_time", "reason": "hands could be swapped (another valid time)", "slot": 723, "stage": "ambiguity"}
+{"attempt": 1, "difficulty": 6, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 723, "stage": "no_valid_question"}
+{"attempt": 2, "difficulty": 6, "generator": "clock", "qtype": "mirror_minutes", "reason": "hands could be swapped (another valid time)", "slot": 723, "stage": "ambiguity"}
+{"attempt": 2, "difficulty": 6, "generator": "clock", "qtype": "mirror_time", "reason": "hands could be swapped (another valid time)", "slot": 723, "stage": "ambiguity"}
+{"attempt": 2, "difficulty": 6, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 723, "stage": "no_valid_question"}
+{"attempt": 3, "difficulty": 6, "generator": "clock", "qtype": "read_time", "reason": "hour and minute hands overlap", "slot": 723, "stage": "ambiguity"}
+{"attempt": 3, "difficulty": 6, "generator": "clock", "qtype": "minutes_past", "reason": "hour and minute hands overlap", "slot": 723, "stage": "ambiguity"}
+{"attempt": 3, "difficulty": 6, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 723, "stage": "no_valid_question"}
+{"attempt": 0, "difficulty": 7, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 729, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 3, "generator": "wires", "reason": "could not route wire without shallow crossings", "slot": 755, "stage": "sample"}
+{"attempt": 1, "difficulty": 3, "generator": "wires", "reason": "could not route wire without shallow crossings", "slot": 755, "stage": "sample"}
+{"attempt": 2, "difficulty": 3, "generator": "wires", "reason": "could not route wire without shallow crossings", "slot": 755, "stage": "sample"}
+{"attempt": 0, "derived": "[1, 3, 0, 4, 4]", "difficulty": 4, "generator": "wires", "qtype": "trace_reverse", "reason": "traced mapping differs from scene", "slot": 762, "stage": "verify", "stored": "'D'"}
+{"attempt": 0, "derived": "[1, 3, 0, 4, 4]", "difficulty": 4, "generator": "wires", "qtype": "trace", "reason": "traced mapping differs from scene", "slot": 762, "stage": "verify", "stored": "'5'"}
+{"attempt": 0, "difficulty": 4, "generator": "wires", "reason": "all questions ambiguous or unverified", "slot": 762, "stage": "no_valid_question"}
+{"attempt": 0, "derived": "[4, 4, 3, 5, 1, 2]", "difficulty": 5, "generator": "wires", "qtype": "trace_reverse", "reason": "traced mapping differs from scene", "slot": 769, "stage": "verify", "stored": "'B'"}
+{"attempt": 0, "derived": "[4, 4, 3, 5, 1, 2]", "difficulty": 5, "generator": "wires", "qtype": "trace", "reason": "traced mapping differs from scene", "slot": 769, "stage": "verify", "stored": "'1'"}
+{"attempt": 0, "difficulty": 5, "generator": "wires", "reason": "all questions ambiguous or unverified", "slot": 769, "stage": "no_valid_question"}
+{"attempt": 0, "difficulty": 6, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 771, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "clock", "qtype": "read_time", "reason": "hands could be swapped (another valid time)", "slot": 772, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "clock", "qtype": "minutes_past", "reason": "hands could be swapped (another valid time)", "slot": 772, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 772, "stage": "no_valid_question"}
+{"attempt": 1, "difficulty": 6, "generator": "clock", "qtype": "mirror_minutes", "reason": "hour and minute hands overlap", "slot": 772, "stage": "ambiguity"}
+{"attempt": 1, "difficulty": 6, "generator": "clock", "qtype": "mirror_time", "reason": "hour and minute hands overlap", "slot": 772, "stage": "ambiguity"}
+{"attempt": 1, "difficulty": 6, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 772, "stage": "no_valid_question"}
+{"attempt": 0, "difficulty": 7, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 778, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 7, "generator": "clock", "qtype": "mirror_minutes", "reason": "hands could be swapped (another valid time)", "slot": 779, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 7, "generator": "clock", "qtype": "mirror_time", "reason": "hands could be swapped (another valid time)", "slot": 779, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 7, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 779, "stage": "no_valid_question"}
+{"attempt": 0, "difficulty": 3, "generator": "wires", "reason": "could not route wire without shallow crossings", "slot": 804, "stage": "sample"}
+{"attempt": 1, "difficulty": 3, "generator": "wires", "reason": "could not route wire without shallow crossings", "slot": 804, "stage": "sample"}
+{"attempt": 0, "difficulty": 5, "generator": "bar_chart", "qtype": "above_average", "reason": "a bar ends within 4px of the mean", "slot": 812, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 820, "stage": "ambiguity"}
+{"attempt": 0, "derived": "[6, 1, 4, 2, 4, 0, 3]", "difficulty": 6, "generator": "wires", "qtype": "trace_reverse", "reason": "traced mapping differs from scene", "slot": 825, "stage": "verify", "stored": "'A'"}
+{"attempt": 0, "derived": "[6, 1, 4, 2, 4, 0, 3]", "difficulty": 6, "generator": "wires", "qtype": "trace", "reason": "traced mapping differs from scene", "slot": 825, "stage": "verify", "stored": "'7'"}
+{"attempt": 0, "difficulty": 6, "generator": "wires", "reason": "all questions ambiguous or unverified", "slot": 825, "stage": "no_valid_question"}
+{"attempt": 0, "difficulty": 7, "generator": "bar_chart", "qtype": "above_average", "reason": "a bar ends within 4px of the mean", "slot": 826, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 7, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 827, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 7, "generator": "clock", "qtype": "mirror_time", "reason": "hands could be swapped (another valid time)", "slot": 828, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 7, "generator": "clock", "qtype": "mirror_minutes", "reason": "hands could be swapped (another valid time)", "slot": 828, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 7, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 828, "stage": "no_valid_question"}
+{"attempt": 1, "difficulty": 7, "generator": "clock", "qtype": "read_time", "reason": "hands could be swapped (another valid time)", "slot": 828, "stage": "ambiguity"}
+{"attempt": 1, "difficulty": 7, "generator": "clock", "qtype": "minutes_past", "reason": "hands could be swapped (another valid time)", "slot": 828, "stage": "ambiguity"}
+{"attempt": 1, "difficulty": 7, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 828, "stage": "no_valid_question"}
+{"attempt": 2, "difficulty": 7, "generator": "clock", "qtype": "minutes_past", "reason": "hands could be swapped (another valid time)", "slot": 828, "stage": "ambiguity"}
+{"attempt": 2, "difficulty": 7, "generator": "clock", "qtype": "read_time", "reason": "hands could be swapped (another valid time)", "slot": 828, "stage": "ambiguity"}
+{"attempt": 2, "difficulty": 7, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 828, "stage": "no_valid_question"}
+{"attempt": 3, "difficulty": 7, "generator": "clock", "qtype": "mirror_time", "reason": "hands could be swapped (another valid time)", "slot": 828, "stage": "ambiguity"}
+{"attempt": 3, "difficulty": 7, "generator": "clock", "qtype": "mirror_minutes", "reason": "hands could be swapped (another valid time)", "slot": 828, "stage": "ambiguity"}
+{"attempt": 3, "difficulty": 7, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 828, "stage": "no_valid_question"}
+{"attempt": 0, "derived": "[3, 7, 5, 6, 6, 4, 0, 4]", "difficulty": 7, "generator": "wires", "qtype": "trace", "reason": "traced mapping differs from scene", "slot": 832, "stage": "verify", "stored": "'1'"}
+{"attempt": 0, "derived": "[3, 7, 5, 6, 6, 4, 0, 4]", "difficulty": 7, "generator": "wires", "qtype": "trace_reverse", "reason": "traced mapping differs from scene", "slot": 832, "stage": "verify", "stored": "'G'"}
+{"attempt": 0, "difficulty": 7, "generator": "wires", "reason": "all questions ambiguous or unverified", "slot": 832, "stage": "no_valid_question"}
+{"attempt": 0, "difficulty": 1, "generator": "shapes", "qtype": "largest_color", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 834, "stage": "ambiguity"}
+{"attempt": 0, "derived": "[2, 1, 2, 4, 3]", "difficulty": 4, "generator": "wires", "qtype": "trace", "reason": "traced mapping differs from scene", "slot": 860, "stage": "verify", "stored": "'3'"}
+{"attempt": 0, "derived": "[2, 1, 2, 4, 3]", "difficulty": 4, "generator": "wires", "qtype": "trace_reverse", "reason": "traced mapping differs from scene", "slot": 860, "stage": "verify", "stored": "'C'"}
+{"attempt": 0, "difficulty": 4, "generator": "wires", "reason": "all questions ambiguous or unverified", "slot": 860, "stage": "no_valid_question"}
+{"attempt": 0, "difficulty": 5, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 862, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 869, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 7, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 876, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 3, "generator": "shapes", "qtype": "more_than", "reason": "tie between shape counts", "slot": 897, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 5, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 911, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 918, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "clock", "qtype": "read_time", "reason": "hands could be swapped (another valid time)", "slot": 919, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "clock", "qtype": "minutes_past", "reason": "hands could be swapped (another valid time)", "slot": 919, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 919, "stage": "no_valid_question"}
+{"attempt": 1, "difficulty": 6, "generator": "clock", "qtype": "minutes_past", "reason": "hands could be swapped (another valid time)", "slot": 919, "stage": "ambiguity"}
+{"attempt": 1, "difficulty": 6, "generator": "clock", "qtype": "read_time", "reason": "hands could be swapped (another valid time)", "slot": 919, "stage": "ambiguity"}
+{"attempt": 1, "difficulty": 6, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 919, "stage": "no_valid_question"}
+{"attempt": 0, "difficulty": 7, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 925, "stage": "ambiguity"}
+{"attempt": 0, "derived": "[5, 2, 1, 4, 7, 6, 3, 5]", "difficulty": 7, "generator": "wires", "qtype": "trace_reverse", "reason": "traced mapping differs from scene", "slot": 930, "stage": "verify", "stored": "'C'"}
+{"attempt": 0, "derived": "[5, 2, 1, 4, 7, 6, 3, 5]", "difficulty": 7, "generator": "wires", "qtype": "trace", "reason": "traced mapping differs from scene", "slot": 930, "stage": "verify", "stored": "'2'"}
+{"attempt": 0, "difficulty": 7, "generator": "wires", "reason": "all questions ambiguous or unverified", "slot": 930, "stage": "no_valid_question"}
+{"attempt": 0, "difficulty": 5, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 960, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 967, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "clock", "qtype": "mirror_time", "reason": "hour and minute hands overlap", "slot": 968, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "clock", "qtype": "mirror_minutes", "reason": "hour and minute hands overlap", "slot": 968, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 6, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 968, "stage": "no_valid_question"}
+{"attempt": 0, "difficulty": 7, "generator": "shapes", "qtype": "same_color_as_largest", "reason": "largest shape is not >=25% bigger than the runner-up", "slot": 974, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 7, "generator": "clock", "qtype": "read_time", "reason": "hour and minute hands overlap", "slot": 975, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 7, "generator": "clock", "qtype": "minutes_past", "reason": "hour and minute hands overlap", "slot": 975, "stage": "ambiguity"}
+{"attempt": 0, "difficulty": 7, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 975, "stage": "no_valid_question"}
+{"attempt": 1, "difficulty": 7, "generator": "clock", "qtype": "minutes_past", "reason": "hands could be swapped (another valid time)", "slot": 975, "stage": "ambiguity"}
+{"attempt": 1, "difficulty": 7, "generator": "clock", "qtype": "read_time", "reason": "hands could be swapped (another valid time)", "slot": 975, "stage": "ambiguity"}
+{"attempt": 1, "difficulty": 7, "generator": "clock", "reason": "all questions ambiguous or unverified", "slot": 975, "stage": "no_valid_question"}
+{"attempt": 0, "derived": "[7, 1, 0, 4, 5, 6, 2, 5]", "difficulty": 7, "generator": "wires", "qtype": "trace_reverse", "reason": "traced mapping differs from scene", "slot": 979, "stage": "verify", "stored": "'E'"}
+{"attempt": 0, "derived": "[7, 1, 0, 4, 5, 6, 2, 5]", "difficulty": 7, "generator": "wires", "qtype": "trace", "reason": "traced mapping differs from scene", "slot": 979, "stage": "verify", "stored": "'6'"}
+{"attempt": 0, "difficulty": 7, "generator": "wires", "reason": "all questions ambiguous or unverified", "slot": 979, "stage": "no_valid_question"}

@@ -1,0 +1,22 @@
+{
+  "tasks": 980,
+  "image_hash_mismatches": [],
+  "reverification_failures": [],
+  "reverification_pass_rate": 1.0,
+  "determinism_checked": 50,
+  "determinism_failures": [],
+  "rejected_candidates": 336,
+  "rejected_by_stage": {
+    "ambiguity": 180,
+    "verify": 60,
+    "no_valid_question": 76,
+    "sample": 20
+  },
+  "rejected_by_generator": {
+    "shapes": 73,
+    "clock": 150,
+    "wires": 103,
+    "bar_chart": 9,
+    "table": 1
+  }
+}

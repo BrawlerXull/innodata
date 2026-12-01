@@ -1,0 +1,20 @@
+# Sample outputs
+
+A self-contained sample of a full run (seed 7, 980 verified tasks).
+Regenerate the full run with:
+
+```bash
+python -m vtf demo --out data/demo --n 980 --seed 7
+```
+
+| Path | Contents |
+|---|---|
+| `report/index.html` | HTML report for the **full run**: model results, accuracy by difficulty, validation evidence, variation metrics, failure galleries |
+| `tasks.jsonl` + `images/` | 148 tasks: 2 per generator per level, plus every task a model was evaluated on and every image the report shows (bar_chart 24, clock 24, crowd 26, graph 16, shapes 20, table 16, wires 22) |
+| `results/*.jsonl` | Per-task model results: gold answer, raw reply, parsed answer, correct, tool-call audit. Baselines are trimmed to the sampled tasks |
+| `validation.json` | Full-run validation: pixel re-verification, image hashes, determinism check, rejection counts |
+| `manifest.json` | Full-run manifest: config, environment, SHA-256 of `tasks.jsonl` and of every image |
+| `rejected.jsonl` | Every rejected candidate in the full run, with its stage and reason |
+
+Each task record holds the question, answer, answer type and tolerance, the scene parameters (the ground truth),
+the render calibration, and the independent verification result (`verification.derived`, `verification.detail`).

@@ -1,0 +1,42 @@
+{
+  "tasks": 980,
+  "unique_images": 980,
+  "unique_question_answer_pairs": 773,
+  "unique_question_templates": 40,
+  "near_duplicate_image_pairs": 147,
+  "near_duplicate_rate": 0.00216,
+  "qtype_balance_entropy": {
+    "bar_chart": 1.0,
+    "clock": 0.929,
+    "crowd": 1.0,
+    "graph": 1.0,
+    "shapes": 0.99,
+    "table": 1.0,
+    "wires": 1.0
+  },
+  "difficulty_balance_entropy": 1.0,
+  "bool_true_fraction": 0.479,
+  "skills_covered": [
+    "arithmetic",
+    "chart_reading",
+    "clock_reading",
+    "color",
+    "comparison",
+    "connectivity",
+    "counting",
+    "dense_counting",
+    "filtering",
+    "graph_reasoning",
+    "line_tracing",
+    "lookup",
+    "mirror_reasoning",
+    "misleading_axis",
+    "multi_hop",
+    "ranking",
+    "shape",
+    "size",
+    "spatial",
+    "table_reading",
+    "value_reading"
+  ]
+}

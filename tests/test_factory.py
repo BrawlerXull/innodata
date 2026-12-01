@@ -102,3 +102,14 @@ def test_clock_rejects_hand_swappable_times():
     gen = REGISTRY["clock"]
     assert gen.ambiguity({"hour": 9, "minute": 24, "difficulty": 7}, {}, QA("read_time", "", "9:24", "time", []))
     assert not gen.ambiguity({"hour": 9, "minute": 24, "difficulty": 3}, {}, QA("read_time", "", "9:24", "time", []))
+
+
+def test_export_samples_is_self_contained(dataset, tmp_path):
+    from vtf.export import export_samples
+    from vtf.util import sha256_file
+
+    out = export_samples(str(dataset), str(tmp_path / "samples"), per_cell=1)
+    tasks = read_jsonl(out / "tasks.jsonl")
+    assert tasks and all(sha256_file(out / t["image"]) == t["image_sha256"] for t in tasks)
+    assert {(t["generator"], t["difficulty"]) for t in tasks} == \
+        {(t["generator"], t["difficulty"]) for t in read_jsonl(dataset / "tasks.jsonl")}

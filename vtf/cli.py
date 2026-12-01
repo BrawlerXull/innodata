@@ -36,6 +36,11 @@ def main(argv=None):
     r = sub.add_parser("report", help="build the HTML report")
     r.add_argument("--data", required=True)
 
+    x = sub.add_parser("export", help="export a small self-contained sample of a run (report, evidence, results, images)")
+    x.add_argument("--data", required=True)
+    x.add_argument("--out", default="samples")
+    x.add_argument("--per-cell", type=int, default=2, help="tasks per generator x level to include")
+
     d = sub.add_parser("demo", help="offline end-to-end run: generate, validate, baseline evals, report")
     d.add_argument("--out", default="data/demo")
     d.add_argument("--n", type=int, default=980)
@@ -59,6 +64,9 @@ def main(argv=None):
     elif a.cmd == "report":
         from vtf.report import build_report
         build_report(a.data)
+    elif a.cmd == "export":
+        from vtf.export import export_samples
+        export_samples(a.data, a.out, a.per_cell)
     elif a.cmd == "demo":
         from vtf.evaluate import run_eval
         from vtf.factory import generate

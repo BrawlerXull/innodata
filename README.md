@@ -8,6 +8,15 @@ sample params ─► render PNG ─► ask question ─► ambiguity filter ─�
                                from params)     answer it?)         must agree with the params)
 ```
 
+## Sample outputs
+
+[`samples/`](samples/) holds outputs from the full 980-task run, so nothing needs to be run to see them:
+
+- [`samples/report/index.html`](samples/report/index.html): the report, with model results, accuracy by difficulty, validation evidence, variation metrics and failure galleries.
+- `validation.json`, `manifest.json` and `rejected.jsonl`: the full-run evidence.
+- `results/`: per-task model answers.
+- `tasks.jsonl` and `images/`: 148 example tasks. See [`samples/README.md`](samples/README.md).
+
 ## Quick start
 
 ```bash
@@ -44,6 +53,7 @@ export ANTHROPIC_API_KEY=...
 | `validate --data DIR` | Re-verify every task from its PNG, check image hashes, and regenerate a sample to prove byte-level determinism |
 | `eval --data DIR --model {oracle,random,claude-code,claude,openai,gemini,ollama} [--model-id X]` | Run a model with an on-disk response cache, grade deterministically, write `results/<model>.jsonl` |
 | `report --data DIR` | Variation metrics plus an HTML report: accuracy by generator and difficulty, rejection reasons, failure gallery |
+| `export --data DIR --out samples` | Copy a small self-contained sample (report, validation evidence, model results, about 150 tasks with images) |
 
 ## Generators
 
@@ -131,4 +141,4 @@ All of this is small-sample (40 questions per model) and runs inside the Claude 
 - **Bias controls:** question types are picked least-used-first, and boolean answers are balanced per generator.
 - **Plugins:** a new generator implements `sample / render / questions / ambiguity / verify` (see `vtf/generators/base.py`) and is registered in `vtf/generators/__init__.py`.
 - **Cache:** model responses are cached under `responses/<model>/`, keyed by prompt plus image hash, so re-runs are free and reproducible.
-- **Tests:** `pytest` (41 tests) covers determinism, pixel re-verification, duplicates, grader cases, the ambiguity filters, and that **the verifier rejects deliberately corrupted answers for every generator**.
+- **Tests:** `pytest` (42 tests) covers determinism, pixel re-verification, duplicates, grader cases, the ambiguity filters, and that **the verifier rejects deliberately corrupted answers for every generator**.
