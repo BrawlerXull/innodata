@@ -57,6 +57,11 @@ class BarChart(Generator):
         cats = rng.sample(POOLS[title], n)
         scale = rng.choice([50, 100, 500, 1000] if n <= 6 else [100, 500, 1000])
         lo = max(1, int(scale * 0.05))
+        # levels 6-7: half the charts use a truncated value axis. Values sit in a high band (55-100% of the
+        # scale) and the axis starts just below the smallest, so bar *lengths* badly exaggerate the ratios.
+        truncated = d >= 6 and rng.random() < 0.5
+        if truncated:
+            lo = int(scale * 0.55)
         vals = None
         if d >= 6:  # constructive: guaranteed gaps (rejection sampling is hopeless for ~24 bars)
             g = max(1, math.ceil(gap * scale))
@@ -75,7 +80,7 @@ class BarChart(Generator):
         if vals is None:
             raise ValueError("could not sample separated values")
         # levels 6-7: half the charts use a truncated value axis, which visually exaggerates differences
-        axis_min = int(min(vals) * rng.uniform(0.5, 0.85)) if d >= 6 and rng.random() < 0.5 else 0
+        axis_min = int(min(vals) - (min(vals) - scale * 0.5) * rng.uniform(0.3, 0.9)) if truncated else 0
         multicolor = (d == 1 or rng.random() < 0.3) and n <= len(PALETTE)
         colors = rng.sample(PALETTE, n) if multicolor else [rng.choice(SINGLE)] * n
         return {

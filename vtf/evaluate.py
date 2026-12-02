@@ -19,7 +19,8 @@ def _cache_key(task: dict, prompt: str) -> str:
 
 def run_eval(data_dir: str, model: Model, limit: int | None = None, workers: int = 4,
              generators: list[str] | None = None, difficulties: list[int] | None = None,
-             qtypes: list[str] | None = None, per_qtype: int | None = None) -> dict:
+             qtypes: list[str] | None = None, per_qtype: int | None = None,
+             per_cell: int | None = None) -> dict:
     data = Path(data_dir)
     tasks = read_jsonl(data / "tasks.jsonl")
     if generators:
@@ -33,6 +34,11 @@ def run_eval(data_dir: str, model: Model, limit: int | None = None, workers: int
         for t in sorted(tasks, key=lambda t: (-t["difficulty"], t["id"])):
             by.setdefault((t["generator"], t["qtype"]), []).append(t)
         tasks = sorted((t for v in by.values() for t in v[:per_qtype]), key=lambda t: t["id"])
+    if per_cell:  # stratified sample: the first N tasks of every generator x difficulty cell
+        by = {}
+        for t in sorted(tasks, key=lambda t: t["id"]):
+            by.setdefault((t["generator"], t["difficulty"]), []).append(t)
+        tasks = sorted((t for v in by.values() for t in v[:per_cell]), key=lambda t: t["id"])
     if limit:
         tasks = tasks[:limit]
     cache = data / "responses" / model.key
@@ -79,8 +85,10 @@ def run_eval(data_dir: str, model: Model, limit: int | None = None, workers: int
 
 
 def summarize(results: list[dict], key: str) -> dict:
+    from vtf.stats import fmt_acc
+
     def acc(rows):
-        return round(sum(r["correct"] for r in rows) / len(rows), 4) if rows else None
+        return fmt_acc(sum(r["correct"] for r in rows), len(rows))
 
     by_gen, by_diff = defaultdict(list), defaultdict(list)
     for r in results:

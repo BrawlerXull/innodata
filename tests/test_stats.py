@@ -1,0 +1,25 @@
+import pytest
+
+from vtf.stats import family, mcnemar_exact, wilson
+
+
+def test_wilson_known_values():
+    lo, hi = wilson(8, 10)
+    assert lo == pytest.approx(0.490, abs=1e-3) and hi == pytest.approx(0.943, abs=1e-3)
+
+
+def test_wilson_edges_stay_in_range():
+    assert wilson(0, 10)[0] == 0.0 and wilson(0, 10)[1] > 0.2
+    assert wilson(10, 10)[1] == 1.0 and wilson(10, 10)[0] < 0.8
+
+
+def test_mcnemar_exact():
+    assert mcnemar_exact(0, 6) == pytest.approx(2 / 64)
+    assert mcnemar_exact(3, 3) == 1.0
+    assert mcnemar_exact(0, 0) == 1.0
+
+
+def test_family_routing():
+    assert family({"generator": "crowd", "qtype": "total"}) == "dense counting"
+    assert family({"generator": "clock", "qtype": "mirror_time"}) == "mirror reasoning"
+    assert family({"generator": "bar_chart", "qtype": "argmax"}) == "standard"

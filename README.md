@@ -10,22 +10,30 @@ sample params ─► render PNG ─► ask question ─► ambiguity filter ─�
 
 ## Sample outputs
 
-[`samples/`](samples/) holds outputs from the full 980-task run, so nothing needs to be run to see them:
+[`samples/`](samples/) holds outputs from the full 980-task run, so nothing needs to be run to see them. [`samples/gallery.png`](samples/gallery.png) shows one example per question family with each model's answer, and [docs/TECHNICAL.md](docs/TECHNICAL.md) is the technical write-up.
 
 - [`samples/report/index.html`](samples/report/index.html): the report, with model results, accuracy by difficulty, validation evidence, variation metrics and failure galleries.
 - `validation.json`, `manifest.json` and `rejected.jsonl`: the full-run evidence.
 - `results/`: per-task model answers.
-- `tasks.jsonl` and `images/`: 148 example tasks. See [`samples/README.md`](samples/README.md).
+- `tasks.jsonl` and `images/`: 367 tasks, which is every evaluated task plus 2 per generator per level. See [`samples/README.md`](samples/README.md).
 
 ## Quick start
 
 ```bash
-python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
+python3.12 -m venv .venv && .venv/bin/pip install -e ".[claude,dev]"
 ```
 
 ```bash
-.venv/bin/python -m vtf demo --out data/demo --n 980
+.venv/bin/vtf demo --out data/demo --n 980
 ```
+
+The package installs a `vtf` command, and `python -m vtf` works the same way. Docker is also supported; the Dockerfile wasn't built on the development machine:
+
+```bash
+docker build -t vtf . && docker run -v "$PWD/data:/app/data" vtf
+```
+
+On every push, CI runs the test suite plus a 70-task smoke run that must re-verify 100% with no determinism failures (`.github/workflows/tests.yml`).
 
 `demo` runs offline (no API keys). It generates 980 tasks (7 generators × 7 levels × 20), validates them, runs the oracle and random baselines, and writes `data/demo/report/index.html`.
 
@@ -35,7 +43,7 @@ To evaluate Claude **without an API key**, using your local Claude Code login:
 .venv/bin/python -m vtf eval --data data/demo --model claude-code --per-qtype 4 --difficulties 5,6,7 --workers 6
 ```
 
-`--per-qtype N` evaluates the N hardest tasks of each question type. `--qtypes`, `--generators` and `--difficulties` filter further. Results from several filtered runs accumulate in one results file.
+`--per-cell N` evaluates the first N tasks of each generator × level cell, and `--per-qtype N` the N hardest tasks of each question type. `--qtypes`, `--generators` and `--difficulties` filter further. Summaries include 95% Wilson intervals. Results from several filtered runs accumulate in one results file.
 
 Each image is copied alone into an empty temp folder, which is where `claude -p` runs, and only the `Read` tool is allowed, so the model cannot see the answers. Every tool call is logged, and any file read other than the image turns the answer into an error, so a leak can't pass silently. Add `--model-id haiku` or `--model-id sonnet` to pick a model. These answers come from Claude inside the Claude Code harness, not from a bare API call.
 
@@ -53,7 +61,7 @@ export ANTHROPIC_API_KEY=...
 | `validate --data DIR` | Re-verify every task from its PNG, check image hashes, and regenerate a sample to prove byte-level determinism |
 | `eval --data DIR --model {oracle,random,claude-code,claude,openai,gemini,ollama} [--model-id X]` | Run a model with an on-disk response cache, grade deterministically, write `results/<model>.jsonl` |
 | `report --data DIR` | Variation metrics plus an HTML report: accuracy by generator and difficulty, rejection reasons, failure gallery |
-| `export --data DIR --out samples` | Copy a small self-contained sample (report, validation evidence, model results, about 150 tasks with images) |
+| `export --data DIR --out samples` | Copy a self-contained sample (report, gallery, validation evidence, model results, sampled tasks with images) |
 
 ## Generators
 
@@ -84,55 +92,51 @@ A task is kept only when the answer from the generator's parameters and the answ
 Candidates are rejected, with the reason logged to `rejected.jsonl`, when a careful human could not answer them reliably:
 
 - **Bar charts:** the bars being compared, or a bar and the threshold, are less than 4 px apart.
-- **Clocks:** the two hands are within 12° (25° at levels 6–7) of each other; the hour question falls at :55 or later; or, at levels 6–7 where the hands are nearly the same length, **swapping the hands gives another valid time** (e.g. 9:24 and 4:47). A model failure exposed this last one; see below.
-- **Wires:** two wires cross at less than 40°, a wire passes within 16 px of another terminal, or a wire has a kink (more than 90° of turn within 15 px).
+- **Clocks:** the two hands are within 12° (25° at levels 6–7) of each other; the hour question falls at :55 or later; or, at levels 6–7 where the hands are nearly the same length, **swapping the hands gives another valid time** (e.g. 9:24 and 4:47).
+- **Wires:** any two wires closer than 14 px must cross at 40° or more and both be nearly straight there; crossings must be at least 18 px apart; no wire may pass within 16 px of another terminal or kink more than 90° within 15 px.
 - **Crowd:** a count question whose answer is 0.
+- **Shapes clutter** is neutral grey, and the question says to ignore it.
 - **Graphs:** a *non-edge* looks drawn (it is more than 50% covered by other lines, for example when nodes are collinear).
 - **Shapes:** a tie in a count, the largest shape is not at least 25% bigger than the runner-up, or a left/right pair is less than 25 px apart.
 - **Tables:** ties in a ranked column, or overflowing text.
 - **Exact duplicate images** within a dataset.
 
-## Results on the offline run (980 tasks = 7 generators × 7 levels × 20, seed 7)
+## Results (reference run: 980 tasks = 7 generators × 7 levels × 20, seed 7)
+
+![Example tasks with each model's answer (red = wrong)](samples/gallery.png)
 
 | Check | Result |
 |---|---|
 | Re-verification from pixels | **980/980 (100%)** |
 | Determinism (50 slots regenerated from `seed`, `slot`) | **0 failures**, byte-identical PNGs |
-| Rejected candidates | 336 (question/scene ambiguity 180, no valid question 76, pixel verification disagreed 60, unplaceable scene 20) |
+| Rejected candidates | 316, 24% of all candidates (ambiguity 189, no valid question 60, unplaceable scene 39, pixel check disagreed 28) |
 | Unique images | 980 / 980, near-duplicate rate (dHash ≤ 3 bits) 0.22% |
-| Question-type balance (normalised entropy per generator) | ≥ 0.93 |
-| Difficulty balance | 1.0 (100 tasks per level) |
-| Boolean answers that are true | 47.9% (balanced, so "always yes" scores about 50%) |
-| Oracle through the grader | 100% (grader sanity check) |
-| Random baseline | 14.7% (chance floor) |
+| Coverage | 21 skills, 40 question types; question-type balance (normalised entropy) ≥ 0.93 per generator |
+| Boolean answers that are true | 48.4% |
+| Oracle through the grader / random baseline | 100% / 14.9% |
 
-**Claude via Claude Code** (`--model claude-code`, on the Claude Code plan's usage, not API credits). Small samples, so treat these as indicative:
+**Claude via Claude Code** (`--model claude-code`; uses the Claude Code plan, not API credits). Accuracy with 95% Wilson intervals:
 
-| Model | Original question types, levels 1–7 (earlier dataset versions) | Weak-spot question types (4 hardest per type, levels 5–7) |
+| Question family | Claude Opus 5.5 | Claude Haiku 5.5 |
 |---|---|---|
-| Claude Opus 5.5 | 55/55 | **39/40**: missed a wire trace with 8 tangled wires |
-| Claude Haiku 5.5 | 29/30 | **32/40**: misses below |
+| Standard (original question types, all levels) | 100% [94–100] (n=60) | 93% [89–96] (n=180) |
+| Dense counting | 100% [91–100] (n=38) | **80% [68–88] (n=59)** |
+| Line tracing | 97% [84–99] (n=32) | 91% [80–96] (n=55) |
+| Mirror reasoning | 100% [84–100] (n=20) | 100% [84–100] (n=20) |
+| Misleading axis | 100% [72–100] (n=10) | 91% [62–98] (n=11) |
+| Multi-step | 100% [86–100] (n=24) | 94% [81–98] (n=35) |
+| **Overall** | **99% [97–100] (n=184)** | **91% [88–94] (n=360)** |
 
-Haiku's misses on the weak-spot questions:
+On the 184 tasks both models answered, Opus was right where Haiku was wrong 20 times; never the reverse. Exact McNemar p = 2×10⁻⁶.
 
-| Task | Question | Expected | Haiku |
-|---|---|---|---|
-| crowd L7 | How many purple squares? (107 objects) | 9 | 4 |
-| crowd L7 | How many red dots? (117 objects) | 7 | 33 |
-| crowd L7 | How many orange objects? (120 objects) | 32 | 22 |
-| crowd L7 | Count every object (129 objects) | 129 | 130 |
-| bar_chart L7 | How many times larger is Lemon than Lychee? | 2.89 | 2.0 |
-| bar_chart L7 | How many bars are above the average? | 12 | 11 |
-| shapes L5 | How many other shapes have the same colour as the largest shape? (19 shapes) | 2 | 4 |
-| wires L7 | Which letter connects to terminal 5? | G | H |
+**What the results show:**
 
-**What the failures say:**
+1. **The original question types are saturated for Opus 5.5 at every level.** Haiku still makes scattered errors: a 7,113 table sum read as 4,949, and a clock read as 11:20 instead of 3:57.
+2. **Dense counting is the clearest weak spot.** Haiku falls from 96% at levels 1–4 to 65–78% at levels 5–7, with answers like 33 for 7 red dots. Opus counted all 38 scenes correctly, up to 149 objects.
+3. **Line tracing is the only family where Opus failed** on a scene that passes every filter.
+4. **Auditing failures is part of the pipeline.** Four model "failures" turned out to be dataset ambiguities, and each now has a filter and a regression test: hand-swappable clocks, coloured clutter specks, wire junctions, and wire near-touches. See [docs/TECHNICAL.md](docs/TECHNICAL.md) §3, including the guard against overfitting filters to model failures.
 
-1. The original question types are saturated for current Claude models, even at maximum clutter.
-2. Questions aimed at known weak spots separate the two models: dense counting, line tracing, truncated axes and two-step questions. Haiku drops to 80%; Opus stays near the ceiling but does miss.
-3. **Checking each failure is part of the pipeline.** Opus's first miss was a mirrored clock: it answered 4:47 where the stored answer was 9:24. Looking closer, both readings fit the image, because the level 6–7 hands are nearly the same length and swapping them gives another valid time. That was a dataset ambiguity, not a model error, so the generator now rejects hand-swappable times (with a regression test). Opus's remaining miss, the wire trace, was confirmed by hand and by the pixel tracer.
-
-All of this is small-sample (40 questions per model) and runs inside the Claude Code harness. Larger runs give tighter numbers.
+Total usage for these runs was about $18 at list price, on the Claude Code plan. The full per-task results are in [`samples/results/`](samples/results/), and the write-up is in [docs/TECHNICAL.md](docs/TECHNICAL.md).
 
 ## Engineering notes
 
@@ -141,4 +145,4 @@ All of this is small-sample (40 questions per model) and runs inside the Claude 
 - **Bias controls:** question types are picked least-used-first, and boolean answers are balanced per generator.
 - **Plugins:** a new generator implements `sample / render / questions / ambiguity / verify` (see `vtf/generators/base.py`) and is registered in `vtf/generators/__init__.py`.
 - **Cache:** model responses are cached under `responses/<model>/`, keyed by prompt plus image hash, so re-runs are free and reproducible.
-- **Tests:** `pytest` (42 tests) covers determinism, pixel re-verification, duplicates, grader cases, the ambiguity filters, and that **the verifier rejects deliberately corrupted answers for every generator**.
+- **Tests:** `pytest` (50 tests) covers determinism, pixel re-verification, duplicates, grader cases, the ambiguity filters, and that **the verifier rejects deliberately corrupted answers for every generator**.

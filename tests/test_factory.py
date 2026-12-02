@@ -113,3 +113,18 @@ def test_export_samples_is_self_contained(dataset, tmp_path):
     assert tasks and all(sha256_file(out / t["image"]) == t["image_sha256"] for t in tasks)
     assert {(t["generator"], t["difficulty"]) for t in tasks} == \
         {(t["generator"], t["difficulty"]) for t in read_jsonl(dataset / "tasks.jsonl")}
+
+
+def test_wires_reject_bunched_and_kissing_crossings():
+    """Regression: scenes where both Claude models mis-traced had junction clusters / near-tangent touches."""
+    import numpy as np
+
+    from vtf.generators.wires import H, XL, XR, Wires
+
+    ys = [H / 3, 2 * H / 3]
+    straight = np.stack([np.linspace(XL, XR, 400), np.full(400, H / 2)], axis=1)
+    # a wire that dips down and just touches the straight one, then turns back up ("kiss")
+    xs = np.linspace(XL, XR, 400)
+    kiss = np.stack([xs, H / 2 - 4 - 120 * ((xs - (XL + XR) / 2) / ((XR - XL) / 2)) ** 2], axis=1)
+    reason, _ = Wires._conflict(kiss, 0, 0, [(straight, 1, 1)], ys + [H / 2], [])
+    assert reason is not None

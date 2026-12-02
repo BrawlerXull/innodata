@@ -10,7 +10,7 @@ python -m vtf demo --out data/demo --n 980 --seed 7
 | Path | Contents |
 |---|---|
 | `report/index.html` | HTML report for the **full run**: model results, accuracy by difficulty, validation evidence, variation metrics, failure galleries |
-| `tasks.jsonl` + `images/` | 148 tasks: 2 per generator per level, plus every task a model was evaluated on and every image the report shows (bar_chart 24, clock 24, crowd 26, graph 16, shapes 20, table 16, wires 22) |
+| `tasks.jsonl` + `images/` | 367 tasks: 2 per generator per level, plus every task a model was evaluated on and every image the report shows (bar_chart 56, clock 58, crowd 60, graph 43, shapes 51, table 43, wires 56) |
 | `results/*.jsonl` | Per-task model results: gold answer, raw reply, parsed answer, correct, tool-call audit. Baselines are trimmed to the sampled tasks |
 | `validation.json` | Full-run validation: pixel re-verification, image hashes, determinism check, rejection counts |
 | `manifest.json` | Full-run manifest: config, environment, SHA-256 of `tasks.jsonl` and of every image |

@@ -25,6 +25,8 @@ COLORS = {
 SHAPES = ["circle", "square", "triangle"]
 SIZE = 512
 MIN_AREA = 80  # components smaller than this are clutter, not objects
+CLUTTER = [(150, 150, 150), (175, 175, 175), (125, 125, 125)]
+SPECK_NOTE = "Ignore the tiny grey specks. "
 
 
 def _polygon(shape: str, cx: float, cy: float, r: float, rot: float):
@@ -70,7 +72,8 @@ class Shapes(Generator):
             for _ in range(rng.randint(10, 40) if d <= 5 else rng.randint(60, 120)):
                 x, y = rng.uniform(4, SIZE - 4), rng.uniform(4, SIZE - 4)
                 if all(math.hypot(x - o["x"], y - o["y"]) > o["r"] + 8 for o in objs):
-                    clutter.append({"x": round(x, 1), "y": round(y, 1), "color": rng.choice(palette)})
+                    # neutral grey specks: never the colour of a real shape, so colour counts stay unambiguous
+                    clutter.append({"x": round(x, 1), "y": round(y, 1), "rgb": list(rng.choice(CLUTTER))})
         return {"objects": objs, "clutter": clutter, "bg": [255, 255, 255] if d <= 3 else [238, 238, 232],
                 "difficulty": d}
 
@@ -78,7 +81,7 @@ class Shapes(Generator):
         im = Image.new("RGB", (SIZE, SIZE), tuple(p["bg"]))
         dr = ImageDraw.Draw(im)
         for c in p["clutter"]:
-            dr.ellipse([c["x"] - 2, c["y"] - 2, c["x"] + 2, c["y"] + 2], fill=COLORS[c["color"]])
+            dr.ellipse([c["x"] - 2, c["y"] - 2, c["x"] + 2, c["y"] + 2], fill=tuple(c["rgb"]))
         for o in p["objects"]:
             col = COLORS[o["color"]]
             if o["shape"] == "circle":
@@ -131,7 +134,8 @@ class Shapes(Generator):
             for k in ("shape", "s1", "s2"):
                 if k in fmt:
                     fmt[k + "s"] = _plural(fmt[k])
-            out.append(QA(qtype, rng.choice(templates).format(**fmt), ans, atype, skills, 0.0, choices,
+            note = SPECK_NOTE if p["clutter"] else ""
+            out.append(QA(qtype, note + rng.choice(templates).format(**fmt), ans, atype, skills, 0.0, choices,
                           {"args": args}))
 
         shape = rng.choice(SHAPES)

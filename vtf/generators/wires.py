@@ -22,6 +22,7 @@ XL, XR = 70, W - 70
 COLS = [(200, 50, 50), (40, 90, 210), (40, 150, 70), (230, 130, 30), (130, 60, 170), (30, 160, 170),
         (170, 120, 40), (90, 90, 90)]
 MIN_CROSS_DEG = 40
+NEAR_PX = 14  # wires closer than this (centre to centre) look like they touch
 
 
 def _bezier(p0, p1, p2, p3, n=400):
@@ -68,14 +69,16 @@ class Wires(Generator):
         ys = [round(H * (k + 1) / (n + 1), 1) for k in range(n)]
         perm = list(range(n))
         rng.shuffle(perm)
-        wires, paths = [], []
+        wires, paths, crossings = [], [], []
         for k in range(n):
             p0, p3 = [XL, ys[k]], [XR, ys[perm[k]]]
             for _ in range(400):
                 ctrl = [[round(a, 1), round(b, 1)] for a, b in self._candidate(rng, d, p0, p3)]
                 w = {"ctrl": ctrl, "end": perm[k]}
                 q = _path(w)
-                if self._conflict(q, k, perm[k], paths, ys) is None:
+                reason, pts = self._conflict(q, k, perm[k], paths, ys, crossings)
+                if reason is None:
+                    crossings += pts
                     break
             else:
                 raise ValueError("could not route wire without shallow crossings")
@@ -87,28 +90,61 @@ class Wires(Generator):
                 "width": 3}
 
     @staticmethod
-    def _conflict(q, start, end, placed, ys) -> Optional[str]:
-        """Reason a new wire path would be ambiguous against already-placed wires, else None."""
+    def _conflict(q, start, end, placed, ys, crossings) -> tuple[Optional[str], list]:
+        """Why a new wire would be ambiguous against already-placed wires (None if fine), plus its crossing points.
+
+        A human can follow a wire through a crossing only if the crossing is steep, both wires are locally
+        straight there (no "kiss" where a wire bottoms out on another), and crossings are not bunched together.
+        """
         if np.any((q[:, 1] < 10) | (q[:, 1] > H - 10)):
-            return "wire leaves the canvas"
+            return "wire leaves the canvas", []
         if max_turn_deg(q) > 90:
-            return "sharp kink"
-        tq = np.gradient(q, axis=0)
-        qs, tqs = q[::3], tq[::3]
+            return "sharp kink", []
+        qs = q[::3]
+        tqs = np.gradient(q, axis=0)[::3]
+        hq = np.unwrap(np.arctan2(tqs[:, 1], tqs[:, 0]))
+        new_pts = []
         for (o, ostart, oend) in placed:
-            os_, tos = o[::3], np.gradient(o, axis=0)[::3]
+            os_ = o[::3]
+            tos = np.gradient(o, axis=0)[::3]
+            ho = np.unwrap(np.arctan2(tos[:, 1], tos[:, 0]))
             dmat = np.linalg.norm(qs[:, None, :] - os_[None, :, :], axis=2)
-            for a, b in np.argwhere(dmat < 8):
+            close = np.argwhere(dmat < NEAR_PX)  # near-misses read like touches, so they must pass the same tests
+            pair_pts = []
+            for a, b in close:
                 ta, tb = tqs[a], tos[b]
                 cosang = abs(ta @ tb) / (np.linalg.norm(ta) * np.linalg.norm(tb) + 1e-9)
                 if math.degrees(math.acos(min(1.0, cosang))) < MIN_CROSS_DEG:
-                    return "shallow crossing"
+                    return "shallow crossing", []
+                for h, i in ((hq, a), (ho, b)):  # both wires nearly straight within ~12px of the crossing
+                    lo_, hi_ = max(0, i - 4), min(len(h) - 1, i + 4)
+                    if math.degrees(abs(h[hi_] - h[lo_])) > 30:
+                        return "crossing on a bend", []
+            # one crossing = one contiguous run of close samples along the new wire
+            runs, cur = [], []
+            for a, b in sorted(map(tuple, close)):
+                if cur and a - cur[-1][0] > 2:
+                    runs.append(cur)
+                    cur = []
+                cur.append((a, b))
+            if cur:
+                runs.append(cur)
+            for run in runs:
+                a, b = run[len(run) // 2]
+                pair_pts.append((qs[a] + os_[b]) / 2)
+            if len(pair_pts) > 1 and min(np.hypot(*(x - y)) for i, x in enumerate(pair_pts) for y in pair_pts[i + 1:]) < 30:
+                return "double crossing", []
+            new_pts += pair_pts
             # each wire keeps clear of the other's terminals, and vice versa
             for (path_, s_, e_), (other_s, other_e) in (((q, start, end), (ostart, oend)), ((o, ostart, oend), (start, end))):
                 for x, y in ((XL, ys[other_s]), (XR, ys[other_e])):
                     if np.min(np.hypot(path_[:, 0] - x, path_[:, 1] - y)) < 16:
-                        return "passes near a terminal"
-        return None
+                        return "passes near a terminal", []
+        for i, x in enumerate(new_pts):  # crossings must not bunch into junctions
+            for y in list(crossings) + new_pts[i + 1:]:
+                if np.hypot(*(x - y)) < 18:
+                    return "crossings bunched together", []
+        return None, new_pts
 
     def render(self, p: dict, path: str) -> dict:
         im = Image.new("RGB", (W, H), (255, 255, 255))
@@ -146,12 +182,13 @@ class Wires(Generator):
         ]
 
     def scene_ambiguity(self, image_path: str, p: dict, meta: dict) -> Optional[str]:
-        placed = []
+        placed, crossings = [], []
         for k, w in enumerate(p["wires"]):
             q = _path(w)
-            r = self._conflict(q, k, w["end"], placed, p["ys"])
+            r, pts = self._conflict(q, k, w["end"], placed, p["ys"], crossings)
             if r:
                 return f"wire {k}: {r}"
+            crossings += pts
             placed.append((q, k, w["end"]))
         return None
 

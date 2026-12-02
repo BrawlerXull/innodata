@@ -36,3 +36,12 @@ def test_extract(raw, expected):
 ])
 def test_grade(task, raw, ok):
     assert grade(task, raw)[0] is ok
+
+
+@pytest.mark.parametrize("raw,expected", [
+    ('{"answer": I}', "I"),
+    ("{'answer': 'Kiwi'}", "Kiwi"),
+    ('{"answer": 3:45}', "3:45"),
+])
+def test_extract_malformed_json(raw, expected):
+    assert extract_answer(raw) == expected

@@ -32,6 +32,7 @@ def main(argv=None):
     e.add_argument("--difficulties", help="comma list of levels to evaluate, e.g. 5,6,7")
     e.add_argument("--qtypes", help="comma list of question types to evaluate")
     e.add_argument("--per-qtype", type=int, help="evaluate only the N hardest tasks of each question type")
+    e.add_argument("--per-cell", type=int, help="evaluate the first N tasks of every generator x difficulty cell")
 
     r = sub.add_parser("report", help="build the HTML report")
     r.add_argument("--data", required=True)
@@ -60,7 +61,7 @@ def main(argv=None):
         from vtf.models import make_model
         diffs = [int(x) for x in a.difficulties.split(",")] if a.difficulties else None
         qts = a.qtypes.split(",") if a.qtypes else None
-        run_eval(a.data, make_model(a.model, a.model_id, a.effort), a.limit, a.workers, gens, diffs, qts, a.per_qtype)
+        run_eval(a.data, make_model(a.model, a.model_id, a.effort), a.limit, a.workers, gens, diffs, qts, a.per_qtype, a.per_cell)
     elif a.cmd == "report":
         from vtf.report import build_report
         build_report(a.data)

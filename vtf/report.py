@@ -58,21 +58,34 @@ def _acc(rows):
 
 
 def _plot_difficulty(results: dict[str, list[dict]], path: Path) -> None:
+    from vtf.stats import wilson
+
+    results = {k: v for k, v in results.items() if not k.startswith("oracle")}
     gens = sorted({r["generator"] for rs in results.values() for r in rs})
-    fig, axes = plt.subplots(1, len(gens) + 1, figsize=(3.2 * (len(gens) + 1), 3.2), sharey=True)
+    ncol = 4
+    nrow = math.ceil((len(gens) + 1) / ncol)
+    fig, axes = plt.subplots(nrow, ncol, figsize=(3.4 * ncol, 3.0 * nrow), sharey=True, squeeze=False)
+    axes = axes.flatten()
+    for ax in axes[len(gens) + 1:]:
+        ax.axis("off")
     for ax, g in zip(axes, ["all"] + gens):
         for key, rs in sorted(results.items()):
             rows = rs if g == "all" else [r for r in rs if r["generator"] == g]
             xs = sorted({r["difficulty"] for r in rows})
-            ax.plot(xs, [_acc([r for r in rows if r["difficulty"] == x]) for x in xs], marker="o", label=key,
-                    linestyle="--" if key.split("-")[0] in BASELINES else "-")
+            ks = [sum(r["correct"] for r in rows if r["difficulty"] == x) for x in xs]
+            ns = [sum(r["difficulty"] == x for r in rows) for x in xs]
+            ys = [k / n for k, n in zip(ks, ns)]
+            ci = [wilson(k, n) for k, n in zip(ks, ns)]
+            line, = ax.plot(xs, ys, marker="o", label=key, linestyle="--" if key.split("-")[0] in BASELINES else "-")
+            if key.split("-")[0] not in BASELINES:
+                ax.fill_between(xs, [c[0] for c in ci], [c[1] for c in ci], color=line.get_color(), alpha=0.15)
         ax.set_title(g)
         ax.set_xlabel("difficulty")
         ax.set_ylim(-0.03, 1.03)
         ax.set_xticks(range(1, 8))
         ax.grid(alpha=0.3)
     axes[0].set_ylabel("accuracy")
-    axes[-1].legend(fontsize=7, loc="lower left")
+    axes[0].legend(fontsize=7, loc="lower left")
     fig.tight_layout()
     fig.savefig(path, dpi=110)
     plt.close(fig)
@@ -147,15 +160,47 @@ def build_report(data_dir: str) -> Path:
 
     # models
     if results:
-        parts.append("<h2>Model results</h2><div class=scroll><table><tr><th>model</th><th>n</th><th>accuracy</th>"
+        from vtf.stats import FAMILIES, family, fmt_acc, mcnemar_exact
+
+        def fa(rows):
+            return fmt_acc(sum(r["correct"] for r in rows), len(rows))
+
+        parts.append("<h2>Model results</h2><p class=muted>Accuracy with 95% Wilson confidence intervals. "
+                     "Each model was evaluated on its own stratified sample; compare models on shared tasks below.</p>"
+                     "<div class=scroll><table><tr><th>model</th><th>overall</th>"
                      + "".join(f"<th>{e(g)}</th>" for g in gens) + "<th>errors</th></tr>")
         for key, rs in sorted(results.items(), key=lambda kv: -_acc(kv[1])):
-            cells = "".join(f"<td>{_acc([r for r in rs if r['generator'] == g]):.1%}</td>" for g in gens)
-            parts.append(f"<tr><td><b>{e(key)}</b></td><td>{len(rs)}</td><td>{_acc(rs):.1%}</td>{cells}"
+            cells = "".join(f"<td>{fa([r for r in rs if r['generator'] == g])}</td>" for g in gens)
+            parts.append(f"<tr><td><b>{e(key)}</b></td><td>{fa(rs)}</td>{cells}"
                          f"<td>{sum(r['error'] is not None for r in rs)}</td></tr>")
         parts.append("</table></div><p class=muted>oracle = ground truth fed through the grader (must be 100%); "
                      "random = chance baseline from the answer type only.</p>")
-        parts.append("<img class=chart src='difficulty.png' alt='accuracy versus difficulty per generator'>")
+        fams = ["standard"] + list(FAMILIES)
+        parts.append("<h3>By question family</h3><div class=scroll><table><tr><th>model</th>"
+                     + "".join(f"<th>{e(f)}</th>" for f in fams) + "</tr>")
+        for key, rs in sorted(results.items()):
+            if key.startswith("oracle"):
+                continue
+            cells = "".join(f"<td>{fa([r for r in rs if family(tmap[r['id']]) == f])}</td>" for f in fams)
+            parts.append(f"<tr><td><b>{e(key)}</b></td>{cells}</tr>")
+        parts.append("</table></div>")
+        real = sorted(k for k in results if k.split("-")[0] not in BASELINES)
+        for i, a_ in enumerate(real):
+            for b_ in real[i + 1:]:
+                A = {r["id"]: r["correct"] for r in results[a_]}
+                B = {r["id"]: r["correct"] for r in results[b_]}
+                shared = sorted(set(A) & set(B))
+                if not shared:
+                    continue
+                ka, kb = sum(A[x] for x in shared), sum(B[x] for x in shared)
+                b10 = sum(A[x] and not B[x] for x in shared)
+                b01 = sum(B[x] and not A[x] for x in shared)
+                parts.append(f"<h3>Paired comparison on {len(shared)} shared tasks</h3><table>"
+                             f"<tr><th>{e(a_)}</th><td>{fmt_acc(ka, len(shared))}</td></tr>"
+                             f"<tr><th>{e(b_)}</th><td>{fmt_acc(kb, len(shared))}</td></tr>"
+                             f"<tr><th>only {e(a_)} right / only {e(b_)} right</th><td>{b10} / {b01}</td></tr>"
+                             f"<tr><th>exact McNemar p-value</th><td>{mcnemar_exact(b10, b01):.3g}</td></tr></table>")
+        parts.append("<img class=chart src='difficulty.png' alt='accuracy versus difficulty per generator, shaded 95% intervals'>")
 
     # validation
     parts.append("<h2>Validation evidence</h2><table><tr><th>generator</th><th>independent verification path</th>"

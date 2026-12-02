@@ -34,6 +34,10 @@ def extract_answer(text: str) -> Any:
                 return obj["answer"]
         except (json.JSONDecodeError, TypeError):
             continue
+    # malformed JSON such as {"answer": I} or {'answer': 'I'}: take the value after the key
+    m = re.search(r"""["']answer["']\s*:\s*["']?([^"'}\n]+?)["']?\s*\}""", t)
+    if m:
+        return m.group(1).strip()
     return t
 
 

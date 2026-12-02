@@ -1,10 +1,10 @@
 {
   "tasks": 980,
   "unique_images": 980,
-  "unique_question_answer_pairs": 773,
+  "unique_question_answer_pairs": 780,
   "unique_question_templates": 40,
-  "near_duplicate_image_pairs": 147,
-  "near_duplicate_rate": 0.00216,
+  "near_duplicate_image_pairs": 148,
+  "near_duplicate_rate": 0.00217,
   "qtype_balance_entropy": {
     "bar_chart": 1.0,
     "clock": 0.929,
@@ -15,7 +15,7 @@
     "wires": 1.0
   },
   "difficulty_balance_entropy": 1.0,
-  "bool_true_fraction": 0.479,
+  "bool_true_fraction": 0.484,
   "skills_covered": [
     "arithmetic",
     "chart_reading",

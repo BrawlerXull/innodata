@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "visual-task-factory"
+version = "0.2.0"
+description = "Generate synthetic visual QA tasks with independently verified answers, and evaluate vision-language models on them."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=2.0",
+    "matplotlib>=3.9",
+    "pillow>=11.0",
+    "scipy>=1.13",
+    "networkx>=3.3",
+]
+
+[project.optional-dependencies]
+claude = ["anthropic>=2.15"]
+openai = ["openai"]
+gemini = ["google-genai"]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+vtf = "vtf.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["vtf*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

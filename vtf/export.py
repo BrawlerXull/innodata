@@ -11,6 +11,52 @@ from vtf.report import BASELINES
 from vtf.util import read_jsonl, write_jsonl
 
 
+def make_gallery(data: Path, tasks: list[dict], results: dict, path: Path, cols: int = 4) -> None:
+    """One captioned tile per generator/question family (hardest level first), with model answers if any."""
+    import textwrap
+
+    from PIL import Image, ImageDraw
+
+    from vtf.stats import family
+    from vtf.util import font
+
+    real = {k: {r["id"]: r for r in v} for k, v in results.items() if k.split("-")[0] not in BASELINES}
+    picks, seen = [], set()
+    evaluated = {i for m in real.values() for i in m}
+    wrong = {i for m in real.values() for i, r in m.items() if not r["correct"]}
+    # prefer: a model got it wrong > a model answered it > hardest level
+    for t in sorted(tasks, key=lambda t: (t["id"] not in wrong, t["id"] not in evaluated, -t["difficulty"], t["id"])):
+        key = (t["generator"], family(t))
+        if key not in seen:
+            seen.add(key)
+            picks.append(t)
+    picks.sort(key=lambda t: (t["generator"], family(t)))
+    tile, cap = 330, 150
+    rows = -(-len(picks) // cols)
+    sheet = Image.new("RGB", (cols * tile, rows * (tile + cap)), (255, 255, 255))
+    dr = ImageDraw.Draw(sheet)
+    f, fb = font(12), font(12, bold=True)
+    for i, t in enumerate(picks):
+        x, y = (i % cols) * tile, (i // cols) * (tile + cap)
+        im = Image.open(data / t["image"]).convert("RGB")
+        im.thumbnail((tile - 10, tile - 10))
+        sheet.paste(im, (x + (tile - im.width) // 2, y + 5))
+        ty = y + tile
+        dr.text((x + 8, ty), f"{t['generator']} · L{t['difficulty']} · {family(t)}", font=fb, fill=(40, 60, 140))
+        ty += 17
+        for line in textwrap.wrap(t["question"], 48)[:4]:
+            dr.text((x + 8, ty), line, font=f, fill=(20, 20, 20))
+            ty += 15
+        dr.text((x + 8, ty), f"answer: {t['answer']}", font=fb, fill=(20, 120, 50))
+        ty += 15
+        for k, m in sorted(real.items()):
+            if t["id"] in m:
+                r = m[t["id"]]
+                dr.text((x + 8, ty), f"{k}: {r['pred']}", font=f, fill=(20, 120, 50) if r["correct"] else (190, 40, 40))
+                ty += 15
+    sheet.save(path, optimize=True)
+
+
 def export_samples(data_dir: str, out_dir: str, per_cell: int = 2) -> Path:
     data, out = Path(data_dir), Path(out_dir)
     if out.exists():
@@ -49,6 +95,7 @@ def export_samples(data_dir: str, out_dir: str, per_cell: int = 2) -> Path:
     if (data / "report").exists():
         shutil.copytree(data / "report", out / "report")
 
+    make_gallery(data, sub, results, out / "gallery.png")
     manifest = json.loads((data / "manifest.json").read_text())
     by_gen = defaultdict(int)
     for t in sub:

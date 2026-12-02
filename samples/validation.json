@@ -5,18 +5,18 @@
   "reverification_pass_rate": 1.0,
   "determinism_checked": 50,
   "determinism_failures": [],
-  "rejected_candidates": 336,
+  "rejected_candidates": 316,
   "rejected_by_stage": {
-    "ambiguity": 180,
-    "verify": 60,
-    "no_valid_question": 76,
-    "sample": 20
+    "sample": 39,
+    "ambiguity": 189,
+    "verify": 28,
+    "no_valid_question": 60
   },
   "rejected_by_generator": {
-    "shapes": 73,
+    "wires": 74,
+    "shapes": 77,
     "clock": 150,
-    "wires": 103,
-    "bar_chart": 9,
+    "bar_chart": 14,
     "table": 1
   }
 }
