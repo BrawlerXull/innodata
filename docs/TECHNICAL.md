@@ -84,9 +84,9 @@ Reference run: **980 tasks** (7 generators × 7 levels × 20, seed 7).
 
 1. The original question types are **saturated for Opus 5.5** at every difficulty level, even 24-bar charts at 0.6% separation and sums over 24 table rows.
 2. **Dense counting is the clearest weakness for the smaller model.** Haiku gave 22 for 32 orange objects, 33 for 7 red dots, and 4 for 9 purple squares. Its accuracy falls from 96% at levels 1–4 to 65–78% at levels 5–7. Opus counted all 38 correctly, up to 149 objects.
-3. **Line tracing is the only family where Opus failed** on a scene that passes every filter. It is also hard for Haiku, though not significantly different on this sample (p = 0.25).
-4. **Mirror reasoning was not a weakness for either model** (20/20 each). Neither was the truncated axis for Opus: despite bars that exaggerate the ratio 4–20×, it read values off the axis rather than comparing bar lengths.
-5. **Auditing failures found four dataset ambiguities:** hand-swappable clocks, coloured clutter, wire junctions, and wire "kisses". The filters for each are described in section 3. One wire item that both models missed with different answers is flagged for a human check rather than filtered again.
+3. **Opus's only miss is a level-7 line-tracing item** that passes every filter. Haiku missed it too, with a different answer, so it is flagged for a human check rather than filtered again. Line tracing is also Haiku's second-weakest family, though the difference from Opus isn't significant on this sample (p = 0.25).
+4. **Mirror reasoning was not a weakness for either model** (20/20 each). On the misleading axis, only 4 of the evaluated ratio charts were truncated, with bar lengths exaggerating the true ratio 2.3–5×. Opus got all 4 right; Haiku answered 1.0 for a true 1.32. That is too few to call it a weakness either way; a targeted run on more truncated charts would settle it.
+5. **Auditing failures found four dataset ambiguities:** hand-swappable clocks, coloured clutter, wire junctions, and wire near-touches. The filters for each are described in section 3.
 
 Total model usage for these runs was about $18 at list price, billed against the Claude Code plan rather than API credits.
 
@@ -99,4 +99,4 @@ Total model usage for these runs was about $18 at list price, billed against the
   - more question phrasings, checked so the answer stays the same;
   - adaptive hard-case mining that searches the difficulty settings for each model's failure boundary;
   - open-weight models through Ollama;
-  - a human-audited label sample.
+  - complete the human label audit (`vtf audit`, page included in `samples/audit/`).

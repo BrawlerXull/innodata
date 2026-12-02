@@ -15,7 +15,8 @@ sample params ─► render PNG ─► ask question ─► ambiguity filter ─�
 - [`samples/report/index.html`](samples/report/index.html): the report, with model results, accuracy by difficulty, validation evidence, variation metrics and failure galleries.
 - `validation.json`, `manifest.json` and `rejected.jsonl`: the full-run evidence.
 - `results/`: per-task model answers.
-- `tasks.jsonl` and `images/`: 367 tasks, which is every evaluated task plus 2 per generator per level. See [`samples/README.md`](samples/README.md).
+- `tasks.jsonl` and `images/`: 367 tasks, which is every evaluated task plus 2 per generator per level.
+- `audit/index.html`: a human label audit. Open it from a local server (`python -m http.server` inside `samples/`), mark 50 tasks, download `audit.json`, and run `vtf audit-summary`. See [`samples/README.md`](samples/README.md).
 
 ## Quick start
 
@@ -62,6 +63,7 @@ export ANTHROPIC_API_KEY=...
 | `eval --data DIR --model {oracle,random,claude-code,claude,openai,gemini,ollama} [--model-id X]` | Run a model with an on-disk response cache, grade deterministically, write `results/<model>.jsonl` |
 | `report --data DIR` | Variation metrics plus an HTML report: accuracy by generator and difficulty, rejection reasons, failure gallery |
 | `export --data DIR --out samples` | Copy a self-contained sample (report, gallery, validation evidence, model results, sampled tasks with images) |
+| `audit --data DIR` / `audit-summary --file audit.json` | Write a page for checking 50 random labels by eye; summarise the downloaded marks as a label-accuracy estimate with a 95% interval |
 
 ## Generators
 
@@ -145,4 +147,4 @@ Total usage for these runs was about $18 at list price, on the Claude Code plan.
 - **Bias controls:** question types are picked least-used-first, and boolean answers are balanced per generator.
 - **Plugins:** a new generator implements `sample / render / questions / ambiguity / verify` (see `vtf/generators/base.py`) and is registered in `vtf/generators/__init__.py`.
 - **Cache:** model responses are cached under `responses/<model>/`, keyed by prompt plus image hash, so re-runs are free and reproducible.
-- **Tests:** `pytest` (50 tests) covers determinism, pixel re-verification, duplicates, grader cases, the ambiguity filters, and that **the verifier rejects deliberately corrupted answers for every generator**.
+- **Tests:** `pytest` (51 tests) covers determinism, pixel re-verification, duplicates, grader cases, the ambiguity filters, and that **the verifier rejects deliberately corrupted answers for every generator**.

@@ -96,6 +96,9 @@ def export_samples(data_dir: str, out_dir: str, per_cell: int = 2) -> Path:
         shutil.copytree(data / "report", out / "report")
 
     make_gallery(data, sub, results, out / "gallery.png")
+    from vtf.audit import build_audit
+
+    build_audit(str(out), n=50, seed=0)
     manifest = json.loads((data / "manifest.json").read_text())
     by_gen = defaultdict(int)
     for t in sub:
@@ -117,6 +120,8 @@ python -m vtf demo --out data/demo --n {manifest['config']['n']} --seed {manifes
 | `validation.json` | Full-run validation: pixel re-verification, image hashes, determinism check, rejection counts |
 | `manifest.json` | Full-run manifest: config, environment, SHA-256 of `tasks.jsonl` and of every image |
 | `rejected.jsonl` | Every rejected candidate in the full run, with its stage and reason |
+| `gallery.png` | One example per generator and question family, with each model's answer (red = wrong) |
+| `audit/index.html` | Human label audit: 50 random sampled tasks to mark Correct / Wrong / Ambiguous; download `audit.json`, then run `vtf audit-summary --file audit.json` |
 
 Each task record holds the question, answer, answer type and tolerance, the scene parameters (the ground truth),
 the render calibration, and the independent verification result (`verification.derived`, `verification.detail`).

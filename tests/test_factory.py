@@ -128,3 +128,15 @@ def test_wires_reject_bunched_and_kissing_crossings():
     kiss = np.stack([xs, H / 2 - 4 - 120 * ((xs - (XL + XR) / 2) / ((XR - XL) / 2)) ** 2], axis=1)
     reason, _ = Wires._conflict(kiss, 0, 0, [(straight, 1, 1)], ys + [H / 2], [])
     assert reason is not None
+
+
+def test_audit_page_and_summary(dataset, tmp_path):
+    from vtf.audit import build_audit, summarize_audit
+
+    page = build_audit(str(dataset), n=10, seed=1)
+    text = page.read_text()
+    assert text.count("class=card") == 10 and "{" not in text.split("<script>")[0].split("<style>")[0]
+    f = tmp_path / "audit.json"
+    f.write_text(json.dumps({"seed": 1, "n": 3, "marks": {"a": {"v": "correct"}, "b": {"v": "wrong", "note": "x"}, "c": {}}}))
+    s = summarize_audit(str(f))
+    assert s["audited"] == 2 and s["wrong"] == 1 and "b" in s["flagged"]

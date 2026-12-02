@@ -15,6 +15,8 @@ python -m vtf demo --out data/demo --n 980 --seed 7
 | `validation.json` | Full-run validation: pixel re-verification, image hashes, determinism check, rejection counts |
 | `manifest.json` | Full-run manifest: config, environment, SHA-256 of `tasks.jsonl` and of every image |
 | `rejected.jsonl` | Every rejected candidate in the full run, with its stage and reason |
+| `gallery.png` | One example per generator and question family, with each model's answer (red = wrong) |
+| `audit/index.html` | Human label audit: 50 random sampled tasks to mark Correct / Wrong / Ambiguous; download `audit.json`, then run `vtf audit-summary --file audit.json` |
 
 Each task record holds the question, answer, answer type and tolerance, the scene parameters (the ground truth),
 the render calibration, and the independent verification result (`verification.derived`, `verification.detail`).

@@ -42,6 +42,14 @@ def main(argv=None):
     x.add_argument("--out", default="samples")
     x.add_argument("--per-cell", type=int, default=2, help="tasks per generator x level to include")
 
+    au = sub.add_parser("audit", help="write a page for checking a random sample of labels by eye")
+    au.add_argument("--data", required=True)
+    au.add_argument("--n", type=int, default=50)
+    au.add_argument("--seed", type=int, default=0)
+
+    asum = sub.add_parser("audit-summary", help="summarise an audit.json downloaded from the audit page")
+    asum.add_argument("--file", required=True)
+
     d = sub.add_parser("demo", help="offline end-to-end run: generate, validate, baseline evals, report")
     d.add_argument("--out", default="data/demo")
     d.add_argument("--n", type=int, default=980)
@@ -68,6 +76,12 @@ def main(argv=None):
     elif a.cmd == "export":
         from vtf.export import export_samples
         export_samples(a.data, a.out, a.per_cell)
+    elif a.cmd == "audit":
+        from vtf.audit import build_audit
+        build_audit(a.data, a.n, a.seed)
+    elif a.cmd == "audit-summary":
+        from vtf.audit import summarize_audit
+        summarize_audit(a.file)
     elif a.cmd == "demo":
         from vtf.evaluate import run_eval
         from vtf.factory import generate
