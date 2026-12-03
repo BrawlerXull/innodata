@@ -60,7 +60,8 @@ class BarChart(Generator):
         # levels 6-7: half the charts use a truncated value axis. Values sit in a high band (55-100% of the
         # scale) and the axis starts just below the smallest, so bar *lengths* badly exaggerate the ratios.
         truncated = d >= 6 and rng.random() < 0.5
-        if truncated:
+        truncated = bool(self.overrides.get("truncated", truncated))
+        if truncated or self.overrides.get("high_band"):
             lo = int(scale * 0.55)
         vals = None
         if d >= 6:  # constructive: guaranteed gaps (rejection sampling is hopeless for ~24 bars)

@@ -94,6 +94,13 @@ def export_samples(data_dir: str, out_dir: str, per_cell: int = 2) -> Path:
             shutil.copy2(data / name, out / name)
     if (data / "report").exists():
         shutil.copytree(data / "report", out / "report")
+    sweeps = data.parent / "sweeps"  # controlled experiments run with `vtf sweep` next to the dataset
+    if sweeps.exists():
+        for sw in sorted(p for p in sweeps.iterdir() if (p / "summary.json").exists()):
+            (out / "sweeps" / sw.name).mkdir(parents=True, exist_ok=True)
+            for f in ("summary.json", "sweep.png"):
+                if (sw / f).exists():
+                    shutil.copy2(sw / f, out / "sweeps" / sw.name / f)
 
     make_gallery(data, sub, results, out / "gallery.png")
     from vtf.audit import build_audit
@@ -120,6 +127,7 @@ python -m vtf demo --out data/demo --n {manifest['config']['n']} --seed {manifes
 | `validation.json` | Full-run validation: pixel re-verification, image hashes, determinism check, rejection counts |
 | `manifest.json` | Full-run manifest: config, environment, SHA-256 of `tasks.jsonl` and of every image |
 | `rejected.jsonl` | Every rejected candidate in the full run, with its stage and reason |
+| `sweeps/*/` | Controlled experiments (`vtf sweep`): one knob varied, everything else fixed; `summary.json` and `sweep.png` |
 | `gallery.png` | One example per generator and question family, with each model's answer (red = wrong) |
 | `audit/index.html` | Human label audit: 50 random sampled tasks to mark Correct / Wrong / Ambiguous; download `audit.json`, then run `vtf audit-summary --file audit.json` |
 

@@ -140,3 +140,27 @@ def test_audit_page_and_summary(dataset, tmp_path):
     f.write_text(json.dumps({"seed": 1, "n": 3, "marks": {"a": {"v": "correct"}, "b": {"v": "wrong", "note": "x"}, "c": {}}}))
     s = summarize_audit(str(f))
     assert s["audited"] == 2 and s["wrong"] == 1 and "b" in s["flagged"]
+
+
+def test_sweep_overrides_and_forced_qtype(tmp_path):
+    from vtf.sweep import run_sweep
+
+    s = run_sweep(str(tmp_path / "crowd"), "crowd", "n", [15, 60], n_per=3, models=[("oracle", None)])
+    for p, n in zip(s["points"], (15, 60)):
+        tasks = read_jsonl(tmp_path / "crowd" / f"n={n}" / "tasks.jsonl")
+        assert tasks and all(len(t["params"]["objects"]) == n for t in tasks)
+        assert p["models"]["oracle"]["accuracy"] == 1.0
+    s = run_sweep(str(tmp_path / "bar"), "bar_chart", "truncated", [False, True], n_per=3, qtypes=["ratio"],
+                  fixed={"high_band": True})
+    for v in (False, True):
+        tasks = read_jsonl(tmp_path / "bar" / f"truncated={v}" / "tasks.jsonl")
+        assert tasks and all(t["qtype"] == "ratio" for t in tasks)
+        assert all((t["params"]["axis_min"] > 0) == v for t in tasks)
+    assert (tmp_path / "bar" / "sweep.png").exists()
+
+
+def test_overrides_do_not_leak_into_registry():
+    from vtf.generators import REGISTRY
+
+    g = REGISTRY["crowd"].with_overrides(n=99)
+    assert g.overrides == {"n": 99} and REGISTRY["crowd"].overrides == {}

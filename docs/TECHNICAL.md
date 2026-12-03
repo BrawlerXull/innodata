@@ -90,6 +90,19 @@ Reference run: **980 tasks** (7 generators × 7 levels × 20, seed 7).
 
 Total model usage for these runs was about $18 at list price, billed against the Claude Code plan rather than API credits.
 
+### 7.1 Controlled experiments
+
+`vtf sweep` pins one generator setting (supported by `Generator.with_overrides`), optionally forces one question type, and evaluates models on identical scenes at each value.
+
+- **Object count (crowd, level 7, 12 scenes per value, n = 10 … 150):**
+  - Haiku: 80% [68–88] at n ≤ 80, falling to 47% [32–63] at n ≥ 100 (Fisher p = 0.001). At n = 150 it scores 2/12, with a mean relative error of 46%.
+  - Opus: 98% at n ≤ 80 and 94% at n ≥ 100. At n = 150 Opus beats Haiku 11 to 2 on the same scenes (McNemar p = 0.004).
+  - Haiku also over-counted scenes of exactly 10 well-separated objects as 11, in 4 of 12 cases.
+  - Opus made 3 errors in total. Two were off-by-one on single-colour counts of 46 (it answered 45). The third counted 11 "orange dots" where there were 3, apparently including small rotated orange squares. Telling shapes apart at about 12 px is a real perceptual factor that this generator does not filter.
+- **Truncated axis (bar_chart, ratio questions, both arms drawing values from 55–100% of scale, 20 charts per arm):** Opus scored 20/20 on both arms. Haiku scored 20/20 zero-based and 17/20 truncated, which is not significant (Fisher p = 0.23). So a misleading-axis weakness is **not established** on this sample.
+
+Sweep usage was about $13 at list price, on the Claude Code plan.
+
 ## 8. Limitations and next steps
 
 - Results are from Claude models running inside the Claude Code harness, not bare API calls. Samples are a few hundred questions per model.
@@ -97,6 +110,7 @@ Total model usage for these runs was about $18 at list price, billed against the
 - The wire tracer's rejections might skew toward tracer-friendly scenes; worth measuring.
 - Next steps:
   - more question phrasings, checked so the answer stays the same;
-  - adaptive hard-case mining that searches the difficulty settings for each model's failure boundary;
+  - adaptive hard-case mining built on `vtf sweep`: bisect each setting to find a model's failure boundary automatically;
+  - a larger truncated-axis run (about 100 charts per arm) to settle the misleading-axis question;
   - open-weight models through Ollama;
   - complete the human label audit (`vtf audit`, page included in `samples/audit/`).

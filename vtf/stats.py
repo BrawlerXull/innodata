@@ -13,6 +13,29 @@ FAMILIES = {
 }
 
 
+def display_name(key: str, rows: list[dict]) -> str:
+    """Human name for a results key, using the model the run actually reported (e.g. claude-opus-5-5)."""
+    for r in rows:
+        models = (r.get("meta") or {}).get("models")
+        if models:
+            return f"{models[0]} ({key})"
+    return key
+
+
+def fisher_exact(k1: int, n1: int, k2: int, n2: int) -> float:
+    """Two-sided Fisher exact p-value for two independent proportions k1/n1 vs k2/n2."""
+    from math import comb
+
+    K, N = k1 + k2, n1 + n2
+
+    def p(a):
+        return comb(n1, a) * comb(n2, K - a) / comb(N, K)
+
+    obs = p(k1)
+    lo, hi = max(0, K - n2), min(n1, K)
+    return min(1.0, sum(p(a) for a in range(lo, hi + 1) if p(a) <= obs * (1 + 1e-9)))
+
+
 def family(t: dict) -> str:
     for name, pred in FAMILIES.items():
         if pred(t):

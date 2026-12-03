@@ -24,7 +24,8 @@ def _env() -> dict:
 
 
 def make_task(gen, slot: int, difficulty: int, seed: int, img_dir: Path, usage: Counter,
-              bool_balance: Counter, rejected: list, seen_images: set | None = None) -> dict | None:
+              bool_balance: Counter, rejected: list, seen_images: set | None = None,
+              only_qtypes: set | None = None) -> dict | None:
     tid = f"{gen.name}-{slot:05d}"
     img_path = img_dir / f"{tid}.png"
     for attempt in range(MAX_ATTEMPTS):
@@ -46,7 +47,9 @@ def make_task(gen, slot: int, difficulty: int, seed: int, img_dir: Path, usage: 
             continue
         qas = gen.questions(params, meta, rng)
         rng.shuffle(qas)
-        if difficulty >= 6:
+        if only_qtypes:
+            qas = [q for q in qas if q.qtype in only_qtypes]
+        elif difficulty >= 6:
             qas = [q for q in qas if q.qtype in gen.hard_qtypes] or qas
 
         def priority(qa):

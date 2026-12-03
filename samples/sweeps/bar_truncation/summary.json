@@ -1,0 +1,79 @@
+{
+  "generator": "bar_chart",
+  "param": "truncated",
+  "level": 7,
+  "qtypes": [
+    "ratio"
+  ],
+  "fixed": {
+    "high_band": true
+  },
+  "n_per": 20,
+  "seed": 11,
+  "points": [
+    {
+      "value": false,
+      "tasks": 20,
+      "models": {
+        "claude-code-haiku": {
+          "name": "claude-haiku-5-5 (claude-code-haiku)",
+          "n": 20,
+          "correct": 20,
+          "accuracy": 1.0,
+          "ci95": [
+            0.8388698745050667,
+            1.0
+          ],
+          "label": "100% [84%\u2013100%] (n=20)",
+          "mean_abs_error": 0.004749999999999999,
+          "mean_rel_error": 0.0031800648915347486
+        },
+        "claude-code": {
+          "name": "claude-opus-5-5 (claude-code)",
+          "n": 20,
+          "correct": 20,
+          "accuracy": 1.0,
+          "ci95": [
+            0.8388698745050667,
+            1.0
+          ],
+          "label": "100% [84%\u2013100%] (n=20)",
+          "mean_abs_error": 0.0007499999999999951,
+          "mean_rel_error": 0.0005058347449651762
+        }
+      }
+    },
+    {
+      "value": true,
+      "tasks": 20,
+      "models": {
+        "claude-code-haiku": {
+          "name": "claude-haiku-5-5 (claude-code-haiku)",
+          "n": 20,
+          "correct": 17,
+          "accuracy": 0.85,
+          "ci95": [
+            0.6395767041130426,
+            0.9476322080405041
+          ],
+          "label": "85% [64%\u201395%] (n=20)",
+          "mean_abs_error": 0.028000000000000004,
+          "mean_rel_error": 0.021244097968134625
+        },
+        "claude-code": {
+          "name": "claude-opus-5-5 (claude-code)",
+          "n": 20,
+          "correct": 20,
+          "accuracy": 1.0,
+          "ci95": [
+            0.8388698745050667,
+            1.0
+          ],
+          "label": "100% [84%\u2013100%] (n=20)",
+          "mean_abs_error": 0.0007000000000000006,
+          "mean_rel_error": 0.0005222039473684215
+        }
+      }
+    }
+  ]
+}

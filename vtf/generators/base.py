@@ -45,6 +45,15 @@ class Generator:
     skills: list[str] = []
     # question types that stay hard as the scene gets busier; levels >= 6 only ask these
     hard_qtypes: set[str] = set()
+    # knob overrides for controlled experiments (vtf sweep); generators read the ones they support
+    overrides: dict = {}
+
+    def with_overrides(self, **kw) -> "Generator":
+        import copy
+
+        g = copy.copy(self)
+        g.overrides = {**self.overrides, **kw}
+        return g
 
     def sample(self, rng: random.Random, difficulty: int) -> dict:
         raise NotImplementedError

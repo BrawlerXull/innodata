@@ -160,7 +160,7 @@ def build_report(data_dir: str) -> Path:
 
     # models
     if results:
-        from vtf.stats import FAMILIES, family, fmt_acc, mcnemar_exact
+        from vtf.stats import FAMILIES, display_name, family, fmt_acc, mcnemar_exact
 
         def fa(rows):
             return fmt_acc(sum(r["correct"] for r in rows), len(rows))
@@ -171,7 +171,7 @@ def build_report(data_dir: str) -> Path:
                      + "".join(f"<th>{e(g)}</th>" for g in gens) + "<th>errors</th></tr>")
         for key, rs in sorted(results.items(), key=lambda kv: -_acc(kv[1])):
             cells = "".join(f"<td>{fa([r for r in rs if r['generator'] == g])}</td>" for g in gens)
-            parts.append(f"<tr><td><b>{e(key)}</b></td><td>{fa(rs)}</td>{cells}"
+            parts.append(f"<tr><td><b>{e(display_name(key, rs))}</b></td><td>{fa(rs)}</td>{cells}"
                          f"<td>{sum(r['error'] is not None for r in rs)}</td></tr>")
         parts.append("</table></div><p class=muted>oracle = ground truth fed through the grader (must be 100%); "
                      "random = chance baseline from the answer type only.</p>")

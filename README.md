@@ -63,6 +63,7 @@ export ANTHROPIC_API_KEY=...
 | `eval --data DIR --model {oracle,random,claude-code,claude,openai,gemini,ollama} [--model-id X]` | Run a model with an on-disk response cache, grade deterministically, write `results/<model>.jsonl` |
 | `report --data DIR` | Variation metrics plus an HTML report: accuracy by generator and difficulty, rejection reasons, failure gallery |
 | `export --data DIR --out samples` | Copy a self-contained sample (report, gallery, validation evidence, model results, sampled tasks with images) |
+| `sweep --out DIR --generator G --param P --values a,b,... --models ...` | Controlled experiment: vary one setting (e.g. `n` objects, `truncated` axis), hold the rest fixed, evaluate models at each value, plot accuracy with 95% intervals |
 | `audit --data DIR` / `audit-summary --file audit.json` | Write a page for checking 50 random labels by eye; summarise the downloaded marks as a label-accuracy estimate with a 95% interval |
 
 ## Generators
@@ -138,7 +139,33 @@ On the 184 tasks both models answered, Opus was right where Haiku was wrong 20 t
 3. **Line tracing is the only family where Opus failed** on a scene that passes every filter.
 4. **Auditing failures is part of the pipeline.** Four model "failures" turned out to be dataset ambiguities, and each now has a filter and a regression test: hand-swappable clocks, coloured clutter specks, wire junctions, and wire near-touches. See [docs/TECHNICAL.md](docs/TECHNICAL.md) §3, including the guard against overfitting filters to model failures.
 
-Total usage for these runs was about $18 at list price, on the Claude Code plan. The full per-task results are in [`samples/results/`](samples/results/), and the write-up is in [docs/TECHNICAL.md](docs/TECHNICAL.md).
+### Controlled experiments (`vtf sweep`)
+
+Each experiment varies one setting, holds everything else fixed, and runs both models on the same scenes.
+
+![Accuracy vs number of objects](samples/sweeps/crowd_n/sweep.png)
+
+**Counting vs number of objects** (crowd, level 7, 12 scenes per value; questions count all objects, one colour, or one colour and kind):
+
+- **Haiku 5.5** falls from 80% [68–88] at 80 objects or fewer to 47% [32–63] at 100 or more (Fisher p = 0.001). At 150 objects it scores 2 of 12, and its counts are off by 46% on average.
+- **Opus 5.5** stays at 98% at 80 or fewer and 94% at 100 or more. Its 3 errors were two off-by-one counts of 46, and one count that included small squares as "dots". At 150 objects it beats Haiku 11 to 2 on the same scenes (McNemar p = 0.004).
+- **An unexpected finding:** Haiku answered 11 for scenes of exactly 10 well-separated objects in 4 of 12 cases.
+
+![Truncated vs zero-based axis](samples/sweeps/bar_truncation/sweep.png)
+
+**Truncated vs zero-based axis** (bar_chart, ratio questions only, values 55–100% of scale in both arms, 20 charts per arm). On truncated charts the bar lengths exaggerate the true ratio. Opus scored 20/20 on both. Haiku scored 20/20 on zero-based and 17/20 on truncated, but this sample **can't distinguish that from chance** (Fisher p = 0.23). A larger run would settle it.
+
+Reproduce:
+
+```bash
+vtf sweep --out data/sweeps/crowd_n --generator crowd --param n --values 10,20,40,60,80,100,125,150 --n-per 12 --models claude-code:haiku,claude-code
+```
+
+```bash
+vtf sweep --out data/sweeps/bar_truncation --generator bar_chart --param truncated --values false,true --fixed high_band=true --qtypes ratio --n-per 20 --models claude-code:haiku,claude-code
+```
+
+Total usage for the main evaluation was about $18 at list price, and about $13 more for the sweeps, on the Claude Code plan. The full per-task results are in [`samples/results/`](samples/results/), and the write-up is in [docs/TECHNICAL.md](docs/TECHNICAL.md).
 
 ## Engineering notes
 
@@ -147,4 +174,4 @@ Total usage for these runs was about $18 at list price, on the Claude Code plan.
 - **Bias controls:** question types are picked least-used-first, and boolean answers are balanced per generator.
 - **Plugins:** a new generator implements `sample / render / questions / ambiguity / verify` (see `vtf/generators/base.py`) and is registered in `vtf/generators/__init__.py`.
 - **Cache:** model responses are cached under `responses/<model>/`, keyed by prompt plus image hash, so re-runs are free and reproducible.
-- **Tests:** `pytest` (51 tests) covers determinism, pixel re-verification, duplicates, grader cases, the ambiguity filters, and that **the verifier rejects deliberately corrupted answers for every generator**.
+- **Tests:** `pytest` (54 tests) covers determinism, pixel re-verification, duplicates, grader cases, the ambiguity filters, and that **the verifier rejects deliberately corrupted answers for every generator**.

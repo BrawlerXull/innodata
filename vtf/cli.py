@@ -50,6 +50,19 @@ def main(argv=None):
     asum = sub.add_parser("audit-summary", help="summarise an audit.json downloaded from the audit page")
     asum.add_argument("--file", required=True)
 
+    sw = sub.add_parser("sweep", help="controlled experiment: vary one generator knob, evaluate models at each value")
+    sw.add_argument("--out", required=True)
+    sw.add_argument("--generator", required=True)
+    sw.add_argument("--param", required=True, help="knob to vary, e.g. n (crowd) or truncated (bar_chart)")
+    sw.add_argument("--values", required=True, help="comma list, e.g. 10,40,80,150 or false,true")
+    sw.add_argument("--n-per", type=int, default=12, help="tasks per value")
+    sw.add_argument("--level", type=int, default=7)
+    sw.add_argument("--qtypes", help="only ask these question types")
+    sw.add_argument("--fixed", help="extra fixed knobs, e.g. high_band=true")
+    sw.add_argument("--models", default="", help="comma list of model[:model-id], e.g. claude-code:haiku,claude-code")
+    sw.add_argument("--seed", type=int, default=11)
+    sw.add_argument("--workers", type=int, default=8)
+
     d = sub.add_parser("demo", help="offline end-to-end run: generate, validate, baseline evals, report")
     d.add_argument("--out", default="data/demo")
     d.add_argument("--n", type=int, default=980)
@@ -82,6 +95,12 @@ def main(argv=None):
     elif a.cmd == "audit-summary":
         from vtf.audit import summarize_audit
         summarize_audit(a.file)
+    elif a.cmd == "sweep":
+        from vtf.sweep import parse_value, run_sweep
+        fixed = dict((kv.split("=")[0], parse_value(kv.split("=")[1])) for kv in a.fixed.split(",")) if a.fixed else None
+        models = [(m.split(":")[0], m.split(":")[1] if ":" in m else None) for m in a.models.split(",") if m]
+        run_sweep(a.out, a.generator, a.param, [parse_value(v) for v in a.values.split(",")], a.n_per, a.seed,
+                  a.level, a.qtypes.split(",") if a.qtypes else None, fixed, models, a.workers)
     elif a.cmd == "demo":
         from vtf.evaluate import run_eval
         from vtf.factory import generate

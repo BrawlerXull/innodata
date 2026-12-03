@@ -40,6 +40,7 @@ class Crowd(Generator):
     def sample(self, rng: random.Random, d: int) -> dict:
         n = rng.randint(*{1: (5, 10), 2: (10, 20), 3: (20, 35), 4: (35, 50), 5: (50, 70),
                           6: (70, 100), 7: (100, 150)}[d])
+        n = int(self.overrides.get("n", n))
         ncol = 1 if d <= 2 else (2 if d <= 4 else 3)
         palette = rng.sample(sorted(COLORS), ncol)
         kinds = ["dot"] if d <= 3 else (rng.sample(KINDS, 2) if d <= 5 else KINDS)
