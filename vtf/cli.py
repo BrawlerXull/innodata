@@ -63,6 +63,21 @@ def main(argv=None):
     sw.add_argument("--seed", type=int, default=11)
     sw.add_argument("--workers", type=int, default=8)
 
+    bd = sub.add_parser("boundary", help="adaptive search for the knob value where a model's accuracy crosses a target")
+    bd.add_argument("--out", required=True, help="folder for points (reuse a sweep folder to share cached points)")
+    bd.add_argument("--generator", required=True)
+    bd.add_argument("--param", required=True)
+    bd.add_argument("--lo", type=int, required=True)
+    bd.add_argument("--hi", type=int, required=True)
+    bd.add_argument("--max-value", type=int, help="widen the range up to this value if still above target at --hi")
+    bd.add_argument("--target", type=float, default=0.5)
+    bd.add_argument("--tol", type=int, default=10)
+    bd.add_argument("--model", required=True, help="model[:model-id], e.g. claude-code:haiku")
+    bd.add_argument("--n-per", type=int, default=12)
+    bd.add_argument("--level", type=int, default=7)
+    bd.add_argument("--seed", type=int, default=11)
+    bd.add_argument("--workers", type=int, default=8)
+
     d = sub.add_parser("demo", help="offline end-to-end run: generate, validate, baseline evals, report")
     d.add_argument("--out", default="data/demo")
     d.add_argument("--n", type=int, default=980)
@@ -101,6 +116,11 @@ def main(argv=None):
         models = [(m.split(":")[0], m.split(":")[1] if ":" in m else None) for m in a.models.split(",") if m]
         run_sweep(a.out, a.generator, a.param, [parse_value(v) for v in a.values.split(",")], a.n_per, a.seed,
                   a.level, a.qtypes.split(",") if a.qtypes else None, fixed, models, a.workers)
+    elif a.cmd == "boundary":
+        from vtf.sweep import find_boundary
+        name, _, mid = a.model.partition(":")
+        find_boundary(a.out, a.generator, a.param, a.lo, a.hi, (name, mid or None), a.target, a.tol, a.max_value,
+                      a.n_per, a.seed, a.level, workers=a.workers)
     elif a.cmd == "demo":
         from vtf.evaluate import run_eval
         from vtf.factory import generate

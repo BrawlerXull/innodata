@@ -8,72 +8,47 @@
   "fixed": {
     "high_band": true
   },
-  "n_per": 20,
+  "n_per": 100,
   "seed": 11,
   "points": [
     {
       "value": false,
-      "tasks": 20,
+      "tasks": 100,
       "models": {
         "claude-code-haiku": {
           "name": "claude-haiku-5-5 (claude-code-haiku)",
-          "n": 20,
-          "correct": 20,
-          "accuracy": 1.0,
+          "n": 100,
+          "correct": 99,
+          "accuracy": 0.99,
           "ci95": [
-            0.8388698745050667,
-            1.0
+            0.9455124752390653,
+            0.9982326134344526
           ],
-          "label": "100% [84%\u2013100%] (n=20)",
-          "mean_abs_error": 0.004749999999999999,
-          "mean_rel_error": 0.0031800648915347486
-        },
-        "claude-code": {
-          "name": "claude-opus-5-5 (claude-code)",
-          "n": 20,
-          "correct": 20,
-          "accuracy": 1.0,
-          "ci95": [
-            0.8388698745050667,
-            1.0
-          ],
-          "label": "100% [84%\u2013100%] (n=20)",
-          "mean_abs_error": 0.0007499999999999951,
-          "mean_rel_error": 0.0005058347449651762
+          "label": "99% [95%\u2013100%] (n=100)",
+          "mean_abs_error": 0.004400000000000002,
+          "mean_rel_error": 0.002942183949057405
         }
       }
     },
     {
       "value": true,
-      "tasks": 20,
+      "tasks": 100,
       "models": {
         "claude-code-haiku": {
           "name": "claude-haiku-5-5 (claude-code-haiku)",
-          "n": 20,
-          "correct": 17,
-          "accuracy": 0.85,
-          "ci95": [
-            0.6395767041130426,
-            0.9476322080405041
-          ],
-          "label": "85% [64%\u201395%] (n=20)",
-          "mean_abs_error": 0.028000000000000004,
-          "mean_rel_error": 0.021244097968134625
-        },
-        "claude-code": {
-          "name": "claude-opus-5-5 (claude-code)",
-          "n": 20,
-          "correct": 20,
+          "n": 100,
+          "correct": 100,
           "accuracy": 1.0,
           "ci95": [
-            0.8388698745050667,
-            1.0
+            0.9630051925239981,
+            0.9999999999999999
           ],
-          "label": "100% [84%\u2013100%] (n=20)",
-          "mean_abs_error": 0.0007000000000000006,
-          "mean_rel_error": 0.0005222039473684215
+          "label": "100% [96%\u2013100%] (n=100)",
+          "mean_abs_error": 0.0037250000000000026,
+          "mean_rel_error": 0.0025354604136689006
         }
       }
     }
-  ]
+  ],
+  "boundaries": []
 }

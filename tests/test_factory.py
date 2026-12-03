@@ -164,3 +164,18 @@ def test_overrides_do_not_leak_into_registry():
 
     g = REGISTRY["crowd"].with_overrides(n=99)
     assert g.overrides == {"n": 99} and REGISTRY["crowd"].overrides == {}
+
+
+def test_boundary_search_brackets_a_synthetic_threshold(tmp_path, monkeypatch):
+    """Bisection logic on a fake model whose accuracy is 1.0 below n=70 and 0.0 above."""
+    import vtf.sweep as sw
+
+    def fake_eval_point(out_p, base, param, v, *a, **k):
+        acc = 1.0 if v < 70 else 0.0
+        return {"value": v, "models": {"fake": {"accuracy": acc, "ci95": [acc, acc], "n": 10, "name": "fake",
+                                                "label": str(acc)}}}
+
+    monkeypatch.setattr(sw, "eval_point", fake_eval_point)
+    r = sw.find_boundary(str(tmp_path), "crowd", "n", 10, 40, ("oracle", None), tol=5, max_value=300)
+    assert r["status"] == "bracketed" and r["last_at_or_above"] < 70 <= r["first_below"]
+    assert r["first_below"] - r["last_at_or_above"] <= 5

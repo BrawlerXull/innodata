@@ -63,6 +63,7 @@ export ANTHROPIC_API_KEY=...
 | `eval --data DIR --model {oracle,random,claude-code,claude,openai,gemini,ollama} [--model-id X]` | Run a model with an on-disk response cache, grade deterministically, write `results/<model>.jsonl` |
 | `report --data DIR` | Variation metrics plus an HTML report: accuracy by generator and difficulty, rejection reasons, failure gallery |
 | `export --data DIR --out samples` | Copy a self-contained sample (report, gallery, validation evidence, model results, sampled tasks with images) |
+| `boundary --out DIR --generator G --param P --lo A --hi B --model M` | Adaptive bisection for the value where a model's accuracy crosses 50%; widens the range up to `--max-value` if needed |
 | `sweep --out DIR --generator G --param P --values a,b,... --models ...` | Controlled experiment: vary one setting (e.g. `n` objects, `truncated` axis), hold the rest fixed, evaluate models at each value, plot accuracy with 95% intervals |
 | `audit --data DIR` / `audit-summary --file audit.json` | Write a page for checking 50 random labels by eye; summarise the downloaded marks as a label-accuracy estimate with a 95% interval |
 
@@ -139,21 +140,28 @@ On the 184 tasks both models answered, Opus was right where Haiku was wrong 20 t
 3. **Line tracing is the only family where Opus failed** on a scene that passes every filter.
 4. **Auditing failures is part of the pipeline.** Four model "failures" turned out to be dataset ambiguities, and each now has a filter and a regression test: hand-swappable clocks, coloured clutter specks, wire junctions, and wire near-touches. See [docs/TECHNICAL.md](docs/TECHNICAL.md) §3, including the guard against overfitting filters to model failures.
 
-### Controlled experiments (`vtf sweep`)
+### Controlled experiments (`vtf sweep`, `vtf boundary`)
 
-Each experiment varies one setting, holds everything else fixed, and runs both models on the same scenes.
+Each experiment varies one setting, holds everything else fixed, and runs both models on the same scenes. `vtf boundary` then searches adaptively, by bisection, for the value where a model's accuracy crosses 50%. It reuses every cached point, so it only pays for new values.
 
 ![Accuracy vs number of objects](samples/sweeps/crowd_n/sweep.png)
 
 **Counting vs number of objects** (crowd, level 7, 12 scenes per value; questions count all objects, one colour, or one colour and kind):
 
-- **Haiku 5.5** falls from 80% [68–88] at 80 objects or fewer to 47% [32–63] at 100 or more (Fisher p = 0.001). At 150 objects it scores 2 of 12, and its counts are off by 46% on average.
-- **Opus 5.5** stays at 98% at 80 or fewer and 94% at 100 or more. Its 3 errors were two off-by-one counts of 46, and one count that included small squares as "dots". At 150 objects it beats Haiku 11 to 2 on the same scenes (McNemar p = 0.004).
-- **An unexpected finding:** Haiku answered 11 for scenes of exactly 10 well-separated objects in 4 of 12 cases.
+| Objects | 10–80 | 97–125 | 150 | 187 | 206 | 225 |
+|---|---|---|---|---|---|---|
+| Claude Opus 5.5 | 98% | 98% | 92% | 67% | 50% | 17% |
+| Claude Haiku 5.5 | 80% | 33–83% | 17% | 17% | 17% | 8% |
+
+- **Where each model breaks:** the adaptive search puts Haiku's 50% point between **97 and 106 objects**, and Opus's between **206 and 225**, about twice as many. Each point rests on 12 scenes, so these are estimates with wide intervals.
+- **Accuracy drops sharply for both** once past that point: Haiku goes from 80% at 80 objects or fewer to 33% at 100 or more (Fisher p < 0.0001); Opus goes from 98% to 77% (p = 0.0001).
+- **They fail differently.** Opus's wrong counts are near-misses, with an average relative error of 2.5% or less even at 225 objects. Haiku's are gross misestimates, 17–46% off.
+- **Same scenes, head to head:** Opus beats Haiku 9 to 0 at 150 objects (McNemar p = 0.004) and 6 to 0 at 187 (p = 0.03).
+- **An oddity:** Haiku answered 11 for scenes of exactly 10 well-separated objects in 4 of 12 cases.
+
+**Truncated vs zero-based axis: no effect** (bar_chart, ratio questions only, values 55–100% of scale in both arms). On truncated charts the bar-length ratio exaggerates the true ratio 1.4–11.7× (median 2.5×). Yet Haiku scored **99% [95–100] zero-based vs 100% [96–100] truncated** over 100 charts per arm (Fisher p = 1.0). An earlier 20-per-arm run had suggested a dip (17/20, p = 0.23); the larger run shows that was noise. Opus scored 20/20 on both arms in the smaller run. **This is consistent with the models reading values off the axis labels rather than comparing bar lengths: a truncated axis doesn't mislead them.**
 
 ![Truncated vs zero-based axis](samples/sweeps/bar_truncation/sweep.png)
-
-**Truncated vs zero-based axis** (bar_chart, ratio questions only, values 55–100% of scale in both arms, 20 charts per arm). On truncated charts the bar lengths exaggerate the true ratio. Opus scored 20/20 on both. Haiku scored 20/20 on zero-based and 17/20 on truncated, but this sample **can't distinguish that from chance** (Fisher p = 0.23). A larger run would settle it.
 
 Reproduce:
 
@@ -162,10 +170,14 @@ vtf sweep --out data/sweeps/crowd_n --generator crowd --param n --values 10,20,4
 ```
 
 ```bash
-vtf sweep --out data/sweeps/bar_truncation --generator bar_chart --param truncated --values false,true --fixed high_band=true --qtypes ratio --n-per 20 --models claude-code:haiku,claude-code
+vtf boundary --out data/sweeps/crowd_n --generator crowd --param n --lo 100 --hi 150 --max-value 400 --tol 25 --model claude-code
 ```
 
-Total usage for the main evaluation was about $18 at list price, and about $13 more for the sweeps, on the Claude Code plan. The full per-task results are in [`samples/results/`](samples/results/), and the write-up is in [docs/TECHNICAL.md](docs/TECHNICAL.md).
+```bash
+vtf sweep --out data/sweeps/bar_truncation --generator bar_chart --param truncated --values false,true --fixed high_band=true --qtypes ratio --n-per 100 --models claude-code:haiku
+```
+
+Total usage for the main evaluation was about $18 at list price, and about $22 more for the experiments, on the Claude Code plan. The full per-task results are in [`samples/results/`](samples/results/), and the write-up is in [docs/TECHNICAL.md](docs/TECHNICAL.md).
 
 ## Engineering notes
 
@@ -174,4 +186,4 @@ Total usage for the main evaluation was about $18 at list price, and about $13 m
 - **Bias controls:** question types are picked least-used-first, and boolean answers are balanced per generator.
 - **Plugins:** a new generator implements `sample / render / questions / ambiguity / verify` (see `vtf/generators/base.py`) and is registered in `vtf/generators/__init__.py`.
 - **Cache:** model responses are cached under `responses/<model>/`, keyed by prompt plus image hash, so re-runs are free and reproducible.
-- **Tests:** `pytest` (54 tests) covers determinism, pixel re-verification, duplicates, grader cases, the ambiguity filters, and that **the verifier rejects deliberately corrupted answers for every generator**.
+- **Tests:** `pytest` (55 tests) covers determinism, pixel re-verification, duplicates, grader cases, the ambiguity filters, and that **the verifier rejects deliberately corrupted answers for every generator**.

@@ -30,6 +30,43 @@ def parse_value(v: str):
             return v
 
 
+def eval_point(out_p: Path, base, param: str, v, n_per: int, seed: int, level: int, qtypes, fixed,
+               models, workers: int) -> dict:
+    """Generate (or reuse) n_per tasks with `param` pinned to v, evaluate each model, return the point summary."""
+    d = out_p / f"{param}={v}"
+    (d / "images").mkdir(parents=True, exist_ok=True)
+    gen = base.with_overrides(**{param: v}, **(fixed or {}))
+    if not (d / "tasks.jsonl").exists():
+        tasks, rejected, usage, bb, seen = [], [], Counter(), Counter(), set()
+        for slot in range(n_per):
+            t = make_task(gen, slot, level, derive_seed(seed, param, v), d / "images", usage, bb,
+                          rejected, seen, set(qtypes) if qtypes else None)
+            if t:
+                t["sweep"] = {param: v, **(fixed or {})}
+                tasks.append(t)
+                seen.add(t["image_sha256"])
+        write_jsonl(d / "tasks.jsonl", tasks)
+        write_jsonl(d / "rejected.jsonl", rejected)
+    tasks = read_jsonl(d / "tasks.jsonl")
+    point = {"value": v, "tasks": len(tasks), "models": {}}
+    for name, mid in models:
+        m = make_model(name, mid)
+        run_eval(str(d), m, workers=workers)
+        rs = read_jsonl(d / "results" / f"{m.key}.jsonl")
+        k = sum(r["correct"] for r in rs)
+        num = [r for r in rs if isinstance(r["gold"], (int, float)) and not isinstance(r["gold"], bool)
+               and isinstance(r["pred"], (int, float))]
+        errs = [abs(float(r["pred"]) - float(r["gold"])) for r in num]
+        rel = [abs(float(r["pred"]) - float(r["gold"])) / max(1.0, abs(float(r["gold"]))) for r in num]
+        lo, hi = wilson(k, len(rs))
+        point["models"][m.key] = {"name": display_name(m.key, rs), "n": len(rs), "correct": k,
+                                  "accuracy": k / len(rs) if rs else None, "ci95": [lo, hi],
+                                  "label": fmt_acc(k, len(rs)),
+                                  "mean_abs_error": sum(errs) / len(errs) if errs else None,
+                                  "mean_rel_error": sum(rel) / len(rel) if rel else None}
+    return point
+
+
 def run_sweep(out: str, generator: str, param: str, values: list, n_per: int = 12, seed: int = 11,
               level: int = 7, qtypes: list[str] | None = None, fixed: dict | None = None,
               models: list[tuple[str, str | None]] = (), workers: int = 8) -> dict:
@@ -39,50 +76,68 @@ def run_sweep(out: str, generator: str, param: str, values: list, n_per: int = 1
     summary = {"generator": generator, "param": param, "level": level, "qtypes": qtypes, "fixed": fixed or {},
                "n_per": n_per, "seed": seed, "points": []}
     for v in values:
-        d = out_p / f"{param}={v}"
-        (d / "images").mkdir(parents=True, exist_ok=True)
-        gen = base.with_overrides(**{param: v}, **(fixed or {}))
-        tasks, rejected, usage, bb, seen = [], [], Counter(), Counter(), set()
-        if not (d / "tasks.jsonl").exists():
-            for slot in range(n_per):
-                t = make_task(gen, slot, level, derive_seed(seed, param, v), d / "images", usage, bb,
-                              rejected, seen, set(qtypes) if qtypes else None)
-                if t:
-                    t["sweep"] = {param: v, **(fixed or {})}
-                    tasks.append(t)
-                    seen.add(t["image_sha256"])
-            write_jsonl(d / "tasks.jsonl", tasks)
-            write_jsonl(d / "rejected.jsonl", rejected)
-        tasks = read_jsonl(d / "tasks.jsonl")
-        point = {"value": v, "tasks": len(tasks), "models": {}}
-        for name, mid in models:
-            m = make_model(name, mid)
-            run_eval(str(d), m, workers=workers)
-            rs = read_jsonl(d / "results" / f"{m.key}.jsonl")
-            k = sum(r["correct"] for r in rs)
-            errs = [abs(float(r["pred"]) - float(r["gold"])) for r in rs
-                    if isinstance(r["gold"], (int, float)) and not isinstance(r["gold"], bool)
-                    and isinstance(r["pred"], (int, float))]
-            rel = [abs(float(r["pred"]) - float(r["gold"])) / max(1.0, abs(float(r["gold"]))) for r in rs
-                   if isinstance(r["gold"], (int, float)) and not isinstance(r["gold"], bool)
-                   and isinstance(r["pred"], (int, float))]
-            lo, hi = wilson(k, len(rs))
-            point["models"][m.key] = {"name": display_name(m.key, rs), "n": len(rs), "correct": k, "accuracy": k / len(rs) if rs else None,
-                                      "ci95": [lo, hi], "label": fmt_acc(k, len(rs)),
-                                      "mean_abs_error": sum(errs) / len(errs) if errs else None,
-                                      "mean_rel_error": sum(rel) / len(rel) if rel else None}
-        summary["points"].append(point)
+        summary["points"].append(eval_point(out_p, base, param, v, n_per, seed, level, qtypes, fixed, models, workers))
+    (out_p / "summary.json").write_text(json.dumps(summary, indent=2))
+    summary["boundaries"] = [json.loads(f.read_text()) for f in sorted(out_p.glob("boundary_*.json"))]
     (out_p / "summary.json").write_text(json.dumps(summary, indent=2))
     plot_sweep(summary, out_p / "sweep.png")
     print(json.dumps({p["value"]: {k: v["label"] for k, v in p["models"].items()} for p in summary["points"]}, indent=2))
     return summary
 
 
+def find_boundary(out: str, generator: str, param: str, lo: int, hi: int, model: tuple[str, str | None],
+                  target: float = 0.5, tol: int = 10, max_value: int | None = None, n_per: int = 12,
+                  seed: int = 11, level: int = 7, qtypes=None, fixed=None, workers: int = 8) -> dict:
+    """Adaptive search for the knob value where a model's accuracy crosses `target` (bisection on an integer knob).
+
+    Points are cached on disk (shared with `run_sweep` when `out` is the same folder), so repeated or
+    overlapping searches only pay for new values.
+    """
+    out_p = Path(out)
+    out_p.mkdir(parents=True, exist_ok=True)
+    base = REGISTRY[generator]
+    trace = []
+
+    def acc(v):
+        pt = eval_point(out_p, base, param, int(v), n_per, seed, level, qtypes, fixed, [model], workers)
+        m = next(iter(pt["models"].values()))
+        trace.append({"value": int(v), "accuracy": m["accuracy"], "ci95": m["ci95"], "n": m["n"], "name": m["name"]})
+        print(f"  {m['name']}: {param}={v} -> {m['label']}", flush=True)
+        return m["accuracy"]
+
+    a_lo, a_hi = acc(lo), acc(hi)
+    status = "bracketed"
+    if a_lo < target:
+        status = "below target already at lo"
+        hi = lo
+    else:
+        while a_hi >= target and max_value and hi < max_value:  # widen until the model drops below target
+            lo, a_lo = hi, a_hi
+            hi = min(max_value, int(hi * 1.5))
+            a_hi = acc(hi)
+        if a_hi >= target:
+            status = "never below target in range"
+        else:
+            while hi - lo > tol:
+                mid = (lo + hi) // 2
+                if acc(mid) >= target:
+                    lo = mid
+                else:
+                    hi = mid
+    res = {"generator": generator, "param": param, "target": target, "model": trace[0]["name"] if trace else None,
+           "status": status, "last_at_or_above": lo, "first_below": hi if status == "bracketed" else None,
+           "n_per": n_per, "trace": trace}
+    key = make_model(*model).key
+    (out_p / f"boundary_{key}.json").write_text(json.dumps(res, indent=2))
+    print(json.dumps({k: v for k, v in res.items() if k != "trace"}, indent=2))
+    return res
+
+
 def plot_sweep(summary: dict, path: Path) -> None:
     keys = sorted({k for p in summary["points"] for k in p["models"]})
     numeric = all(isinstance(p["value"], (int, float)) and not isinstance(p["value"], bool) for p in summary["points"])
     has_err = any(m.get("mean_rel_error") is not None for p in summary["points"] for m in p["models"].values())
-    fig, axes = plt.subplots(1, 2 if has_err else 1, figsize=(10 if has_err else 5.5, 3.6), squeeze=False)
+    fig, axes = plt.subplots(1, 2 if has_err else 1, figsize=(10 if has_err else 5.5, 4.0), squeeze=False)
     ax = axes[0][0]
     xs = list(range(len(summary["points"]))) if not numeric else [p["value"] for p in summary["points"]]
     for k in keys:
@@ -97,8 +152,14 @@ def plot_sweep(summary: dict, path: Path) -> None:
     ax.set_ylabel("accuracy (95% CI)")
     ax.set_ylim(-0.03, 1.03)
     ax.grid(alpha=0.3)
+    for bd in summary.get("boundaries", []):  # adaptive-search results: where accuracy crosses the target
+        if bd.get("status") == "bracketed" and numeric:
+            x = (bd["last_at_or_above"] + bd["first_below"]) / 2
+            ax.axvline(x, linestyle="--", linewidth=1, color="grey")
+            ax.text(x, 0.04, f" {str(bd['model']).split(' ')[0]}\n {int(bd['target'] * 100)}% at ~{x:.0f}",
+                    fontsize=7, color="dimgrey")
     if keys:
-        ax.legend(fontsize=8)
+        ax.legend(fontsize=7, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2, frameon=False)
     ax.set_title(f"{summary['generator']}: accuracy vs {summary['param']}")
     if has_err:
         ax2 = axes[0][1]

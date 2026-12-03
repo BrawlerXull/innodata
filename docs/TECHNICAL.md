@@ -85,23 +85,33 @@ Reference run: **980 tasks** (7 generators × 7 levels × 20, seed 7).
 1. The original question types are **saturated for Opus 5.5** at every difficulty level, even 24-bar charts at 0.6% separation and sums over 24 table rows.
 2. **Dense counting is the clearest weakness for the smaller model.** Haiku gave 22 for 32 orange objects, 33 for 7 red dots, and 4 for 9 purple squares. Its accuracy falls from 96% at levels 1–4 to 65–78% at levels 5–7. Opus counted all 38 correctly, up to 149 objects.
 3. **Opus's only miss is a level-7 line-tracing item** that passes every filter. Haiku missed it too, with a different answer, so it is flagged for a human check rather than filtered again. Line tracing is also Haiku's second-weakest family, though the difference from Opus isn't significant on this sample (p = 0.25).
-4. **Mirror reasoning was not a weakness for either model** (20/20 each). On the misleading axis, only 4 of the evaluated ratio charts were truncated, with bar lengths exaggerating the true ratio 2.3–5×. Opus got all 4 right; Haiku answered 1.0 for a true 1.32. That is too few to call it a weakness either way; a targeted run on more truncated charts would settle it.
+4. **Mirror reasoning was not a weakness for either model** (20/20 each). Nor was the misleading axis: the targeted experiment in §7.1 (100 charts per arm) found no effect.
 5. **Auditing failures found four dataset ambiguities:** hand-swappable clocks, coloured clutter, wire junctions, and wire near-touches. The filters for each are described in section 3.
 
 Total model usage for these runs was about $18 at list price, billed against the Claude Code plan rather than API credits.
 
-### 7.1 Controlled experiments
+### 7.1 Controlled experiments and failure boundaries
 
-`vtf sweep` pins one generator setting (supported by `Generator.with_overrides`), optionally forces one question type, and evaluates models on identical scenes at each value.
+`vtf sweep` pins one generator setting (through `Generator.with_overrides`), can force one question type, and evaluates models on identical scenes at each value. `vtf boundary` bisects a numeric setting to find where a model's accuracy crosses 50%. If the model is still above target at the top of the range, it widens the range first. Every point is cached and shared with sweeps.
 
-- **Object count (crowd, level 7, 12 scenes per value, n = 10 … 150):**
-  - Haiku: 80% [68–88] at n ≤ 80, falling to 47% [32–63] at n ≥ 100 (Fisher p = 0.001). At n = 150 it scores 2/12, with a mean relative error of 46%.
-  - Opus: 98% at n ≤ 80 and 94% at n ≥ 100. At n = 150 Opus beats Haiku 11 to 2 on the same scenes (McNemar p = 0.004).
-  - Haiku also over-counted scenes of exactly 10 well-separated objects as 11, in 4 of 12 cases.
-  - Opus made 3 errors in total. Two were off-by-one on single-colour counts of 46 (it answered 45). The third counted 11 "orange dots" where there were 3, apparently including small rotated orange squares. Telling shapes apart at about 12 px is a real perceptual factor that this generator does not filter.
-- **Truncated axis (bar_chart, ratio questions, both arms drawing values from 55–100% of scale, 20 charts per arm):** Opus scored 20/20 on both arms. Haiku scored 20/20 zero-based and 17/20 truncated, which is not significant (Fisher p = 0.23). So a misleading-axis weakness is **not established** on this sample.
+**Counting (crowd, level 7, 12 scenes per value, 14 values from 10 to 225 objects):**
 
-Sweep usage was about $13 at list price, on the Claude Code plan.
+- **Failure points:** Haiku crosses 50% between 97 and 106 objects; Opus between 206 and 225.
+- **Before and after:** Haiku goes from 80% [68–88] at 80 or fewer objects to 33% [25–43] at 100 or more (Fisher p < 10⁻⁴). Opus goes from 98% [91–100] to 77% [68–84] (p = 10⁻⁴).
+- **Failure modes differ.** Opus's errors are near-misses, with a mean relative error of 2.5% or less even at 225 objects; in the 46-object cases it answered 45. Haiku misestimates grossly, by 17–46%.
+- **Head to head on the same scenes:** Opus beats Haiku 9 to 0 at 150 objects (McNemar p = 0.004) and 6 to 0 at 187 (p = 0.03).
+- **Other observations:**
+  - Haiku answered 11 for exactly 10 well-separated objects in 4 of 12 scenes.
+  - One Opus error counted small rotated orange squares as "dots". Telling shapes apart at about 12 px is a real perceptual factor that this generator does not filter.
+- **Caveat:** with 12 scenes per point, each boundary is uncertain by roughly ±1 bisection step.
+
+**Truncated axis (bar_chart, ratio questions, values from 55–100% of scale in both arms):**
+
+- On truncated charts, the bar-length ratio exaggerates the true ratio 1.4–11.7× (median 2.5×).
+- With 100 charts per arm, Haiku scored 99% [95–100] zero-based and 100% [96–100] truncated (p = 1.0). An earlier 20-per-arm run's 17/20 dip (p = 0.23) was noise. Opus scored 20/20 in both arms of the small run.
+- **Conclusion:** truncation is *not* a weakness for them. That is consistent with reading values from the axis labels rather than comparing bar lengths. That is a useful negative result for anyone designing chart tests.
+
+The experiments used about $22 at list price, on the Claude Code plan.
 
 ## 8. Limitations and next steps
 
@@ -110,7 +120,6 @@ Sweep usage was about $13 at list price, on the Claude Code plan.
 - The wire tracer's rejections might skew toward tracer-friendly scenes; worth measuring.
 - Next steps:
   - more question phrasings, checked so the answer stays the same;
-  - adaptive hard-case mining built on `vtf sweep`: bisect each setting to find a model's failure boundary automatically;
-  - a larger truncated-axis run (about 100 charts per arm) to settle the misleading-axis question;
+  - run `vtf boundary` on more settings (wire count, bar separation, table rows) and with more scenes per point, for tighter boundaries;
   - open-weight models through Ollama;
   - complete the human label audit (`vtf audit`, page included in `samples/audit/`).
