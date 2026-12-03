@@ -33,7 +33,7 @@ def variation_metrics(data: Path, tasks: list[dict]) -> dict:
         by_gen[t["generator"]].append(t)
     near_dup_pairs, total_pairs = 0, 0
     hashes = {t["id"]: dhash(data / t["image"]) for t in tasks}
-    for g, ts in by_gen.items():
+    for ts in by_gen.values():
         for a, b in combinations(ts, 2):
             total_pairs += 1
             if hamming(hashes[a["id"]], hashes[b["id"]]) <= 3:
@@ -201,6 +201,36 @@ def build_report(data_dir: str) -> Path:
                              f"<tr><th>only {e(a_)} right / only {e(b_)} right</th><td>{b10} / {b01}</td></tr>"
                              f"<tr><th>exact McNemar p-value</th><td>{mcnemar_exact(b10, b01):.3g}</td></tr></table>")
         parts.append("<img class=chart src='difficulty.png' alt='accuracy versus difficulty per generator, shaded 95% intervals'>")
+
+    # controlled experiments (vtf sweep / vtf boundary) stored next to the dataset
+    sweeps = data.parent / "sweeps"
+    sw_dirs = sorted(p for p in sweeps.iterdir() if (p / "summary.json").exists()) if sweeps.exists() else []
+    if sw_dirs:
+        import shutil
+
+        parts.append("<h2>Controlled experiments</h2><p class=muted>One knob varied, everything else fixed, "
+                     "identical scenes for every model (<code>vtf sweep</code>); dashed lines mark the "
+                     "adaptive 50% boundary (<code>vtf boundary</code>).</p>")
+        for sd in sw_dirs:
+            sm = json.loads((sd / "summary.json").read_text())
+            if (sd / "sweep.png").exists():
+                shutil.copy2(sd / "sweep.png", out / f"sweep_{sd.name}.png")
+            keys = sorted({k for p in sm["points"] for k in p["models"]})
+            names = {k: next((p["models"][k]["name"] for p in sm["points"] if k in p["models"]), k) for k in keys}
+            parts.append(f"<h3>{e(sm['generator'])}: {e(sm['param'])} <span class=muted>({e(sd.name)}, "
+                         f"{sm['n_per']} scenes per value)</span></h3>")
+            if (out / f"sweep_{sd.name}.png").exists():
+                parts.append(f"<img class=chart src='sweep_{e(sd.name)}.png' alt='{e(sm['param'])} sweep'>")
+            parts.append("<div class=scroll><table><tr><th>" + e(sm["param"]) + "</th>"
+                         + "".join(f"<th>{e(names[k])}</th>" for k in keys) + "</tr>")
+            for p in sm["points"]:
+                cells = "".join(f"<td>{e(p['models'][k]['label']) if k in p['models'] else '-'}</td>" for k in keys)
+                parts.append(f"<tr><td>{e(str(p['value']))}</td>{cells}</tr>")
+            parts.append("</table></div>")
+            for bd in sm.get("boundaries", []):
+                if bd.get("status") == "bracketed":
+                    parts.append(f"<p>Boundary for <b>{e(str(bd['model']))}</b>: accuracy ≥ {bd['target']:.0%} at "
+                                 f"{e(sm['param'])} = {bd['last_at_or_above']}, below at {bd['first_below']}.</p>")
 
     # validation
     parts.append("<h2>Validation evidence</h2><table><tr><th>generator</th><th>independent verification path</th>"

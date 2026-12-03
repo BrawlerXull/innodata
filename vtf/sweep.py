@@ -63,7 +63,10 @@ def eval_point(out_p: Path, base, param: str, v, n_per: int, seed: int, level: i
                                   "accuracy": k / len(rs) if rs else None, "ci95": [lo, hi],
                                   "label": fmt_acc(k, len(rs)),
                                   "mean_abs_error": sum(errs) / len(errs) if errs else None,
-                                  "mean_rel_error": sum(rel) / len(rel) if rel else None}
+                                  "mean_rel_error": sum(rel) / len(rel) if rel else None,
+                                  # direction of numeric errors: systematic over- or under-counting
+                                  "over": sum(1 for r in num if not r["correct"] and r["pred"] > r["gold"]),
+                                  "under": sum(1 for r in num if not r["correct"] and r["pred"] < r["gold"])}
     return point
 
 

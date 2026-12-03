@@ -99,6 +99,7 @@ Total model usage for these runs was about $18 at list price, billed against the
 - **Failure points:** Haiku crosses 50% between 97 and 106 objects; Opus between 206 and 225.
 - **Before and after:** Haiku goes from 80% [68–88] at 80 or fewer objects to 33% [25–43] at 100 or more (Fisher p < 10⁻⁴). Opus goes from 98% [91–100] to 77% [68–84] (p = 10⁻⁴).
 - **Failure modes differ.** Opus's errors are near-misses, with a mean relative error of 2.5% or less even at 225 objects; in the 46-object cases it answered 45. Haiku misestimates grossly, by 17–46%.
+- **Error direction (sign tests on wrong answers at n ≥ 100):** Haiku over-counts totals (20 over vs 7 under, p = 0.02) but under-counts colour or colour-and-kind subsets (30 under vs 7 over, p = 0.0002). That points to a filtering failure, dropping members of the target subset, rather than simple estimation noise. Opus shows no significant bias (totals 6 vs 4, subsets 3 vs 9).
 - **Head to head on the same scenes:** Opus beats Haiku 9 to 0 at 150 objects (McNemar p = 0.004) and 6 to 0 at 187 (p = 0.03).
 - **Other observations:**
   - Haiku answered 11 for exactly 10 well-separated objects in 4 of 12 scenes.

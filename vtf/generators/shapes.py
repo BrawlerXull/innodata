@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import math
 import random
-from typing import Optional
 
 import numpy as np
 from PIL import Image, ImageDraw
@@ -163,7 +162,7 @@ class Shapes(Generator):
                 {"c1": a["color"], "s1": a["shape"], "c2": b["color"], "s2": b["shape"]})
         return out
 
-    def ambiguity(self, p: dict, meta: dict, qa: QA) -> Optional[str]:
+    def ambiguity(self, p: dict, meta: dict, qa: QA) -> str | None:
         objs = self._objs(p)
         args = qa.meta["args"]
         if qa.qtype in ("largest_color", "same_color_as_largest"):

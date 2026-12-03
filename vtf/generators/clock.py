@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import math
 import random
-from typing import Optional
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageOps
@@ -116,7 +115,7 @@ class Clock(Generator):
                p["hour"], "int", ["clock_reading"], 0),
         ]
 
-    def ambiguity(self, p: dict, meta: dict, qa: QA) -> Optional[str]:
+    def ambiguity(self, p: dict, meta: dict, qa: QA) -> str | None:
         ha, ma = self.angles(p)
         diff = abs(ha - ma) % 360
         # near-equal hand lengths at levels 6-7 need a wider separation to stay human-readable

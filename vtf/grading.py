@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import re
 import string
-from typing import Any, Optional
+from typing import Any
 
 FORMAT_HINT = {
     "int": "The answer must be a single integer.",
@@ -55,7 +55,7 @@ def _norm(s: Any) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
-def _number(x: Any) -> Optional[float]:
+def _number(x: Any) -> float | None:
     if isinstance(x, bool):
         return None
     if isinstance(x, (int, float)):
@@ -64,7 +64,7 @@ def _number(x: Any) -> Optional[float]:
     return float(m.group(0).replace(",", "")) if m else None
 
 
-def _bool(x: Any) -> Optional[bool]:
+def _bool(x: Any) -> bool | None:
     if isinstance(x, bool):
         return x
     s = _norm(x)
@@ -79,7 +79,7 @@ def _bool(x: Any) -> Optional[bool]:
     return None
 
 
-def grade(task: dict, raw: Optional[str]) -> tuple[bool, Any]:
+def grade(task: dict, raw: str | None) -> tuple[bool, Any]:
     """Returns (correct, parsed_prediction)."""
     pred = extract_answer(raw)
     if pred is None:

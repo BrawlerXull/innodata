@@ -119,7 +119,7 @@ def test_wires_reject_bunched_and_kissing_crossings():
     """Regression: scenes where both Claude models mis-traced had junction clusters / near-tangent touches."""
     import numpy as np
 
-    from vtf.generators.wires import H, XL, XR, Wires
+    from vtf.generators.wires import XL, XR, H, Wires
 
     ys = [H / 3, 2 * H / 3]
     straight = np.stack([np.linspace(XL, XR, 400), np.full(400, H / 2)], axis=1)

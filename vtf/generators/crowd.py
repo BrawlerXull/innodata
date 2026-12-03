@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import math
 import random
-from typing import Optional
 
 import numpy as np
 from PIL import Image, ImageDraw
@@ -104,7 +103,7 @@ class Crowd(Generator):
                           ["counting", "dense_counting", "color", "shape"], meta={"args": {"color": c, "kind": k}}))
         return out
 
-    def ambiguity(self, p: dict, meta: dict, qa: QA) -> Optional[str]:
+    def ambiguity(self, p: dict, meta: dict, qa: QA) -> str | None:
         if qa.answer == 0:
             return "zero-count question"
         return None

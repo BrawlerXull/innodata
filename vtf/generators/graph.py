@@ -9,7 +9,6 @@ from __future__ import annotations
 import math
 import random
 from collections import deque
-from typing import Optional
 
 import networkx as nx
 from PIL import Image, ImageDraw
@@ -145,7 +144,7 @@ class Graph(Generator):
                 frac[(i, j)] = hits / tot if tot else 0.0
         return frac
 
-    def scene_ambiguity(self, image_path: str, p: dict, meta: dict) -> Optional[str]:
+    def scene_ambiguity(self, image_path: str, p: dict, meta: dict) -> str | None:
         frac = self.read_adjacency(image_path, p)
         edges = {tuple(e) for e in p["edges"]}
         for pair, f in frac.items():
@@ -155,7 +154,7 @@ class Graph(Generator):
 
     @staticmethod
     def _bfs_answer(qtype, labels, adj, args):
-        idx = {l: i for i, l in enumerate(labels)}
+        idx = {lab: i for i, lab in enumerate(labels)}
         nb = {i: set() for i in range(len(labels))}
         for i, j in adj:
             nb[i].add(j)

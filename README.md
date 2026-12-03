@@ -8,9 +8,20 @@ sample params ─► render PNG ─► ask question ─► ambiguity filter ─�
                                from params)     answer it?)         must agree with the params)
 ```
 
+## Key findings
+
+| | |
+|---|---|
+| **Labels you can trust** | 980/980 tasks re-derived from pixels by a second, independent code path; 0 determinism failures; 316 ambiguous candidates rejected with logged reasons |
+| **Where models fail** | Counting is the clearest weak spot. Claude Haiku 5.5 drops below 50% at **about 100 objects**; Claude Opus 5.5 holds out to **about 215** |
+| **How they fail** | Opus misses by 1–2 (relative error ≤ 2.5%). Haiku over-counts totals but **under-counts colour/kind subsets** (30 under vs 7 over, sign test p = 0.0002): it drops members of the set it is filtering for |
+| **What does not fool them** | Truncated chart axes that exaggerate ratios up to 11.7×: Haiku 99% (normal axis) vs 100% (truncated) over 100 charts per arm; Opus 20/20 on both in a smaller run |
+| **Overall** | Opus 99% [97–100] vs Haiku 91% [88–94]; on shared tasks Opus right/Haiku wrong 20 times, never the reverse (p = 2×10⁻⁶) |
+| **Failures audited** | Four apparent model failures were really dataset ambiguities (swappable clock hands, coloured clutter, wire junctions, wire near-touches). Each is now filtered and covered by a regression test |
+
 ## Sample outputs
 
-[`samples/`](samples/) holds outputs from the full 980-task run, so nothing needs to be run to see them. [`samples/gallery.png`](samples/gallery.png) shows one example per question family with each model's answer, and [docs/TECHNICAL.md](docs/TECHNICAL.md) is the technical write-up.
+[`samples/`](samples/) holds outputs from the full 980-task run, so nothing needs to be run to see them. [`samples/gallery.png`](samples/gallery.png) shows one example per question family with each model's answer, and [docs/TECHNICAL.md](docs/TECHNICAL.md) is the technical write-up. [docs/DEMO.md](docs/DEMO.md) is a 3-minute demo script with commands.
 
 - [`samples/report/index.html`](samples/report/index.html): the report, with model results, accuracy by difficulty, validation evidence, variation metrics and failure galleries.
 - `validation.json`, `manifest.json` and `rejected.jsonl`: the full-run evidence.
@@ -34,7 +45,7 @@ The package installs a `vtf` command, and `python -m vtf` works the same way. Do
 docker build -t vtf . && docker run -v "$PWD/data:/app/data" vtf
 ```
 
-On every push, CI runs the test suite plus a 70-task smoke run that must re-verify 100% with no determinism failures (`.github/workflows/tests.yml`).
+On every push, CI runs `ruff` lint, the test suite, and a 70-task smoke run that must re-verify 100% with no determinism failures (`.github/workflows/tests.yml`).
 
 `demo` runs offline (no API keys). It generates 980 tasks (7 generators × 7 levels × 20), validates them, runs the oracle and random baselines, and writes `data/demo/report/index.html`.
 
@@ -157,6 +168,7 @@ Each experiment varies one setting, holds everything else fixed, and runs both m
 - **Accuracy drops sharply for both** once past that point: Haiku goes from 80% at 80 objects or fewer to 33% at 100 or more (Fisher p < 0.0001); Opus goes from 98% to 77% (p = 0.0001).
 - **They fail differently.** Opus's wrong counts are near-misses, with an average relative error of 2.5% or less even at 225 objects. Haiku's are gross misestimates, 17–46% off.
 - **Same scenes, head to head:** Opus beats Haiku 9 to 0 at 150 objects (McNemar p = 0.004) and 6 to 0 at 187 (p = 0.03).
+- **Error direction:** above 100 objects, Haiku over-counts the *total* (20 over vs 7 under, sign test p = 0.02) but under-counts colour or colour-and-kind *subsets* (30 under vs 7 over, p = 0.0002). It loses track of which objects belong to the set it is filtering for. Opus shows no significant bias.
 - **An oddity:** Haiku answered 11 for scenes of exactly 10 well-separated objects in 4 of 12 cases.
 
 **Truncated vs zero-based axis: no effect** (bar_chart, ratio questions only, values 55–100% of scale in both arms). On truncated charts the bar-length ratio exaggerates the true ratio 1.4–11.7× (median 2.5×). Yet Haiku scored **99% [95–100] zero-based vs 100% [96–100] truncated** over 100 charts per arm (Fisher p = 1.0). An earlier 20-per-arm run had suggested a dip (17/20, p = 0.23); the larger run shows that was noise. Opus scored 20/20 on both arms in the smaller run. **This is consistent with the models reading values off the axis labels rather than comparing bar lengths: a truncated axis doesn't mislead them.**

@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import random
 from dataclasses import asdict, dataclass, field
-from typing import Any, Optional
+from typing import Any
 
 
 @dataclass
@@ -25,7 +25,7 @@ class QA:
     answer_type: str  # int | float | enum | bool | time
     skills: list[str]
     tolerance: float = 0.0
-    choices: Optional[list[str]] = None
+    choices: list[str] | None = None
     meta: dict = field(default_factory=dict)
 
     def to_dict(self) -> dict:
@@ -48,7 +48,7 @@ class Generator:
     # knob overrides for controlled experiments (vtf sweep); generators read the ones they support
     overrides: dict = {}
 
-    def with_overrides(self, **kw) -> "Generator":
+    def with_overrides(self, **kw) -> Generator:
         import copy
 
         g = copy.copy(self)
@@ -64,10 +64,10 @@ class Generator:
     def questions(self, params: dict, meta: dict, rng: random.Random) -> list[QA]:
         raise NotImplementedError
 
-    def ambiguity(self, params: dict, meta: dict, qa: QA) -> Optional[str]:
+    def ambiguity(self, params: dict, meta: dict, qa: QA) -> str | None:
         return None
 
-    def scene_ambiguity(self, image_path: str, params: dict, meta: dict) -> Optional[str]:
+    def scene_ambiguity(self, image_path: str, params: dict, meta: dict) -> str | None:
         """Whole-scene problems (e.g. an edge that visually looks like it exists but doesn't)."""
         return None
 

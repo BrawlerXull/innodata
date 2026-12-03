@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import math
 import random
-from typing import Optional
 
 import numpy as np
 from PIL import Image, ImageDraw
@@ -90,7 +89,7 @@ class Wires(Generator):
                 "width": 3}
 
     @staticmethod
-    def _conflict(q, start, end, placed, ys, crossings) -> tuple[Optional[str], list]:
+    def _conflict(q, start, end, placed, ys, crossings) -> tuple[str | None, list]:
         """Why a new wire would be ambiguous against already-placed wires (None if fine), plus its crossing points.
 
         A human can follow a wire through a crossing only if the crossing is steep, both wires are locally
@@ -136,7 +135,7 @@ class Wires(Generator):
                 return "double crossing", []
             new_pts += pair_pts
             # each wire keeps clear of the other's terminals, and vice versa
-            for (path_, s_, e_), (other_s, other_e) in (((q, start, end), (ostart, oend)), ((o, ostart, oend), (start, end))):
+            for path_, (other_s, other_e) in ((q, (ostart, oend)), (o, (start, end))):
                 for x, y in ((XL, ys[other_s]), (XR, ys[other_e])):
                     if np.min(np.hypot(path_[:, 0] - x, path_[:, 1] - y)) < 16:
                         return "passes near a terminal", []
@@ -181,7 +180,7 @@ class Wires(Generator):
                "ABCDEFGH"[rev], "enum", ["line_tracing"], choices=list("ABCDEFGH"[:n]), meta={"args": {"end": end}}),
         ]
 
-    def scene_ambiguity(self, image_path: str, p: dict, meta: dict) -> Optional[str]:
+    def scene_ambiguity(self, image_path: str, p: dict, meta: dict) -> str | None:
         placed, crossings = [], []
         for k, w in enumerate(p["wires"]):
             q = _path(w)
@@ -192,7 +191,7 @@ class Wires(Generator):
             placed.append((q, k, w["end"]))
         return None
 
-    def trace(self, img: np.ndarray, y0: float) -> Optional[float]:
+    def trace(self, img: np.ndarray, y0: float) -> float | None:
         """Follow ink from a left terminal; prefer the straightest continuation that stays on ink 2.5px and 5px ahead."""
         x, y, th = float(XL), float(y0), 0.0
         ink = img.min(axis=2) < 200  # any wire colour (label fills are lighter than this)

@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import math
 import random
-from typing import Optional
 
 import matplotlib
 
@@ -210,7 +209,7 @@ class BarChart(Generator):
         return out
 
     # ---------- ambiguity ----------
-    def ambiguity(self, p: dict, meta: dict, qa: QA) -> Optional[str]:
+    def ambiguity(self, p: dict, meta: dict, qa: QA) -> str | None:
         u = meta["px_per_unit"]
         vals, cats = p["values"], p["categories"]
         s = sorted(vals, reverse=True)

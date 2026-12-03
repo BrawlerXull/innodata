@@ -22,7 +22,9 @@
           ],
           "label": "58% [32%\u201381%] (n=12)",
           "mean_abs_error": 0.4166666666666667,
-          "mean_rel_error": 0.075
+          "mean_rel_error": 0.075,
+          "over": 5,
+          "under": 0
         },
         "claude-code": {
           "name": "claude-opus-5-5 (claude-code)",
@@ -35,7 +37,9 @@
           ],
           "label": "100% [76%\u2013100%] (n=12)",
           "mean_abs_error": 0.0,
-          "mean_rel_error": 0.0
+          "mean_rel_error": 0.0,
+          "over": 0,
+          "under": 0
         }
       }
     },
@@ -54,7 +58,9 @@
           ],
           "label": "100% [76%\u2013100%] (n=12)",
           "mean_abs_error": 0.0,
-          "mean_rel_error": 0.0
+          "mean_rel_error": 0.0,
+          "over": 0,
+          "under": 0
         },
         "claude-code": {
           "name": "claude-opus-5-5 (claude-code)",
@@ -67,7 +73,9 @@
           ],
           "label": "100% [76%\u2013100%] (n=12)",
           "mean_abs_error": 0.0,
-          "mean_rel_error": 0.0
+          "mean_rel_error": 0.0,
+          "over": 0,
+          "under": 0
         }
       }
     },
@@ -86,7 +94,9 @@
           ],
           "label": "75% [47%\u201391%] (n=12)",
           "mean_abs_error": 1.0833333333333333,
-          "mean_rel_error": 0.18333333333333335
+          "mean_rel_error": 0.18333333333333335,
+          "over": 2,
+          "under": 1
         },
         "claude-code": {
           "name": "claude-opus-5-5 (claude-code)",
@@ -99,7 +109,9 @@
           ],
           "label": "92% [65%\u201399%] (n=12)",
           "mean_abs_error": 0.6666666666666666,
-          "mean_rel_error": 0.2222222222222222
+          "mean_rel_error": 0.2222222222222222,
+          "over": 1,
+          "under": 0
         }
       }
     },
@@ -118,7 +130,9 @@
           ],
           "label": "83% [55%\u201395%] (n=12)",
           "mean_abs_error": 0.75,
-          "mean_rel_error": 0.08472222222222221
+          "mean_rel_error": 0.08472222222222221,
+          "over": 1,
+          "under": 1
         },
         "claude-code": {
           "name": "claude-opus-5-5 (claude-code)",
@@ -131,7 +145,9 @@
           ],
           "label": "100% [76%\u2013100%] (n=12)",
           "mean_abs_error": 0.0,
-          "mean_rel_error": 0.0
+          "mean_rel_error": 0.0,
+          "over": 0,
+          "under": 0
         }
       }
     },
@@ -150,7 +166,9 @@
           ],
           "label": "83% [55%\u201395%] (n=12)",
           "mean_abs_error": 1.9166666666666667,
-          "mean_rel_error": 0.19586894586894588
+          "mean_rel_error": 0.19586894586894588,
+          "over": 1,
+          "under": 1
         },
         "claude-code": {
           "name": "claude-opus-5-5 (claude-code)",
@@ -163,7 +181,9 @@
           ],
           "label": "100% [76%\u2013100%] (n=12)",
           "mean_abs_error": 0.0,
-          "mean_rel_error": 0.0
+          "mean_rel_error": 0.0,
+          "over": 0,
+          "under": 0
         }
       }
     },
@@ -182,7 +202,9 @@
           ],
           "label": "83% [55%\u201395%] (n=12)",
           "mean_abs_error": 0.5,
-          "mean_rel_error": 0.005154639175257732
+          "mean_rel_error": 0.005154639175257732,
+          "over": 2,
+          "under": 0
         },
         "claude-code": {
           "name": "claude-opus-5-5 (claude-code)",
@@ -195,7 +217,9 @@
           ],
           "label": "100% [76%\u2013100%] (n=12)",
           "mean_abs_error": 0.0,
-          "mean_rel_error": 0.0
+          "mean_rel_error": 0.0,
+          "over": 0,
+          "under": 0
         }
       }
     },
@@ -214,7 +238,9 @@
           ],
           "label": "58% [32%\u201381%] (n=12)",
           "mean_abs_error": 1.5,
-          "mean_rel_error": 0.09827922077922079
+          "mean_rel_error": 0.09827922077922079,
+          "over": 3,
+          "under": 2
         },
         "claude-code": {
           "name": "claude-opus-5-5 (claude-code)",
@@ -227,7 +253,9 @@
           ],
           "label": "100% [76%\u2013100%] (n=12)",
           "mean_abs_error": 0.0,
-          "mean_rel_error": 0.0
+          "mean_rel_error": 0.0,
+          "over": 0,
+          "under": 0
         }
       }
     },
@@ -246,7 +274,9 @@
           ],
           "label": "42% [19%\u201368%] (n=12)",
           "mean_abs_error": 1.8333333333333333,
-          "mean_rel_error": 0.12261768629693158
+          "mean_rel_error": 0.12261768629693158,
+          "over": 1,
+          "under": 6
         },
         "claude-code": {
           "name": "claude-opus-5-5 (claude-code)",
@@ -259,7 +289,9 @@
           ],
           "label": "100% [76%\u2013100%] (n=12)",
           "mean_abs_error": 0.0,
-          "mean_rel_error": 0.0
+          "mean_rel_error": 0.0,
+          "over": 0,
+          "under": 0
         }
       }
     },
@@ -278,7 +310,9 @@
           ],
           "label": "42% [19%\u201368%] (n=12)",
           "mean_abs_error": 2.4166666666666665,
-          "mean_rel_error": 0.06379134150873281
+          "mean_rel_error": 0.06379134150873281,
+          "over": 2,
+          "under": 5
         },
         "claude-code": {
           "name": "claude-opus-5-5 (claude-code)",
@@ -291,7 +325,9 @@
           ],
           "label": "100% [76%\u2013100%] (n=12)",
           "mean_abs_error": 0.0,
-          "mean_rel_error": 0.0
+          "mean_rel_error": 0.0,
+          "over": 0,
+          "under": 0
         }
       }
     },
@@ -310,7 +346,9 @@
           ],
           "label": "67% [39%\u201386%] (n=12)",
           "mean_abs_error": 1.8333333333333333,
-          "mean_rel_error": 0.14795642701525055
+          "mean_rel_error": 0.14795642701525055,
+          "over": 1,
+          "under": 3
         },
         "claude-code": {
           "name": "claude-opus-5-5 (claude-code)",
@@ -323,7 +361,9 @@
           ],
           "label": "92% [65%\u201399%] (n=12)",
           "mean_abs_error": 0.08333333333333333,
-          "mean_rel_error": 0.0018115942028985507
+          "mean_rel_error": 0.0018115942028985507,
+          "over": 0,
+          "under": 1
         }
       }
     },
@@ -342,7 +382,9 @@
           ],
           "label": "17% [5%\u201345%] (n=12)",
           "mean_abs_error": 28.75,
-          "mean_rel_error": 0.4634366003025423
+          "mean_rel_error": 0.4634366003025423,
+          "over": 6,
+          "under": 4
         },
         "claude-code": {
           "name": "claude-opus-5-5 (claude-code)",
@@ -355,7 +397,9 @@
           ],
           "label": "92% [65%\u201399%] (n=12)",
           "mean_abs_error": 0.08333333333333333,
-          "mean_rel_error": 0.0018115942028985507
+          "mean_rel_error": 0.0018115942028985507,
+          "over": 0,
+          "under": 1
         }
       }
     },
@@ -374,7 +418,9 @@
           ],
           "label": "17% [5%\u201345%] (n=12)",
           "mean_abs_error": 29.75,
-          "mean_rel_error": 0.22379227570829743
+          "mean_rel_error": 0.22379227570829743,
+          "over": 4,
+          "under": 6
         },
         "claude-code": {
           "name": "claude-opus-5-5 (claude-code)",
@@ -387,7 +433,9 @@
           ],
           "label": "67% [39%\u201386%] (n=12)",
           "mean_abs_error": 0.5,
-          "mean_rel_error": 0.0034536541889483067
+          "mean_rel_error": 0.0034536541889483067,
+          "over": 1,
+          "under": 3
         }
       }
     },
@@ -406,7 +454,9 @@
           ],
           "label": "17% [5%\u201345%] (n=12)",
           "mean_abs_error": 27.416666666666668,
-          "mean_rel_error": 0.17988041354276926
+          "mean_rel_error": 0.17988041354276926,
+          "over": 4,
+          "under": 6
         },
         "claude-code": {
           "name": "claude-opus-5-5 (claude-code)",
@@ -419,7 +469,9 @@
           ],
           "label": "50% [25%\u201375%] (n=12)",
           "mean_abs_error": 1.1666666666666667,
-          "mean_rel_error": 0.008628009224343338
+          "mean_rel_error": 0.008628009224343338,
+          "over": 4,
+          "under": 2
         }
       }
     },
@@ -438,7 +490,9 @@
           ],
           "label": "8% [1%\u201335%] (n=12)",
           "mean_abs_error": 29.5,
-          "mean_rel_error": 0.16698712231053214
+          "mean_rel_error": 0.16698712231053214,
+          "over": 6,
+          "under": 5
         },
         "claude-code": {
           "name": "claude-opus-5-5 (claude-code)",
@@ -451,7 +505,9 @@
           ],
           "label": "17% [5%\u201345%] (n=12)",
           "mean_abs_error": 2.5833333333333335,
-          "mean_rel_error": 0.02478163849098808
+          "mean_rel_error": 0.02478163849098808,
+          "over": 4,
+          "under": 6
         }
       }
     }

@@ -13,7 +13,9 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install
-        run: pip install -e ".[dev]"
+        run: pip install -e ".[dev]" ruff
+      - name: Lint
+        run: ruff check vtf tests
       - name: Unit and pipeline tests
         run: pytest -q
       - name: Smoke run (generate, validate, baselines, report)

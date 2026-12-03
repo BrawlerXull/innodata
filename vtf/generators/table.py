@@ -7,7 +7,6 @@ bounding box is checked to lie fully inside its cell (no clipped / overflowing t
 from __future__ import annotations
 
 import random
-from typing import Optional
 
 from PIL import Image, ImageDraw
 
@@ -147,7 +146,7 @@ class Table(Generator):
                 ["arithmetic", "multi_hop"], {"c1": c1, "c2": c2})
         return out
 
-    def ambiguity(self, p: dict, meta: dict, qa: QA) -> Optional[str]:
+    def ambiguity(self, p: dict, meta: dict, qa: QA) -> str | None:
         rows, cols, data = p["rows"], p["columns"], p["data"]
         args = qa.meta["args"]
         if qa.qtype in ("argmax", "argmin"):
