@@ -68,7 +68,10 @@ def build_audit(data_dir: str, n: int = 50, seed: int = 0) -> Path:
 
 
 def summarize_audit(file: str) -> dict:
-    marks = json.loads(Path(file).read_text())["marks"]
+    try:
+        marks = json.loads(Path(file).read_text())["marks"]
+    except (OSError, json.JSONDecodeError, KeyError, TypeError) as e:
+        raise SystemExit(f"{file}: not an audit.json downloaded from the audit page ({type(e).__name__})") from None
     c = Counter(m.get("v") for m in marks.values() if m.get("v"))
     n = sum(c.values())
     s = {"audited": n, "correct": c["correct"], "wrong": c["wrong"], "ambiguous": c["ambiguous"],

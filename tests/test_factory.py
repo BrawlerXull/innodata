@@ -192,3 +192,12 @@ def test_wire_count_override_and_limit():
     assert len(p["wires"]) == 3
     with pytest.raises(ValueError):
         g.with_overrides(n=MAX_WIRES + 1).sample(random.Random(0), 7)
+
+
+def test_audit_summary_rejects_bad_file(tmp_path):
+    from vtf.audit import summarize_audit
+
+    f = tmp_path / "not_audit.json"
+    f.write_text("hello")
+    with pytest.raises(SystemExit, match="not an audit.json"):
+        summarize_audit(str(f))

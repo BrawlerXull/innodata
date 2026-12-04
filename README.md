@@ -8,6 +8,8 @@ sample params ─► render PNG ─► ask question ─► ambiguity filter ─�
                                from params)     answer it?)         must agree with the params)
 ```
 
+**Contents:** [Key findings](#key-findings) · [Sample outputs](#sample-outputs) · [Quick start](#quick-start) · [Generators](#generators) · [Ambiguity filters](#ambiguity-filters) · [Results](#results-reference-run-980-tasks--7-generators--7-levels--20-seed-7) · [Experiments](#controlled-experiments-vtf-sweep-vtf-boundary) · [Engineering](#engineering-notes) · [Write-up](docs/TECHNICAL.md) · [Evidence by judging criterion](docs/JUDGING.md) · [Demo script](docs/DEMO.md)
+
 ## Key findings
 
 | | |
@@ -216,4 +218,4 @@ Total usage for the main evaluation was about $18 at list price, and about $31 m
 - **Bias controls:** question types are picked least-used-first, and boolean answers are balanced per generator.
 - **Plugins:** a new generator implements `sample / render / questions / ambiguity / verify` (see `vtf/generators/base.py`) and is registered in `vtf/generators/__init__.py`.
 - **Cache:** model responses are cached under `responses/<model>/`, keyed by prompt plus image hash, so re-runs are free and reproducible.
-- **Tests:** `pytest` (55 tests) covers determinism, pixel re-verification, duplicates, grader cases, the ambiguity filters, and that **the verifier rejects deliberately corrupted answers for every generator**.
+- **Tests:** `pytest` (57 tests) covers determinism, pixel re-verification, duplicates, grader cases, the ambiguity filters, and that **the verifier rejects deliberately corrupted answers for every generator**.
