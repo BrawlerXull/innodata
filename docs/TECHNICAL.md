@@ -164,10 +164,28 @@ Accuracy is shown with 95% Wilson intervals.
   - Haiku answered 11 for exactly 10 well-separated objects in 4 of 12 scenes.
   - Sonnet tends to come up one short on small counts (9 for 10, 2 for 3, 5 for 6). Neither the smallest object's size nor its distance from the edge distinguishes these scenes from the ones it gets right.
 - **Caveat:** with 12 scenes per point, each boundary is uncertain by roughly ±1 bisection step.
+- **Confirmation for Haiku** (36 scenes per value, independent seed 23): accuracy falls monotonically from 97% at 60 objects to 14% at 180, with the 50% crossing at 142–150, matching the 12-scene estimate.
+
+<!-- BEGIN:sweep-crowd_dense_haiku -->
+| n | Claude Haiku 5.5 |
+|---|---|
+| 60 | 97% [86–100] (n=36) |
+| 80 | 92% [78–97] (n=36) |
+| 100 | 86% [71–94] (n=36) |
+| 120 | 83% [68–92] (n=36) |
+| 135 | 69% [53–82] (n=36) |
+| 140 | 58% [42–73] (n=36) |
+| 142 | 53% [37–68] (n=36) |
+| 150 | 39% [25–55] (n=36) |
+| 160 | 39% [25–55] (n=36) |
+| 180 | 14% [6–29] (n=36) |
+
+- 50% crossing for Claude Haiku 5.5: between 142 and 150 (adaptive bisection, 36 scenes per point)
+<!-- END:sweep-crowd_dense_haiku -->
 
 **Line tracing (wires, level 7 layout, trace questions, 12 scenes per value, 3–9 wires):**
 
-- Opus scored 96% at both 3–5 and 8–9 wires; Haiku 96% → 88% (Fisher p = 0.61). With ambiguous geometry filtered out, the number of wires barely matters.
+- Opus scored 96% at both 3–5 and 8–9 wires; Sonnet 96% → 92%; Haiku 96% → 88% (Fisher p = 0.61). With ambiguous geometry filtered out, the number of wires barely matters.
 - The two scenes both models missed each contain a sharp V-shaped bend next to another wire. In one, both models gave the same wrong answer. That matches every earlier wire item both models missed, so local bend geometry, not wire count, is what makes tracing hard.
 - The filter is deliberately not tightened a third time; these items are flagged for the human audit.
 - The generator caps at 9 wires, because beyond that the layout search rarely finds steep crossings on a 480 px canvas.
@@ -181,19 +199,21 @@ Accuracy is shown with 95% Wilson intervals.
 |---|---|---|---|---|
 | Claude Opus 5.5 | 69% [58–79] (n=72) | 76% [65–85] (n=72) | 9 / 4 | 0.27 |
 | Claude Haiku 5.5 | 39% [28–50] (n=72) | 42% [31–53] (n=72) | 9 / 7 | 0.8 |
+| Claude Sonnet 5.5 | 74% [62–82] (n=72) | 71% [59–80] (n=72) | 4 / 6 | 0.75 |
 <!-- END:sweep-crowd_reason-summary -->
 
 - The effect changes sign across object counts (Haiku: 42% → 50% at 150 objects, but 17% → 8% at 187).
 - All 144 reasoning replies parsed.
+- Sonnet slightly worsened (74% → 71%).
 - **Conclusion:** prompting for an explicit counting procedure is not a reliable fix for dense counting with these models, which already think adaptively.
 
 **Truncated axis (bar_chart, ratio questions, values from 55–100% of scale in both arms):**
 
 - On truncated charts, the bar-length ratio exaggerates the true ratio 1.4–11.7× (median 2.5×).
-- With 100 charts per arm, Haiku scored 99% [95–100] zero-based and 100% [96–100] truncated (p = 1.0). An earlier 20-per-arm run's 17/20 dip (p = 0.23) was noise. Opus scored 20/20 in both arms of the small run.
+- With 100 charts per arm, Haiku scored 99% [95–100] zero-based and 100% [96–100] truncated (p = 1.0). An earlier 20-per-arm run's 17/20 dip (p = 0.23) was noise. Opus and Sonnet both scored 20/20 in each arm of the small run.
 - **Conclusion:** truncation is *not* a weakness for them. That is consistent with reading values from the axis labels rather than comparing bar lengths. That is a useful negative result for anyone designing chart tests.
 
-Reported answers cost about $38 at list price for the main evaluation and $66 for the experiments (about $128 in all, including answers superseded by the ambiguity fixes), on the Claude Code plan.
+All model runs together cost about $141 at list price (including answers superseded by the ambiguity fixes), on the Claude Code plan.
 
 ## 8. Limitations and next steps
 

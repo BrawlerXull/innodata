@@ -16,11 +16,11 @@ sample params ─► render PNG ─► ask question ─► ambiguity filter ─�
 |---|---|
 | **Labels you can trust** | 980/980 tasks re-derived from pixels by a second, independent code path; 0 determinism failures; 316 ambiguous candidates rejected with logged reasons |
 | **Three-model ladder** | Claude Opus 5.5 100% [98–100] (272 tasks), Claude Sonnet 5.5 95% [92–97] (272), Claude Haiku 5.5 95% [93–96] (all 980). Opus beats both on shared tasks (19–0 vs Haiku, 13–0 vs Sonnet); Sonnet and Haiku are statistically tied on the main set (p = 0.34) |
-| **Where models fail** | Counting large scenes. Haiku slips from about 100 objects and falls below 50% at **141–150**; Sonnet and Opus both hold out to **209–225**. So on counting, Sonnet behaves like Opus, not Haiku |
+| **Where models fail** | Counting large scenes. Haiku declines steadily from about 60 objects and falls below 50% at **142–150** (confirmed with 36 scenes per point); Sonnet and Opus both hold out to **209–225**. So on counting, Sonnet behaves like Opus, not Haiku |
 | **How they fail** | Opus has no directional bias. From 100 objects up, Haiku **over-counts totals** (36 over vs 11 under, p = 0.0004) but **under-counts colour/kind subsets** (39 under vs 8 over, p = 6×10⁻⁶): it drops members of the set it is filtering for. Sonnet leans the other way on totals (12 under vs 3 over, p = 0.04) |
 | **What matters less than expected** | Number of tangled wires: 3 vs 9 wires barely changes accuracy once ambiguous crossings are filtered. Failures cluster at sharp bends next to another wire |
-| **What does not help** | Asking for step-by-step, region-by-region counting: Opus 69% → 76%, Haiku 39% → 42% on the same 72 scenes at 100–225 objects, neither significant |
-| **What does not fool them** | Truncated chart axes that exaggerate ratios up to 11.7×: Haiku 99% (normal axis) vs 100% (truncated) over 100 charts per arm; Opus 20/20 on both in a smaller run |
+| **What does not help** | Asking for step-by-step, region-by-region counting: Opus 69% → 76%, Sonnet 74% → 71%, Haiku 39% → 42% on the same 72 scenes at 100–225 objects; none significant |
+| **What does not fool them** | Truncated chart axes that exaggerate ratios up to 11.7×: Haiku 99% (normal axis) vs 100% (truncated) over 100 charts per arm; Opus and Sonnet 20/20 on both in a smaller run |
 | **Failures audited** | Six apparent model failures were really dataset ambiguities: swappable clock hands, coloured clutter, wire junctions, wire near-touches, rotated squares read as "diamonds", and "dots" read as any small mark. Each is fixed and covered by a regression test |
 
 ## Sample outputs
@@ -227,19 +227,40 @@ Accuracy below vs from 100 objects, and the direction of wrong counts from 100 o
   - Haiku answered 11 for exactly 10 well-separated objects in 4 of 12 scenes.
   - Sonnet tends to come up exactly one short on small counts (9 for 10, 2 for 3, 5 for 6). Neither object size nor distance from the edge explains it.
 
+**A denser check on Haiku's breaking point** (36 scenes per value, an independent random seed). The curve is smooth: accuracy falls steadily from 97% at 60 objects to 14% at 180, and bisection puts the 50% crossing at **142–150**, confirming the 12-scene estimate above:
+
+<!-- BEGIN:sweep-crowd_dense_haiku -->
+| n | Claude Haiku 5.5 |
+|---|---|
+| 60 | 97% [86–100] (n=36) |
+| 80 | 92% [78–97] (n=36) |
+| 100 | 86% [71–94] (n=36) |
+| 120 | 83% [68–92] (n=36) |
+| 135 | 69% [53–82] (n=36) |
+| 140 | 58% [42–73] (n=36) |
+| 142 | 53% [37–68] (n=36) |
+| 150 | 39% [25–55] (n=36) |
+| 160 | 39% [25–55] (n=36) |
+| 180 | 14% [6–29] (n=36) |
+
+- 50% crossing for Claude Haiku 5.5: between 142 and 150 (adaptive bisection, 36 scenes per point)
+<!-- END:sweep-crowd_dense_haiku -->
+
+![Haiku counting, 36 scenes per value](samples/sweeps/crowd_dense_haiku/sweep.png)
+
 **Line tracing vs number of wires: little effect once ambiguity is filtered** (wires, level 7 layout, trace questions, 12 scenes per value, 3–9 wires):
 
 <!-- BEGIN:sweep-wires_n -->
-| n | Claude Haiku 5.5 | Claude Opus 5.5 |
-|---|---|---|
-| 3 | 100% | 100% |
-| 5 | 92% | 92% |
-| 7 | 92% | 100% |
-| 8 | 92% | 100% |
-| 9 | 83% | 92% |
+| n | Claude Haiku 5.5 | Claude Sonnet 5.5 | Claude Opus 5.5 |
+|---|---|---|---|
+| 3 | 100% | 100% | 100% |
+| 5 | 92% | 92% | 92% |
+| 7 | 92% | 92% | 100% |
+| 8 | 92% | 92% | 100% |
+| 9 | 83% | 92% | 92% |
 <!-- END:sweep-wires_n -->
 
-- **Wire count barely matters.** Opus scored 96% at 3–5 wires and 96% at 8–9. Haiku went from 96% to 88%, which isn't significant (p = 0.61).
+- **Wire count barely matters.** Opus scored 96% at 3–5 wires and 96% at 8–9; Sonnet 96% and 92%; Haiku 96% and 88% (not significant, p = 0.61).
 - **The difficulty is local geometry, not how many wires there are.** Both scenes that both models missed have a wire making a sharp V-shaped bend right next to another wire. In one, both models gave the same wrong answer. That matches every earlier wire item both models missed.
 - **Why this isn't filtered:** the filter has already been tightened twice after looking at failures, so rather than tune it to model failures a third time, these items are flagged for the human audit. Above 9 wires, steep-crossing layouts become rare on the 480 px canvas, so the generator caps at 9.
 
@@ -248,14 +269,14 @@ Accuracy below vs from 100 objects, and the direction of wrong counts from 100 o
 **Does asking for step-by-step counting help? Not significantly** (crowd, the same 72 scenes at 100–225 objects, `direct` vs `reason` prompt; the reason prompt asks the model to count region by region with a running tally before answering):
 
 <!-- BEGIN:sweep-crowd_reason -->
-| n | Claude Haiku 5.5 | Claude Haiku 5.5 (step by step) | Claude Opus 5.5 | Claude Opus 5.5 (step by step) |
-|---|---|---|---|---|
-| 100 | 75% | 92% | 100% | 100% |
-| 125 | 83% | 75% | 92% | 100% |
-| 150 | 42% | 50% | 92% | 75% |
-| 187 | 17% | 8% | 67% | 83% |
-| 206 | 8% | 17% | 50% | 67% |
-| 225 | 8% | 8% | 17% | 33% |
+| n | Claude Haiku 5.5 | Claude Haiku 5.5 (step by step) | Claude Sonnet 5.5 | Claude Sonnet 5.5 (step by step) | Claude Opus 5.5 | Claude Opus 5.5 (step by step) |
+|---|---|---|---|---|---|---|
+| 100 | 75% | 92% | 100% | 100% | 100% | 100% |
+| 125 | 83% | 75% | 83% | 92% | 92% | 100% |
+| 150 | 42% | 50% | 92% | 83% | 92% | 75% |
+| 187 | 17% | 8% | 67% | 75% | 67% | 83% |
+| 206 | 8% | 17% | 75% | 50% | 50% | 67% |
+| 225 | 8% | 8% | 25% | 25% | 17% | 33% |
 <!-- END:sweep-crowd_reason -->
 
 Summed over the same scenes:
@@ -265,13 +286,14 @@ Summed over the same scenes:
 |---|---|---|---|---|
 | Claude Opus 5.5 | 69% [58–79] (n=72) | 76% [65–85] (n=72) | 9 / 4 | 0.27 |
 | Claude Haiku 5.5 | 39% [28–50] (n=72) | 42% [31–53] (n=72) | 9 / 7 | 0.8 |
+| Claude Sonnet 5.5 | 74% [62–82] (n=72) | 71% [59–80] (n=72) | 4 / 6 | 0.75 |
 <!-- END:sweep-crowd_reason-summary -->
 
-The effect swings both ways by object count. For example, Haiku improves at 150 objects (42% → 50%) but gets worse at 187 (17% → 8%). So a reasoning prompt is not a reliable fix for dense counting. Both models already think adaptively before answering, which may explain why spelling out a counting procedure adds little.
+The effect swings both ways by object count. For example, Haiku improves at 150 objects (42% → 50%) but gets worse at 187 (17% → 8%). Sonnet even got slightly worse (74% → 71%). So a reasoning prompt is not a reliable fix for dense counting. All three models already think adaptively before answering, which may explain why spelling out a counting procedure adds little.
 
 ![Direct vs step-by-step counting](samples/sweeps/crowd_reason/sweep.png)
 
-**Truncated vs zero-based axis: no effect** (bar_chart, ratio questions only, values 55–100% of scale in both arms). On truncated charts the bar-length ratio exaggerates the true ratio 1.4–11.7× (median 2.5×). Yet Haiku scored **99% [95–100] zero-based vs 100% [96–100] truncated** over 100 charts per arm (Fisher p = 1.0). An earlier 20-per-arm run had suggested a dip (17/20, p = 0.23); the larger run shows that was noise. Opus scored 20/20 on both arms in the smaller run. **This is consistent with the models reading values off the axis labels rather than comparing bar lengths: a truncated axis doesn't mislead them.**
+**Truncated vs zero-based axis: no effect** (bar_chart, ratio questions only, values 55–100% of scale in both arms). On truncated charts the bar-length ratio exaggerates the true ratio 1.4–11.7× (median 2.5×). Yet Haiku scored **99% [95–100] zero-based vs 100% [96–100] truncated** over 100 charts per arm (Fisher p = 1.0). An earlier 20-per-arm run had suggested a dip (17/20, p = 0.23); the larger run shows that was noise. In a smaller run (20 per arm), Opus and Sonnet both scored 20/20 on each arm. **This is consistent with the models reading values off the axis labels rather than comparing bar lengths: a truncated axis doesn't mislead them.**
 
 ![Truncated vs zero-based axis](samples/sweeps/bar_truncation/sweep.png)
 
@@ -286,18 +308,22 @@ vtf boundary --out data/sweeps/crowd_n --generator crowd --param n --lo 100 --hi
 ```
 
 ```bash
-vtf sweep --out data/sweeps/wires_n --generator wires --param n --values 3,5,7,8,9 --n-per 12 --qtypes trace,trace_reverse --models claude-code:haiku,claude-code
+vtf sweep --out data/sweeps/crowd_dense_haiku --generator crowd --param n --values 60,80,100,120,140,160,180 --n-per 36 --seed 23 --models claude-code:haiku
 ```
 
 ```bash
-vtf sweep --out data/sweeps/crowd_reason --generator crowd --param n --values 100,125,150,187,206,225 --n-per 12 --models claude-code:haiku,claude-code:haiku+reason,claude-code,claude-code+reason
+vtf sweep --out data/sweeps/wires_n --generator wires --param n --values 3,5,7,8,9 --n-per 12 --qtypes trace,trace_reverse --models claude-code:haiku,claude-code:sonnet,claude-code
+```
+
+```bash
+vtf sweep --out data/sweeps/crowd_reason --generator crowd --param n --values 100,125,150,187,206,225 --n-per 12 --models claude-code:haiku,claude-code:haiku+reason,claude-code:sonnet,claude-code:sonnet+reason,claude-code,claude-code+reason
 ```
 
 ```bash
 vtf sweep --out data/sweeps/bar_truncation --generator bar_chart --param truncated --values false,true --fixed high_band=true --qtypes ratio --n-per 100 --models claude-code:haiku
 ```
 
-Total usage for the reported answers was about $38 at list price for the main evaluation and $66 for the experiments, on the Claude Code plan (about $128 in all, including answers superseded when ambiguous questions were fixed). The full per-task results are in [`samples/results/`](samples/results/), and the write-up is in [docs/TECHNICAL.md](docs/TECHNICAL.md).
+All model runs together cost about $141 at list price, on the Claude Code plan, including answers superseded when ambiguous questions were fixed. The full per-task results are in [`samples/results/`](samples/results/), and the write-up is in [docs/TECHNICAL.md](docs/TECHNICAL.md).
 
 ## Engineering notes
 

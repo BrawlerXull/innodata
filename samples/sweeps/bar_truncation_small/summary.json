@@ -26,7 +26,24 @@
           ],
           "label": "100% [84%\u2013100%] (n=20)",
           "mean_abs_error": 0.004749999999999999,
-          "mean_rel_error": 0.0031800648915347486
+          "mean_rel_error": 0.0031800648915347486,
+          "over": 0,
+          "under": 0
+        },
+        "claude-code-sonnet": {
+          "name": "claude-sonnet-5-5 (claude-code-sonnet)",
+          "n": 20,
+          "correct": 20,
+          "accuracy": 1.0,
+          "ci95": [
+            0.8388698745050667,
+            1.0
+          ],
+          "label": "100% [84%\u2013100%] (n=20)",
+          "mean_abs_error": 0.0007499999999999951,
+          "mean_rel_error": 0.0005515297906602219,
+          "over": 0,
+          "under": 0
         },
         "claude-code": {
           "name": "claude-opus-5-5 (claude-code)",
@@ -39,7 +56,9 @@
           ],
           "label": "100% [84%\u2013100%] (n=20)",
           "mean_abs_error": 0.0007499999999999951,
-          "mean_rel_error": 0.0005058347449651762
+          "mean_rel_error": 0.0005058347449651762,
+          "over": 0,
+          "under": 0
         }
       }
     },
@@ -58,7 +77,24 @@
           ],
           "label": "85% [64%\u201395%] (n=20)",
           "mean_abs_error": 0.028000000000000004,
-          "mean_rel_error": 0.021244097968134625
+          "mean_rel_error": 0.021244097968134625,
+          "over": 2,
+          "under": 1
+        },
+        "claude-code-sonnet": {
+          "name": "claude-sonnet-5-5 (claude-code-sonnet)",
+          "n": 20,
+          "correct": 20,
+          "accuracy": 1.0,
+          "ci95": [
+            0.8388698745050667,
+            1.0
+          ],
+          "label": "100% [84%\u2013100%] (n=20)",
+          "mean_abs_error": 0.0,
+          "mean_rel_error": 0.0,
+          "over": 0,
+          "under": 0
         },
         "claude-code": {
           "name": "claude-opus-5-5 (claude-code)",
@@ -71,7 +107,9 @@
           ],
           "label": "100% [84%\u2013100%] (n=20)",
           "mean_abs_error": 0.0007000000000000006,
-          "mean_rel_error": 0.0005222039473684215
+          "mean_rel_error": 0.0005222039473684215,
+          "over": 0,
+          "under": 0
         }
       }
     }

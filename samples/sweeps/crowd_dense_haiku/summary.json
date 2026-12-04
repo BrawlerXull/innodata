@@ -1,0 +1,295 @@
+{
+  "generator": "crowd",
+  "param": "n",
+  "level": 7,
+  "qtypes": null,
+  "fixed": {},
+  "n_per": 36,
+  "seed": 23,
+  "points": [
+    {
+      "value": 60,
+      "tasks": 36,
+      "models": {
+        "claude-code-haiku": {
+          "name": "claude-haiku-5-5 (claude-code-haiku)",
+          "n": 36,
+          "correct": 35,
+          "accuracy": 0.9722222222222222,
+          "ci95": [
+            0.8582996626496918,
+            0.9950797197044302
+          ],
+          "label": "97% [86%\u2013100%] (n=36)",
+          "mean_abs_error": 0.027777777777777776,
+          "mean_rel_error": 0.0014619883040935672,
+          "over": 1,
+          "under": 0
+        }
+      }
+    },
+    {
+      "value": 80,
+      "tasks": 36,
+      "models": {
+        "claude-code-haiku": {
+          "name": "claude-haiku-5-5 (claude-code-haiku)",
+          "n": 36,
+          "correct": 33,
+          "accuracy": 0.9166666666666666,
+          "ci95": [
+            0.7817298972308114,
+            0.9712519107287082
+          ],
+          "label": "92% [78%\u201397%] (n=36)",
+          "mean_abs_error": 0.9722222222222222,
+          "mean_rel_error": 0.16000957854406128,
+          "over": 1,
+          "under": 2
+        }
+      }
+    },
+    {
+      "value": 100,
+      "tasks": 36,
+      "models": {
+        "claude-code-haiku": {
+          "name": "claude-haiku-5-5 (claude-code-haiku)",
+          "n": 36,
+          "correct": 31,
+          "accuracy": 0.8611111111111112,
+          "ci95": [
+            0.7134014871960681,
+            0.9391827463688489
+          ],
+          "label": "86% [71%\u201394%] (n=36)",
+          "mean_abs_error": 0.4722222222222222,
+          "mean_rel_error": 0.0326951951951952,
+          "over": 3,
+          "under": 2
+        }
+      }
+    },
+    {
+      "value": 120,
+      "tasks": 36,
+      "models": {
+        "claude-code-haiku": {
+          "name": "claude-haiku-5-5 (claude-code-haiku)",
+          "n": 36,
+          "correct": 30,
+          "accuracy": 0.8333333333333334,
+          "ci95": [
+            0.6810888526532568,
+            0.9212965937143589
+          ],
+          "label": "83% [68%\u201392%] (n=36)",
+          "mean_abs_error": 0.4444444444444444,
+          "mean_rel_error": 0.01323005698005698,
+          "over": 4,
+          "under": 2
+        }
+      }
+    },
+    {
+      "value": 135,
+      "tasks": 36,
+      "models": {
+        "claude-code-haiku": {
+          "name": "claude-haiku-5-5 (claude-code-haiku)",
+          "n": 36,
+          "correct": 25,
+          "accuracy": 0.6944444444444444,
+          "ci95": [
+            0.5314342132091627,
+            0.8199572971719464
+          ],
+          "label": "69% [53%\u201382%] (n=36)",
+          "mean_abs_error": 3.3333333333333335,
+          "mean_rel_error": 0.028824528663029956,
+          "over": 5,
+          "under": 6
+        }
+      }
+    },
+    {
+      "value": 140,
+      "tasks": 36,
+      "models": {
+        "claude-code-haiku": {
+          "name": "claude-haiku-5-5 (claude-code-haiku)",
+          "n": 36,
+          "correct": 21,
+          "accuracy": 0.5833333333333334,
+          "ci95": [
+            0.4219996966427768,
+            0.7285966649491271
+          ],
+          "label": "58% [42%\u201373%] (n=36)",
+          "mean_abs_error": 3.4444444444444446,
+          "mean_rel_error": 0.033683379138847225,
+          "over": 9,
+          "under": 6
+        }
+      }
+    },
+    {
+      "value": 142,
+      "tasks": 36,
+      "models": {
+        "claude-code-haiku": {
+          "name": "claude-haiku-5-5 (claude-code-haiku)",
+          "n": 36,
+          "correct": 19,
+          "accuracy": 0.5277777777777778,
+          "ci95": [
+            0.3700567162693947,
+            0.6801420709279067
+          ],
+          "label": "53% [37%\u201368%] (n=36)",
+          "mean_abs_error": 10.222222222222221,
+          "mean_rel_error": 0.09919939684443259,
+          "over": 12,
+          "under": 5
+        }
+      }
+    },
+    {
+      "value": 150,
+      "tasks": 36,
+      "models": {
+        "claude-code-haiku": {
+          "name": "claude-haiku-5-5 (claude-code-haiku)",
+          "n": 36,
+          "correct": 14,
+          "accuracy": 0.3888888888888889,
+          "ci95": [
+            0.24784655417822943,
+            0.5513582970325652
+          ],
+          "label": "39% [25%\u201355%] (n=36)",
+          "mean_abs_error": 16.083333333333332,
+          "mean_rel_error": 0.15135331399505733,
+          "over": 16,
+          "under": 6
+        }
+      }
+    },
+    {
+      "value": 160,
+      "tasks": 36,
+      "models": {
+        "claude-code-haiku": {
+          "name": "claude-haiku-5-5 (claude-code-haiku)",
+          "n": 36,
+          "correct": 14,
+          "accuracy": 0.3888888888888889,
+          "ci95": [
+            0.24784655417822943,
+            0.5513582970325652
+          ],
+          "label": "39% [25%\u201355%] (n=36)",
+          "mean_abs_error": 19.833333333333332,
+          "mean_rel_error": 0.133146625761426,
+          "over": 13,
+          "under": 9
+        }
+      }
+    },
+    {
+      "value": 180,
+      "tasks": 36,
+      "models": {
+        "claude-code-haiku": {
+          "name": "claude-haiku-5-5 (claude-code-haiku)",
+          "n": 36,
+          "correct": 5,
+          "accuracy": 0.1388888888888889,
+          "ci95": [
+            0.060817253631150966,
+            0.2865985128039319
+          ],
+          "label": "14% [6%\u201329%] (n=36)",
+          "mean_abs_error": 29.805555555555557,
+          "mean_rel_error": 0.19878724187897157,
+          "over": 14,
+          "under": 17
+        }
+      }
+    }
+  ],
+  "boundaries": [
+    {
+      "generator": "crowd",
+      "param": "n",
+      "target": 0.5,
+      "model": "claude-haiku-5-5 (claude-code-haiku)",
+      "status": "bracketed",
+      "last_at_or_above": 142,
+      "first_below": 150,
+      "n_per": 36,
+      "trace": [
+        {
+          "value": 60,
+          "accuracy": 0.9722222222222222,
+          "ci95": [
+            0.8582996626496918,
+            0.9950797197044302
+          ],
+          "n": 36,
+          "name": "claude-haiku-5-5 (claude-code-haiku)"
+        },
+        {
+          "value": 180,
+          "accuracy": 0.1388888888888889,
+          "ci95": [
+            0.060817253631150966,
+            0.2865985128039319
+          ],
+          "n": 36,
+          "name": "claude-haiku-5-5 (claude-code-haiku)"
+        },
+        {
+          "value": 120,
+          "accuracy": 0.8333333333333334,
+          "ci95": [
+            0.6810888526532568,
+            0.9212965937143589
+          ],
+          "n": 36,
+          "name": "claude-haiku-5-5 (claude-code-haiku)"
+        },
+        {
+          "value": 150,
+          "accuracy": 0.3888888888888889,
+          "ci95": [
+            0.24784655417822943,
+            0.5513582970325652
+          ],
+          "n": 36,
+          "name": "claude-haiku-5-5 (claude-code-haiku)"
+        },
+        {
+          "value": 135,
+          "accuracy": 0.6944444444444444,
+          "ci95": [
+            0.5314342132091627,
+            0.8199572971719464
+          ],
+          "n": 36,
+          "name": "claude-haiku-5-5 (claude-code-haiku)"
+        },
+        {
+          "value": 142,
+          "accuracy": 0.5277777777777778,
+          "ci95": [
+            0.3700567162693947,
+            0.6801420709279067
+          ],
+          "n": 36,
+          "name": "claude-haiku-5-5 (claude-code-haiku)"
+        }
+      ]
+    }
+  ]
+}

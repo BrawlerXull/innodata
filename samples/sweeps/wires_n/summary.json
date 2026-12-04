@@ -29,6 +29,21 @@
           "over": 0,
           "under": 0
         },
+        "claude-code-sonnet": {
+          "name": "claude-sonnet-5-5 (claude-code-sonnet)",
+          "n": 12,
+          "correct": 12,
+          "accuracy": 1.0,
+          "ci95": [
+            0.7574992425007574,
+            1.0
+          ],
+          "label": "100% [76%\u2013100%] (n=12)",
+          "mean_abs_error": null,
+          "mean_rel_error": null,
+          "over": 0,
+          "under": 0
+        },
         "claude-code": {
           "name": "claude-opus-5-5 (claude-code)",
           "n": 12,
@@ -52,6 +67,21 @@
       "models": {
         "claude-code-haiku": {
           "name": "claude-haiku-5-5 (claude-code-haiku)",
+          "n": 12,
+          "correct": 11,
+          "accuracy": 0.9166666666666666,
+          "ci95": [
+            0.6461140782014047,
+            0.9851352905492264
+          ],
+          "label": "92% [65%\u201399%] (n=12)",
+          "mean_abs_error": null,
+          "mean_rel_error": null,
+          "over": 0,
+          "under": 0
+        },
+        "claude-code-sonnet": {
+          "name": "claude-sonnet-5-5 (claude-code-sonnet)",
           "n": 12,
           "correct": 11,
           "accuracy": 0.9166666666666666,
@@ -101,6 +131,21 @@
           "over": 0,
           "under": 0
         },
+        "claude-code-sonnet": {
+          "name": "claude-sonnet-5-5 (claude-code-sonnet)",
+          "n": 12,
+          "correct": 11,
+          "accuracy": 0.9166666666666666,
+          "ci95": [
+            0.6461140782014047,
+            0.9851352905492264
+          ],
+          "label": "92% [65%\u201399%] (n=12)",
+          "mean_abs_error": null,
+          "mean_rel_error": null,
+          "over": 0,
+          "under": 0
+        },
         "claude-code": {
           "name": "claude-opus-5-5 (claude-code)",
           "n": 12,
@@ -124,6 +169,21 @@
       "models": {
         "claude-code-haiku": {
           "name": "claude-haiku-5-5 (claude-code-haiku)",
+          "n": 12,
+          "correct": 11,
+          "accuracy": 0.9166666666666666,
+          "ci95": [
+            0.6461140782014047,
+            0.9851352905492264
+          ],
+          "label": "92% [65%\u201399%] (n=12)",
+          "mean_abs_error": null,
+          "mean_rel_error": null,
+          "over": 0,
+          "under": 0
+        },
+        "claude-code-sonnet": {
+          "name": "claude-sonnet-5-5 (claude-code-sonnet)",
           "n": 12,
           "correct": 11,
           "accuracy": 0.9166666666666666,
@@ -168,6 +228,21 @@
             0.9530358523851776
           ],
           "label": "83% [55%\u201395%] (n=12)",
+          "mean_abs_error": null,
+          "mean_rel_error": null,
+          "over": 0,
+          "under": 0
+        },
+        "claude-code-sonnet": {
+          "name": "claude-sonnet-5-5 (claude-code-sonnet)",
+          "n": 12,
+          "correct": 11,
+          "accuracy": 0.9166666666666666,
+          "ci95": [
+            0.6461140782014047,
+            0.9851352905492264
+          ],
+          "label": "92% [65%\u201399%] (n=12)",
           "mean_abs_error": null,
           "mean_rel_error": null,
           "over": 0,

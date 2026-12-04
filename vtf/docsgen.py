@@ -90,9 +90,13 @@ def sweep_table(sweep_dir: Path) -> str:
         for k, m in p["models"].items():
             names.setdefault(k, pretty(m["name"].split(" ")[0]) + (" (step by step)" if k.endswith("-reason") else ""))
     lines = [f"| {s['param']} | " + " | ".join(names[k] for k in keys) + " |", "|---" * (len(keys) + 1) + "|"]
+    wide = s.get("n_per", 0) >= 20  # enough scenes per value for intervals to be informative
     for p in s["points"]:
-        lines.append(f"| {p['value']} | " + " | ".join(
-            (f"{p['models'][k]['accuracy']:.0%}" if k in p["models"] else "–") for k in keys) + " |")
+        cells = []
+        for k in keys:
+            m = p["models"].get(k)
+            cells.append("–" if not m else (acc_cell(m["correct"], m["n"]) if wide else f"{m['accuracy']:.0%}"))
+        lines.append(f"| {p['value']} | " + " | ".join(cells) + " |")
     bds = [bd for bd in s.get("boundaries", []) if bd.get("status") == "bracketed"]
     if bds:
         lines.append("")
@@ -197,9 +201,9 @@ def render_sections(data: Path) -> dict[str, str]:
     if (data / "validation.json").exists() and (data / "manifest.json").exists():  # only after `vtf validate`
         out["results-validation"] = validation_table(data)
     sweeps = data.parent / "sweeps"
-    for name in ("crowd_n", "crowd_reason", "wires_n"):
-        if (sweeps / name / "summary.json").exists():
-            out[f"sweep-{name}"] = sweep_table(sweeps / name)
+    for sd in sorted(sweeps.iterdir()) if sweeps.exists() else []:  # every sweep folder gets a table
+        if (sd / "summary.json").exists():
+            out[f"sweep-{sd.name}"] = sweep_table(sd)
     if (sweeps / "crowd_n" / "summary.json").exists():
         out["sweep-crowd_n-stats"] = count_stats_table(sweeps / "crowd_n")
     if (sweeps / "crowd_reason" / "summary.json").exists():

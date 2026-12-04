@@ -39,7 +39,7 @@ Each criterion of the Innodata AI Hackathon rubric, with the evidence that addre
 | Claim | Evidence |
 |---|---|
 | Controlled experiments | `vtf sweep` holds everything fixed but one setting ([`vtf/sweep.py`](../vtf/sweep.py)) |
-| Adaptive failure-boundary search | `vtf boundary` bisects to each model's 50% point: Haiku at about 145 objects (slipping from about 100), Sonnet and Opus at about 215 |
+| Adaptive failure-boundary search | `vtf boundary` bisects to each model's 50% point: Haiku at 142–150 objects (confirmed with 36 scenes per point), Sonnet and Opus at about 215 |
 | Leak-proof model isolation | One image per empty temp folder, `Read` only, every tool call audited ([`vtf/models.py`](../vtf/models.py), `ClaudeCode`) |
 | Statistics | Wilson intervals, exact McNemar, Fisher and sign tests ([`vtf/stats.py`](../vtf/stats.py)) |
 | Engineering hygiene | Plugin generators, `pyproject` packaging, Dockerfile, `ruff` lint, 61 tests, CI |
