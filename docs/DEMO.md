@@ -34,7 +34,7 @@ vtf validate --data data/live
 
 **Show:** [`samples/sweeps/crowd_n/sweep.png`](../samples/sweeps/crowd_n/sweep.png).
 
-**Say:** "Then we ask Claude, through the local Claude Code CLI. Each image sits alone in an empty folder, and every tool call is audited, so the model can't peek at the answers. We vary one setting at a time. Here it's the number of objects. An adaptive search finds where each model breaks: **Haiku drops below 50% at about 100 objects, Opus at about 215**. They also fail differently. Opus misses by one or two. Haiku over-counts totals but *under-counts* subsets like 'purple squares': it loses track of what it's filtering for."
+**Say:** "Then we ask Claude, through the local Claude Code CLI. Each image sits alone in an empty folder, and every tool call is audited, so the model can't peek at the answers. We vary one setting at a time. Here it's the number of objects. An adaptive search finds where each model breaks: **Haiku starts slipping at about 100 objects and falls below 50% by about 150; Opus holds out to about 215**. They also fail differently. Opus misses by one or two. Haiku over-counts totals but *under-counts* subsets like 'blue dots': it loses track of what it's filtering for."
 
 **Show:** [`samples/sweeps/bar_truncation/sweep.png`](../samples/sweeps/bar_truncation/sweep.png).
 
@@ -44,7 +44,7 @@ vtf validate --data data/live
 
 **Show:** the Key findings table in the README, last row.
 
-**Say:** "When a model 'fails', we check *why*. Four failures were really ambiguity in our own data. For example, a clock where swapping the near-identical hands gives another valid time. Each became a filter and a regression test. A wrong answer is either a model weakness or a dataset bug, and both are worth finding."
+**Say:** "When a model 'fails', we check *why*. Five failures were really ambiguity in our own data. For example, a clock where swapping the near-identical hands gives another valid time. Each became a filter and a regression test. A wrong answer is either a model weakness or a dataset bug, and both are worth finding."
 
 ### 2:40–3:00 · Reuse it
 

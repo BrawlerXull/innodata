@@ -201,3 +201,22 @@ def test_audit_summary_rejects_bad_file(tmp_path):
     f.write_text("hello")
     with pytest.raises(SystemExit, match="not an audit.json"):
         summarize_audit(str(f))
+
+
+def test_square_questions_say_tilted_squares_count():
+    """Regression: models skipped rotated squares as 'diamonds' (square questions 59% vs 78%, errors 31 under / 3 over)."""
+    import random
+
+    from vtf.generators import REGISTRY
+
+    for name in ("crowd", "shapes"):
+        g = REGISTRY[name]
+        seen = 0
+        for s in range(40):
+            rng = random.Random(s)
+            p = g.sample(rng, 6)
+            for qa in g.questions(p, {}, rng):
+                if "square" in qa.question and qa.qtype not in ("left_of",):
+                    seen += 1
+                    assert "including tilted ones" in qa.question, qa.question
+        assert seen > 0

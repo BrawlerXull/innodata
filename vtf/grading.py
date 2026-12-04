@@ -15,7 +15,20 @@ FORMAT_HINT = {
 }
 
 
-def build_prompt(task: dict) -> str:
+PROMPT_STYLES = ("direct", "reason")
+
+
+def build_prompt(task: dict, style: str = "direct") -> str:
+    """`direct`: answer only (the default used for all headline results).
+    `reason`: work step by step first (region by region with a running tally when counting), then the JSON answer."""
+    if style == "reason":
+        return (f"Look at the image and answer the question.\n\nQuestion: {task['question']}\n\n"
+                "First work through it step by step. If you need to count, go region by region "
+                "(for example, left to right in vertical strips) and keep a running tally. "
+                f"{FORMAT_HINT[task['answer_type']]}\n"
+                'End your reply with the final answer as a JSON object of the form {"answer": <your answer>}.')
+    if style != "direct":
+        raise ValueError(f"unknown prompt style {style!r}; choose from {PROMPT_STYLES}")
     return (f"Look at the image and answer the question.\n\nQuestion: {task['question']}\n\n"
             f"{FORMAT_HINT[task['answer_type']]}\n"
             'Reply with only a JSON object of the form {"answer": <your answer>} and nothing else.')

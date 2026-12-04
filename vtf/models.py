@@ -24,13 +24,16 @@ def _b64(path: str) -> str:
 class Model:
     name = "base"
 
+    prompt_style = "direct"
+
     def __init__(self, model_id: str | None = None, effort: str | None = None):
         self.model_id = model_id
         self.effort = effort
 
     @property
     def key(self) -> str:
-        parts = [self.name] + [p for p in (self.model_id, self.effort) if p]
+        style = self.prompt_style if self.prompt_style != "direct" else None
+        parts = [self.name] + [p for p in (self.model_id, self.effort, style) if p]
         return re.sub(r"[^A-Za-z0-9_.-]+", "_", "-".join(parts))
 
     def answer(self, image_path: str, prompt: str, task: dict) -> str:
@@ -214,7 +217,17 @@ class ClaudeCode(Model):
 MODELS = {m.name: m for m in (Oracle, RandomGuess, Claude, ClaudeCode, OpenAIChat, Gemini, Ollama)}
 
 
-def make_model(name: str, model_id: str | None = None, effort: str | None = None) -> Model:
+def make_model(name: str, model_id: str | None = None, effort: str | None = None,
+               prompt_style: str = "direct") -> Model:
     if name not in MODELS:
         raise SystemExit(f"unknown model {name!r}; choose from {sorted(MODELS)}")
-    return MODELS[name](model_id, effort)
+    m = MODELS[name](model_id, effort)
+    m.prompt_style = prompt_style
+    return m
+
+
+def parse_model_spec(spec: str) -> tuple[str, str | None, str]:
+    """'claude-code:haiku+reason' -> ('claude-code', 'haiku', 'reason')."""
+    spec, _, style = spec.partition("+")
+    name, _, mid = spec.partition(":")
+    return name, mid or None, style or "direct"

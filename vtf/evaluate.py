@@ -45,7 +45,7 @@ def run_eval(data_dir: str, model: Model, limit: int | None = None, workers: int
     cache.mkdir(parents=True, exist_ok=True)
 
     def one(task):
-        prompt = build_prompt(task)
+        prompt = build_prompt(task, model.prompt_style)
         cf = cache / f"{task['id']}_{_cache_key(task, prompt)}.json"
         if cf.exists():
             rec = json.loads(cf.read_text())

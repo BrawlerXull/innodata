@@ -45,3 +45,17 @@ def test_grade(task, raw, ok):
 ])
 def test_extract_malformed_json(raw, expected):
     assert extract_answer(raw) == expected
+
+
+def test_prompt_styles_and_reasoned_reply_grading():
+    from vtf.grading import build_prompt
+    from vtf.models import make_model, parse_model_spec
+
+    task = {"question": "How many dots?", "answer_type": "int", "answer": 7, "tolerance": 0}
+    assert "nothing else" in build_prompt(task) and "running tally" in build_prompt(task, "reason")
+    reply = 'Left strip: 3. Middle: 2. Right: 2. Total 7.\n{"answer": 7}'
+    assert grade(task, reply)[0]
+    assert parse_model_spec("claude-code:haiku+reason") == ("claude-code", "haiku", "reason")
+    assert parse_model_spec("oracle") == ("oracle", None, "direct")
+    assert make_model("oracle", None, None, "reason").key == "oracle-reason"
+    assert make_model("oracle").key == "oracle"

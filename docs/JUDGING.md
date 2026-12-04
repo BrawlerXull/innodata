@@ -7,7 +7,7 @@ Each criterion of the Innodata AI Hackathon rubric, with the evidence that addre
 | Claim | Evidence |
 |---|---|
 | Installs and runs with one command | `pip install -e ".[claude,dev]"`, then `vtf demo` ([README › Quick start](../README.md#quick-start)) |
-| Runs from a fresh clone | Every push: lint, 57 tests, and a 70-task end-to-end smoke run in CI ([`.github/workflows/tests.yml`](../.github/workflows/tests.yml)) |
+| Runs from a fresh clone | Every push: lint, 59 tests, and a 70-task end-to-end smoke run in CI ([`.github/workflows/tests.yml`](../.github/workflows/tests.yml)) |
 | Full pipeline | `generate → validate → eval → report → export`, plus `sweep`, `boundary`, `audit` ([`vtf/cli.py`](../vtf/cli.py)) |
 | Real model evaluation | Claude Opus 5.5 and Haiku 5.5 via the Claude Code CLI, with API, OpenAI, Gemini and Ollama adapters ([`vtf/models.py`](../vtf/models.py)) |
 | Outputs you can look at without running anything | [`samples/`](../samples/): report, gallery, per-task results, 367 tasks with images |
@@ -20,7 +20,7 @@ Each criterion of the Innodata AI Hackathon rubric, with the evidence that addre
 | Independent verification from pixels | A second code path per generator re-derives every answer from the PNG ([README › Generators](../README.md#generators)); 980/980 pass ([`samples/validation.json`](../samples/validation.json)) |
 | The verifier isn't a rubber stamp | Tests corrupt answers and require the verifier to reject every one, for every generator, at levels 3 and 7 ([`tests/test_factory.py`](../tests/test_factory.py), `test_verifier_catches_wrong_answers`) |
 | Ambiguous items removed | 316 candidates rejected, each with its stage and reason ([`samples/rejected.jsonl`](../samples/rejected.jsonl)); filters listed in [README › Ambiguity filters](../README.md#ambiguity-filters) |
-| Failures audited | Four apparent model failures traced to dataset ambiguities, each now filtered with a regression test ([TECHNICAL §3](TECHNICAL.md#3-ambiguity-filters-could-a-careful-human-answer-it)) |
+| Failures audited | Five apparent model failures traced to dataset ambiguities, each now filtered with a regression test ([TECHNICAL §3](TECHNICAL.md#3-ambiguity-filters-could-a-careful-human-answer-it)) |
 | Reproducible | Byte-identical regeneration from the seed; image hashes in [`samples/manifest.json`](../samples/manifest.json) |
 | Grading without an LLM judge | Rule-based grader with tolerances; an oracle run must score 100% ([`vtf/grading.py`](../vtf/grading.py)) |
 | Human check available | Label-audit page with summary command ([`samples/audit/`](../samples/audit/)) |
@@ -39,17 +39,17 @@ Each criterion of the Innodata AI Hackathon rubric, with the evidence that addre
 | Claim | Evidence |
 |---|---|
 | Controlled experiments | `vtf sweep` holds everything fixed but one setting ([`vtf/sweep.py`](../vtf/sweep.py)) |
-| Adaptive failure-boundary search | `vtf boundary` bisects to each model's 50% point: Haiku at about 100 objects, Opus at about 215 |
+| Adaptive failure-boundary search | `vtf boundary` bisects to each model's 50% point: Haiku at about 150 objects (slipping from about 100), Opus at about 215 |
 | Leak-proof model isolation | One image per empty temp folder, `Read` only, every tool call audited ([`vtf/models.py`](../vtf/models.py), `ClaudeCode`) |
 | Statistics | Wilson intervals, exact McNemar, Fisher and sign tests ([`vtf/stats.py`](../vtf/stats.py)) |
-| Engineering hygiene | Plugin generators, `pyproject` packaging, Dockerfile, `ruff` lint, 57 tests, CI |
+| Engineering hygiene | Plugin generators, `pyproject` packaging, Dockerfile, `ruff` lint, 59 tests, CI |
 
 ## Practical Impact & Clarity (15%)
 
 | Claim | Evidence |
 |---|---|
 | Actionable findings | [README › Key findings](../README.md#key-findings): where each model's counting breaks down, how it fails (Haiku under-counts subsets), and what doesn't fool it (truncated axes) |
-| Honest negative results | Truncated axes have no effect over 100 charts per arm; wire count barely matters once ambiguity is filtered |
+| Honest negative results | Truncated axes have no effect over 100 charts per arm; wire count barely matters once ambiguity is filtered; step-by-step counting prompts do not significantly help |
 | Clear write-up | [docs/TECHNICAL.md](TECHNICAL.md), with a limitations section |
 | Demo | [docs/DEMO.md](DEMO.md): a 3-minute script with verified commands |
 | Reusable by others | Write a new generator by implementing five methods; every experiment reproduces with one command |

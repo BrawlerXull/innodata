@@ -26,6 +26,8 @@ def main(argv=None):
     e.add_argument("--model", required=True, help="oracle | random | claude-code | claude | openai | gemini | ollama")
     e.add_argument("--model-id")
     e.add_argument("--effort", help="Claude effort level: low | medium | high | xhigh | max")
+    e.add_argument("--prompt-style", default="direct", choices=["direct", "reason"],
+                   help="direct = answer only (default); reason = step by step, then the answer")
     e.add_argument("--limit", type=int)
     e.add_argument("--workers", type=int, default=4)
     e.add_argument("--generators")
@@ -59,7 +61,8 @@ def main(argv=None):
     sw.add_argument("--level", type=int, default=7)
     sw.add_argument("--qtypes", help="only ask these question types")
     sw.add_argument("--fixed", help="extra fixed knobs, e.g. high_band=true")
-    sw.add_argument("--models", default="", help="comma list of model[:model-id], e.g. claude-code:haiku,claude-code")
+    sw.add_argument("--models", default="",
+                    help="comma list of model[:model-id][+prompt-style], e.g. claude-code:haiku,claude-code:haiku+reason")
     sw.add_argument("--seed", type=int, default=11)
     sw.add_argument("--workers", type=int, default=8)
 
@@ -72,7 +75,7 @@ def main(argv=None):
     bd.add_argument("--max-value", type=int, help="widen the range up to this value if still above target at --hi")
     bd.add_argument("--target", type=float, default=0.5)
     bd.add_argument("--tol", type=int, default=10)
-    bd.add_argument("--model", required=True, help="model[:model-id], e.g. claude-code:haiku")
+    bd.add_argument("--model", required=True, help="model[:model-id][+prompt-style], e.g. claude-code:haiku+reason")
     bd.add_argument("--n-per", type=int, default=12)
     bd.add_argument("--level", type=int, default=7)
     bd.add_argument("--seed", type=int, default=11)
@@ -97,7 +100,8 @@ def main(argv=None):
         from vtf.models import make_model
         diffs = [int(x) for x in a.difficulties.split(",")] if a.difficulties else None
         qts = a.qtypes.split(",") if a.qtypes else None
-        run_eval(a.data, make_model(a.model, a.model_id, a.effort), a.limit, a.workers, gens, diffs, qts, a.per_qtype, a.per_cell)
+        model = make_model(a.model, a.model_id, a.effort, a.prompt_style)
+        run_eval(a.data, model, a.limit, a.workers, gens, diffs, qts, a.per_qtype, a.per_cell)
     elif a.cmd == "report":
         from vtf.report import build_report
         build_report(a.data)
@@ -113,13 +117,15 @@ def main(argv=None):
     elif a.cmd == "sweep":
         from vtf.sweep import parse_value, run_sweep
         fixed = dict((kv.split("=")[0], parse_value(kv.split("=")[1])) for kv in a.fixed.split(",")) if a.fixed else None
-        models = [(m.split(":")[0], m.split(":")[1] if ":" in m else None) for m in a.models.split(",") if m]
+        from vtf.models import parse_model_spec
+        models = [(lambda n, i, st: (n, i, None, st))(*parse_model_spec(m)) for m in a.models.split(",") if m]
         run_sweep(a.out, a.generator, a.param, [parse_value(v) for v in a.values.split(",")], a.n_per, a.seed,
                   a.level, a.qtypes.split(",") if a.qtypes else None, fixed, models, a.workers)
     elif a.cmd == "boundary":
+        from vtf.models import parse_model_spec
         from vtf.sweep import find_boundary
-        name, _, mid = a.model.partition(":")
-        find_boundary(a.out, a.generator, a.param, a.lo, a.hi, (name, mid or None), a.target, a.tol, a.max_value,
+        name, mid, st = parse_model_spec(a.model)
+        find_boundary(a.out, a.generator, a.param, a.lo, a.hi, (name, mid, None, st), a.target, a.tol, a.max_value,
                       a.n_per, a.seed, a.level, workers=a.workers)
     elif a.cmd == "demo":
         from vtf.evaluate import run_eval

@@ -35,6 +35,8 @@ The filters work in pixels, not data units. Two bars, or a bar and a threshold, 
 
 - **Wire junctions and "kisses".** Several Level 7 wire scenes were missed by *both* models, each with a different answer, which hints at ambiguity. Looking closer, they had crossings bunched into a junction, a wire bottoming out exactly where it touched another, or two wires running about 10 px apart through a bend. The rule was tightened: wires that pass within 14 px of each other must cross at 40° or more, and both must be nearly straight there (under 30° of turn within 12 px). Crossings must also be at least 18 px apart.
 
+- **Rotated squares read as "diamonds".** Opus's step-by-step replies listed "squares" and "diamonds" separately. Across all runs, questions about squares scored 59% vs 78% for other shapes (Fisher p = 0.002), and the square errors were almost all under-counts (31 under vs 3 over): models were leaving out tilted squares. Square questions now say "squares (including tilted ones)" whenever squares may be rotated. After re-running the affected questions, squares score 86% vs 79% for other shapes (p = 0.19, no longer worse). This fix also *weakened* an earlier finding: Haiku's subset under-count fell from p = 0.0002 to p = 0.01. It is still significant, but part of it had been the naming problem.
+
 Auditing each model failure is therefore part of the pipeline: **a wrong answer is either a model weakness or a dataset bug, and both are worth finding.**
 
 **A caveat about this process.** Tightening a filter after looking at model failures could make the benchmark easier by quietly removing hard-but-fair items. To guard against that, every filter is stated as a visual criterion (pixels, degrees), not as "the models got it wrong". The rejection rates are reported, and the rule is applied to every scene. For transparency: the final wire rule also rejects about 40% of scenes that Haiku answered correctly, so it is not targeted at failures. Opus still misses wire traces on scenes that pass it.
@@ -71,36 +73,36 @@ Reference run: **980 tasks** (7 generators × 7 levels × 20, seed 7).
 | Question family | Claude Opus 5.5 | Claude Haiku 5.5 |
 |---|---|---|
 | Standard (original question types, all levels) | 100% [94–100] (n=60) | 93% [89–96] (n=180) |
-| Dense counting | 100% [91–100] (n=38) | **80% [68–88] (n=59)** |
+| Dense counting | 100% [91–100] (n=38) | **86% [75–93] (n=59)** |
 | Line tracing | 97% [84–99] (n=32) | 91% [80–96] (n=55) |
 | Mirror reasoning | 100% [84–100] (n=20) | 100% [84–100] (n=20) |
 | Misleading axis | 100% [72–100] (n=10) | 91% [62–98] (n=11) |
 | Multi-step | 100% [86–100] (n=24) | 94% [81–98] (n=35) |
-| **Overall** | **99% [97–100] (n=184)** | **91% [88–94] (n=360)** |
+| **Overall** | **99% [97–100] (n=184)** | **92% [89–95] (n=360)** |
 
-**Paired comparison on the 184 shared tasks.** Opus is right where Haiku is wrong 20 times; Haiku is right where Opus is wrong 0 times. Exact McNemar p = 2×10⁻⁶. Dense counting alone gives p = 0.008.
+**Paired comparison on the 184 shared tasks.** Opus is right where Haiku is wrong 17 times; Haiku is right where Opus is wrong 0 times. Exact McNemar p = 2×10⁻⁵. Dense counting alone is 5 to 0 (p = 0.06).
 
 **What the results show:**
 
 1. The original question types are **saturated for Opus 5.5** at every difficulty level, even 24-bar charts at 0.6% separation and sums over 24 table rows.
-2. **Dense counting is the clearest weakness for the smaller model.** Haiku gave 22 for 32 orange objects, 33 for 7 red dots, and 4 for 9 purple squares. Its accuracy falls from 96% at levels 1–4 to 65–78% at levels 5–7. Opus counted all 38 correctly, up to 149 objects.
+2. **Dense counting is the clearest weakness for the smaller model.** Haiku gave 22 for 32 orange objects, 33 for 7 red dots, and 22 for 10 blue dots. Its accuracy falls from 96% at levels 1–4 to 75–89% at levels 5–7. Opus counted all 38 correctly, up to 149 objects.
 3. **Opus's only miss is a level-7 line-tracing item** that passes every filter. Haiku missed it too, with a different answer, so it is flagged for a human check rather than filtered again. Line tracing is also Haiku's second-weakest family, though the difference from Opus isn't significant on this sample (p = 0.25).
 4. **Mirror reasoning was not a weakness for either model** (20/20 each). Nor was the misleading axis: the targeted experiment in §7.1 (100 charts per arm) found no effect.
-5. **Auditing failures found four dataset ambiguities:** hand-swappable clocks, coloured clutter, wire junctions, and wire near-touches. The filters for each are described in section 3.
+5. **Auditing failures found five dataset ambiguities:** hand-swappable clocks, coloured clutter, wire junctions, wire near-touches, and rotated squares read as diamonds. The filters for each are described in section 3.
 
-Total model usage for these runs was about $18 at list price, billed against the Claude Code plan rather than API credits.
+Total model usage for these runs was about $18 at list price (about $33 including answers superseded by the ambiguity fixes), billed against the Claude Code plan rather than API credits.
 
 ### 7.1 Controlled experiments and failure boundaries
 
 `vtf sweep` pins one generator setting (through `Generator.with_overrides`), can force one question type, and evaluates models on identical scenes at each value. `vtf boundary` bisects a numeric setting to find where a model's accuracy crosses 50%. If the model is still above target at the top of the range, it widens the range first. Every point is cached and shared with sweeps.
 
-**Counting (crowd, level 7, 12 scenes per value, 14 values from 10 to 225 objects):**
+**Counting (crowd, level 7, 12 scenes per value, 16 values from 10 to 225 objects):**
 
-- **Failure points:** Haiku crosses 50% between 97 and 106 objects; Opus between 206 and 225.
-- **Before and after:** Haiku goes from 80% [68–88] at 80 or fewer objects to 33% [25–43] at 100 or more (Fisher p < 10⁻⁴). Opus goes from 98% [91–100] to 77% [68–84] (p = 10⁻⁴).
-- **Failure modes differ.** Opus's errors are near-misses, with a mean relative error of 2.5% or less even at 225 objects; in the 46-object cases it answered 45. Haiku misestimates grossly, by 17–46%.
-- **Error direction (sign tests on wrong answers at n ≥ 100):** Haiku over-counts totals (20 over vs 7 under, p = 0.02) but under-counts colour or colour-and-kind subsets (30 under vs 7 over, p = 0.0002). That points to a filtering failure, dropping members of the target subset, rather than simple estimation noise. Opus shows no significant bias (totals 6 vs 4, subsets 3 vs 9).
-- **Head to head on the same scenes:** Opus beats Haiku 9 to 0 at 150 objects (McNemar p = 0.004) and 6 to 0 at 187 (p = 0.03).
+- **Failure points:** Haiku starts slipping at about 100 objects, hovers at 50–83% up to 141, and drops to 25% at 150; bisection puts its 50% crossing at 141–150. Opus crosses between 206 and 225.
+- **Before and after:** Haiku goes from 83% [72–91] at 80 or fewer objects to 45% [36–54] at 100 or more (Fisher p < 10⁻⁶). Opus goes from 98% [91–100] to 82% [74–88] (p < 0.001).
+- **Failure modes differ.** Opus's errors are near-misses, with a mean relative error of 2.5% or less even at 225 objects; in the 46-object cases it answered 45. Haiku misestimates grossly: 18–46% on average from 150 objects up.
+- **Error direction (sign tests on wrong answers at n ≥ 100):** Haiku over-counts totals (24 over vs 11 under, p = 0.04) but under-counts colour or colour-and-kind subsets (23 under vs 8 over, p = 0.01). That points to a filtering failure, dropping members of the target subset, rather than simple estimation noise. Opus shows no significant bias (totals 6 over vs 4 under, subsets 3 vs 9).
+- **Head to head on the same scenes:** Opus beats Haiku 8 to 0 at 150 objects (McNemar p = 0.008) and 5 to 0 at 187 (p = 0.06).
 - **Other observations:**
   - Haiku answered 11 for exactly 10 well-separated objects in 4 of 12 scenes.
   - One Opus error counted small rotated orange squares as "dots". Telling shapes apart at about 12 px is a real perceptual factor that this generator does not filter.
@@ -113,13 +115,21 @@ Total model usage for these runs was about $18 at list price, billed against the
 - The filter is deliberately not tightened a third time; these items are flagged for the human audit.
 - The generator caps at 9 wires, because beyond that the layout search rarely finds steep crossings on a 480 px canvas.
 
+**Prompting (crowd, the same 72 scenes at 100–225 objects, `direct` vs `reason` prompt):**
+
+- The `reason` prompt asks the model to work step by step, counting region by region with a running tally, before the final JSON.
+- Haiku went from 38% [27–49] to 40% [30–52], with 10 answers fixed and 8 broken (McNemar p = 0.82). Opus went from 69% [58–79] to 75% [64–84], 9 fixed and 5 broken (p = 0.42).
+- The effect changes sign across object counts (Haiku: 25% → 50% at 150 objects, but 25% → 0% at 187).
+- All 144 reasoning replies parsed.
+- **Conclusion:** prompting for an explicit counting procedure is not a reliable fix for dense counting with these models, which already think adaptively.
+
 **Truncated axis (bar_chart, ratio questions, values from 55–100% of scale in both arms):**
 
 - On truncated charts, the bar-length ratio exaggerates the true ratio 1.4–11.7× (median 2.5×).
 - With 100 charts per arm, Haiku scored 99% [95–100] zero-based and 100% [96–100] truncated (p = 1.0). An earlier 20-per-arm run's 17/20 dip (p = 0.23) was noise. Opus scored 20/20 in both arms of the small run.
 - **Conclusion:** truncation is *not* a weakness for them. That is consistent with reading values from the axis labels rather than comparing bar lengths. That is a useful negative result for anyone designing chart tests.
 
-The experiments used about $31 at list price, on the Claude Code plan.
+The experiments used about $51 at list price for the answers reported here (about $55 including superseded answers), on the Claude Code plan.
 
 ## 8. Limitations and next steps
 

@@ -130,9 +130,12 @@ class Shapes(Generator):
             if ans is None:
                 return
             fmt = dict(args)
+            tilted = any(o["shape"] == "square" and o["rot"] for o in objs)
             for k in ("shape", "s1", "s2"):
                 if k in fmt:
                     fmt[k + "s"] = _plural(fmt[k])
+                    if fmt[k] == "square" and tilted:  # a rotated square reads as a "diamond": say it counts
+                        fmt[k + "s"] += " (including tilted ones)"
             note = SPECK_NOTE if p["clutter"] else ""
             out.append(QA(qtype, note + rng.choice(templates).format(**fmt), ans, atype, skills, 0.0, choices,
                           {"args": args}))

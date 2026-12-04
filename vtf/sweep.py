@@ -49,8 +49,8 @@ def eval_point(out_p: Path, base, param: str, v, n_per: int, seed: int, level: i
         write_jsonl(d / "rejected.jsonl", rejected)
     tasks = read_jsonl(d / "tasks.jsonl")
     point = {"value": v, "tasks": len(tasks), "models": {}}
-    for name, mid in models:
-        m = make_model(name, mid)
+    for spec in models:
+        m = make_model(*spec)
         run_eval(str(d), m, workers=workers)
         rs = read_jsonl(d / "results" / f"{m.key}.jsonl")
         k = sum(r["correct"] for r in rs)
