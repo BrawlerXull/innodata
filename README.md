@@ -15,6 +15,7 @@ sample params ─► render PNG ─► ask question ─► ambiguity filter ─�
 | **Labels you can trust** | 980/980 tasks re-derived from pixels by a second, independent code path; 0 determinism failures; 316 ambiguous candidates rejected with logged reasons |
 | **Where models fail** | Counting is the clearest weak spot. Claude Haiku 5.5 drops below 50% at **about 100 objects**; Claude Opus 5.5 holds out to **about 215** |
 | **How they fail** | Opus misses by 1–2 (relative error ≤ 2.5%). Haiku over-counts totals but **under-counts colour/kind subsets** (30 under vs 7 over, sign test p = 0.0002): it drops members of the set it is filtering for |
+| **What matters less than expected** | Number of tangled wires: 3 vs 9 wires barely changes accuracy once ambiguous crossings are filtered. Failures cluster at sharp bends next to another wire |
 | **What does not fool them** | Truncated chart axes that exaggerate ratios up to 11.7×: Haiku 99% (normal axis) vs 100% (truncated) over 100 charts per arm; Opus 20/20 on both in a smaller run |
 | **Overall** | Opus 99% [97–100] vs Haiku 91% [88–94]; on shared tasks Opus right/Haiku wrong 20 times, never the reverse (p = 2×10⁻⁶) |
 | **Failures audited** | Four apparent model failures were really dataset ambiguities (swappable clock hands, coloured clutter, wire junctions, wire near-touches). Each is now filtered and covered by a regression test |
@@ -171,6 +172,19 @@ Each experiment varies one setting, holds everything else fixed, and runs both m
 - **Error direction:** above 100 objects, Haiku over-counts the *total* (20 over vs 7 under, sign test p = 0.02) but under-counts colour or colour-and-kind *subsets* (30 under vs 7 over, p = 0.0002). It loses track of which objects belong to the set it is filtering for. Opus shows no significant bias.
 - **An oddity:** Haiku answered 11 for scenes of exactly 10 well-separated objects in 4 of 12 cases.
 
+**Line tracing vs number of wires: little effect once ambiguity is filtered** (wires, level 7 layout, trace questions, 12 scenes per value, 3–9 wires):
+
+| Wires | 3 | 5 | 7 | 8 | 9 |
+|---|---|---|---|---|---|
+| Claude Opus 5.5 | 100% | 92% | 100% | 100% | 92% |
+| Claude Haiku 5.5 | 100% | 92% | 92% | 92% | 83% |
+
+- **Wire count barely matters.** Opus scored 96% at 3–5 wires and 96% at 8–9. Haiku went from 96% to 88%, which isn't significant (p = 0.61).
+- **The difficulty is local geometry, not how many wires there are.** Both scenes that both models missed have a wire making a sharp V-shaped bend right next to another wire. In one, both models gave the same wrong answer. That matches every earlier wire item both models missed.
+- **Why this isn't filtered:** the filter has already been tightened twice after looking at failures, so rather than tune it to model failures a third time, these items are flagged for the human audit. Above 9 wires, steep-crossing layouts become rare on the 480 px canvas, so the generator caps at 9.
+
+![Accuracy vs number of wires](samples/sweeps/wires_n/sweep.png)
+
 **Truncated vs zero-based axis: no effect** (bar_chart, ratio questions only, values 55–100% of scale in both arms). On truncated charts the bar-length ratio exaggerates the true ratio 1.4–11.7× (median 2.5×). Yet Haiku scored **99% [95–100] zero-based vs 100% [96–100] truncated** over 100 charts per arm (Fisher p = 1.0). An earlier 20-per-arm run had suggested a dip (17/20, p = 0.23); the larger run shows that was noise. Opus scored 20/20 on both arms in the smaller run. **This is consistent with the models reading values off the axis labels rather than comparing bar lengths: a truncated axis doesn't mislead them.**
 
 ![Truncated vs zero-based axis](samples/sweeps/bar_truncation/sweep.png)
@@ -186,10 +200,14 @@ vtf boundary --out data/sweeps/crowd_n --generator crowd --param n --lo 100 --hi
 ```
 
 ```bash
+vtf sweep --out data/sweeps/wires_n --generator wires --param n --values 3,5,7,8,9 --n-per 12 --qtypes trace,trace_reverse --models claude-code:haiku,claude-code
+```
+
+```bash
 vtf sweep --out data/sweeps/bar_truncation --generator bar_chart --param truncated --values false,true --fixed high_band=true --qtypes ratio --n-per 100 --models claude-code:haiku
 ```
 
-Total usage for the main evaluation was about $18 at list price, and about $22 more for the experiments, on the Claude Code plan. The full per-task results are in [`samples/results/`](samples/results/), and the write-up is in [docs/TECHNICAL.md](docs/TECHNICAL.md).
+Total usage for the main evaluation was about $18 at list price, and about $31 more for the experiments, on the Claude Code plan. The full per-task results are in [`samples/results/`](samples/results/), and the write-up is in [docs/TECHNICAL.md](docs/TECHNICAL.md).
 
 ## Engineering notes
 

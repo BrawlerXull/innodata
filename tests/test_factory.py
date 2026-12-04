@@ -179,3 +179,16 @@ def test_boundary_search_brackets_a_synthetic_threshold(tmp_path, monkeypatch):
     r = sw.find_boundary(str(tmp_path), "crowd", "n", 10, 40, ("oracle", None), tol=5, max_value=300)
     assert r["status"] == "bracketed" and r["last_at_or_above"] < 70 <= r["first_below"]
     assert r["first_below"] - r["last_at_or_above"] <= 5
+
+
+def test_wire_count_override_and_limit():
+    import random
+
+    from vtf.generators import REGISTRY
+    from vtf.generators.wires import MAX_WIRES
+
+    g = REGISTRY["wires"]
+    p = g.with_overrides(n=3).sample(random.Random(0), 7)
+    assert len(p["wires"]) == 3
+    with pytest.raises(ValueError):
+        g.with_overrides(n=MAX_WIRES + 1).sample(random.Random(0), 7)

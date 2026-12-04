@@ -106,13 +106,20 @@ Total model usage for these runs was about $18 at list price, billed against the
   - One Opus error counted small rotated orange squares as "dots". Telling shapes apart at about 12 px is a real perceptual factor that this generator does not filter.
 - **Caveat:** with 12 scenes per point, each boundary is uncertain by roughly ±1 bisection step.
 
+**Line tracing (wires, level 7 layout, trace questions, 12 scenes per value, 3–9 wires):**
+
+- Opus scored 96% at both 3–5 and 8–9 wires; Haiku 96% → 88% (Fisher p = 0.61). With ambiguous geometry filtered out, the number of wires barely matters.
+- The two scenes both models missed each contain a sharp V-shaped bend next to another wire. In one, both models gave the same wrong answer. That matches every earlier wire item both models missed, so local bend geometry, not wire count, is what makes tracing hard.
+- The filter is deliberately not tightened a third time; these items are flagged for the human audit.
+- The generator caps at 9 wires, because beyond that the layout search rarely finds steep crossings on a 480 px canvas.
+
 **Truncated axis (bar_chart, ratio questions, values from 55–100% of scale in both arms):**
 
 - On truncated charts, the bar-length ratio exaggerates the true ratio 1.4–11.7× (median 2.5×).
 - With 100 charts per arm, Haiku scored 99% [95–100] zero-based and 100% [96–100] truncated (p = 1.0). An earlier 20-per-arm run's 17/20 dip (p = 0.23) was noise. Opus scored 20/20 in both arms of the small run.
 - **Conclusion:** truncation is *not* a weakness for them. That is consistent with reading values from the axis labels rather than comparing bar lengths. That is a useful negative result for anyone designing chart tests.
 
-The experiments used about $22 at list price, on the Claude Code plan.
+The experiments used about $31 at list price, on the Claude Code plan.
 
 ## 8. Limitations and next steps
 
@@ -121,6 +128,7 @@ The experiments used about $22 at list price, on the Claude Code plan.
 - The wire tracer's rejections might skew toward tracer-friendly scenes; worth measuring.
 - Next steps:
   - more question phrasings, checked so the answer stays the same;
-  - run `vtf boundary` on more settings (wire count, bar separation, table rows) and with more scenes per point, for tighter boundaries;
+  - run `vtf boundary` on more settings (bar separation, table rows) and with more scenes per point, for tighter boundaries;
+  - a wire generator that deliberately varies bend sharpness near crossings, to test the V-bend hypothesis directly (it would need a larger canvas);
   - open-weight models through Ollama;
   - complete the human label audit (`vtf audit`, page included in `samples/audit/`).

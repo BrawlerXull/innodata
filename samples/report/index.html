@@ -64,6 +64,15 @@ img.chart{max-width:100%;background:#fff;border-radius:8px}code{font-size:12px}
 </table></div>
 <p>Boundary for <b>claude-haiku-5-5 (claude-code-haiku)</b>: accuracy ≥ 50% at n = 97, below at 106.</p>
 <p>Boundary for <b>claude-opus-5-5 (claude-code)</b>: accuracy ≥ 50% at n = 206, below at 225.</p>
+<h3>wires: n <span class=muted>(wires_n, 12 scenes per value)</span></h3>
+<img class=chart src='sweep_wires_n.png' alt='n sweep'>
+<div class=scroll><table><tr><th>n</th><th>claude-opus-5-5 (claude-code)</th><th>claude-haiku-5-5 (claude-code-haiku)</th></tr>
+<tr><td>3</td><td>100% [76%–100%] (n=12)</td><td>100% [76%–100%] (n=12)</td></tr>
+<tr><td>5</td><td>92% [65%–99%] (n=12)</td><td>92% [65%–99%] (n=12)</td></tr>
+<tr><td>7</td><td>100% [76%–100%] (n=12)</td><td>92% [65%–99%] (n=12)</td></tr>
+<tr><td>8</td><td>100% [76%–100%] (n=12)</td><td>92% [65%–99%] (n=12)</td></tr>
+<tr><td>9</td><td>92% [65%–99%] (n=12)</td><td>83% [55%–95%] (n=12)</td></tr>
+</table></div>
 <h2>Validation evidence</h2><table><tr><th>generator</th><th>independent verification path</th><th>tasks</th><th>rejected candidates</th></tr>
 <tr><td>bar_chart</td><td>pixel-measured bar lengths -&gt; recomputed answer</td><td>140</td><td>14</td></tr>
 <tr><td>clock</td><td>polar ring sampling of hand pixels -&gt; recomputed time</td><td>140</td><td>150</td></tr>

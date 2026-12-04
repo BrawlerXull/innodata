@@ -20,6 +20,8 @@ W, H = 560, 480
 XL, XR = 70, W - 70
 COLS = [(200, 50, 50), (40, 90, 210), (40, 150, 70), (230, 130, 30), (130, 60, 170), (30, 160, 170),
         (170, 120, 40), (90, 90, 90)]
+LETTERS = "ABCDEFGHIJKLMNOP"
+MAX_WIRES = 9  # beyond this, steep-crossing layouts become rare on the 480 px canvas
 MIN_CROSS_DEG = 40
 NEAR_PX = 14  # wires closer than this (centre to centre) look like they touch
 
@@ -65,6 +67,9 @@ class Wires(Generator):
 
     def sample(self, rng: random.Random, d: int) -> dict:
         n = {1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 7, 7: 8}[d]
+        n = int(self.overrides.get("n", n))  # sweeps can go beyond 8 wires (terminal spacing shrinks)
+        if not 2 <= n <= MAX_WIRES:
+            raise ValueError(f"wire count must be 2..{MAX_WIRES}")
         ys = [round(H * (k + 1) / (n + 1), 1) for k in range(n)]
         perm = list(range(n))
         rng.shuffle(perm)
@@ -154,7 +159,7 @@ class Wires(Generator):
         f = font(18, bold=True)
         n = len(p["wires"])
         for k in range(n):
-            for x, lab in ((XL - 26, "ABCDEFGH"[k]), (XR + 26, str(k + 1))):
+            for x, lab in ((XL - 26, LETTERS[k]), (XR + 26, str(k + 1))):
                 y = p["ys"][k]
                 dr.ellipse([x - 15, y - 15, x + 15, y + 15], fill=(235, 240, 250), outline=(60, 80, 140), width=2)
                 dr.text((x, y), lab, font=f, fill=(20, 20, 40), anchor="mm")
@@ -168,7 +173,7 @@ class Wires(Generator):
     def questions(self, p: dict, meta: dict, rng: random.Random) -> list[QA]:
         n = len(p["wires"])
         k = rng.randrange(n)
-        lab = "ABCDEFGH"[k]
+        lab = LETTERS[k]
         end = p["wires"][k]["end"]
         nums = [str(i + 1) for i in range(n)]
         rev = next(i for i, w in enumerate(p["wires"]) if w["end"] == end)
@@ -177,7 +182,7 @@ class Wires(Generator):
                                     f"Which numbered terminal on the right is wire {lab} connected to?"]),
                str(end + 1), "enum", ["line_tracing"], choices=nums, meta={"args": {"k": k}}),
             QA("trace_reverse", f"Which letter on the left is connected to terminal {end + 1} on the right?",
-               "ABCDEFGH"[rev], "enum", ["line_tracing"], choices=list("ABCDEFGH"[:n]), meta={"args": {"end": end}}),
+               LETTERS[rev], "enum", ["line_tracing"], choices=list(LETTERS[:n]), meta={"args": {"end": end}}),
         ]
 
     def scene_ambiguity(self, image_path: str, p: dict, meta: dict) -> str | None:
@@ -229,5 +234,5 @@ class Wires(Generator):
         if qa.qtype == "trace":
             derived = str(landed[qa.meta["args"]["k"]] + 1)
         else:
-            derived = "ABCDEFGH"[landed.index(qa.meta["args"]["end"])]
+            derived = LETTERS[landed.index(qa.meta["args"]["end"])]
         return Verdict(derived == qa.answer, derived, "all wires traced from pixels")
