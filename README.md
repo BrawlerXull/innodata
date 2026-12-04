@@ -15,13 +15,13 @@ sample params ─► render PNG ─► ask question ─► ambiguity filter ─�
 | | |
 |---|---|
 | **Labels you can trust** | 980/980 tasks re-derived from pixels by a second, independent code path; 0 determinism failures; 316 ambiguous candidates rejected with logged reasons |
-| **Where models fail** | Counting is the clearest weak spot. Claude Haiku 5.5 degrades from **about 100 objects** and falls below 50% by **about 150**; Claude Opus 5.5 holds out to **about 215** |
-| **How they fail** | In large scenes Opus misses by only a few (relative error ≤ 2.5% from 100 objects up). Haiku over-counts totals but **under-counts colour/kind subsets** (23 under vs 8 over, sign test p = 0.01): it drops members of the set it is filtering for |
+| **Three-model ladder** | Claude Opus 5.5 100% [98–100] (272 tasks), Claude Sonnet 5.5 95% [92–97] (272), Claude Haiku 5.5 95% [93–96] (all 980). Opus beats both on shared tasks (19–0 vs Haiku, 13–0 vs Sonnet); Sonnet and Haiku are statistically tied on the main set (p = 0.34) |
+| **Where models fail** | Counting large scenes. Haiku slips from about 100 objects and falls below 50% at **141–150**; Sonnet and Opus both hold out to **209–225**. So on counting, Sonnet behaves like Opus, not Haiku |
+| **How they fail** | Opus has no directional bias. From 100 objects up, Haiku **over-counts totals** (36 over vs 11 under, p = 0.0004) but **under-counts colour/kind subsets** (39 under vs 8 over, p = 6×10⁻⁶): it drops members of the set it is filtering for. Sonnet leans the other way on totals (12 under vs 3 over, p = 0.04) |
 | **What matters less than expected** | Number of tangled wires: 3 vs 9 wires barely changes accuracy once ambiguous crossings are filtered. Failures cluster at sharp bends next to another wire |
-| **What does not help** | Asking for step-by-step, region-by-region counting: Haiku 38% → 40%, Opus 69% → 75% at 100–225 objects, neither significant |
+| **What does not help** | Asking for step-by-step, region-by-region counting: Opus 69% → 76%, Haiku 39% → 42% on the same 72 scenes at 100–225 objects, neither significant |
 | **What does not fool them** | Truncated chart axes that exaggerate ratios up to 11.7×: Haiku 99% (normal axis) vs 100% (truncated) over 100 charts per arm; Opus 20/20 on both in a smaller run |
-| **Overall** | Opus 99% [97–100] vs Haiku 92% [89–95]; on shared tasks Opus right/Haiku wrong 17 times, never the reverse (p = 2×10⁻⁵) |
-| **Failures audited** | Five apparent model failures were really dataset ambiguities (swappable clock hands, coloured clutter, wire junctions, wire near-touches, and rotated squares that read as "diamonds"). Each is now filtered and covered by a regression test |
+| **Failures audited** | Six apparent model failures were really dataset ambiguities: swappable clock hands, coloured clutter, wire junctions, wire near-touches, rotated squares read as "diamonds", and "dots" read as any small mark. Each is fixed and covered by a regression test |
 
 ## Sample outputs
 
@@ -30,7 +30,7 @@ sample params ─► render PNG ─► ask question ─► ambiguity filter ─�
 - [`samples/report/index.html`](samples/report/index.html): the report, with model results, accuracy by difficulty, validation evidence, variation metrics and failure galleries.
 - `validation.json`, `manifest.json` and `rejected.jsonl`: the full-run evidence.
 - `results/`: per-task model answers.
-- `tasks.jsonl` and `images/`: 367 tasks, which is every evaluated task plus 2 per generator per level.
+- `tasks.jsonl` and `images/`: 314 tasks: every task all three models answered, every task any model got wrong, and 2 per generator per level.
 - `audit/index.html`: a human label audit. Open it from a local server (`python -m http.server` inside `samples/`), mark 50 tasks, download `audit.json`, and run `vtf audit-summary`. See [`samples/README.md`](samples/README.md).
 
 ## Quick start
@@ -124,63 +124,120 @@ Candidates are rejected, with the reason logged to `rejected.jsonl`, when a care
 
 ![Example tasks with each model's answer (red = wrong)](samples/gallery.png)
 
+<!-- BEGIN:results-validation -->
 | Check | Result |
 |---|---|
 | Re-verification from pixels | **980/980 (100%)** |
-| Determinism (50 slots regenerated from `seed`, `slot`) | **0 failures**, byte-identical PNGs |
-| Rejected candidates | 316, 24% of all candidates (ambiguity 189, no valid question 60, unplaceable scene 39, pixel check disagreed 28) |
+| Determinism (slots regenerated from `seed`, `slot`) | **0 failures** in 50, byte-identical PNGs |
+| Rejected candidates | 316, 24% of all candidates (ambiguity 189, no valid question 60, sample 39, verify 28) |
 | Unique images | 980 / 980, near-duplicate rate (dHash ≤ 3 bits) 0.22% |
-| Coverage | 21 skills, 40 question types; question-type balance (normalised entropy) ≥ 0.93 per generator |
+| Coverage | 7 generators, 21 skills, 40 question types; question-type balance (normalised entropy) ≥ 0.93 |
 | Boolean answers that are true | 48.4% |
 | Oracle through the grader / random baseline | 100% / 14.9% |
+<!-- END:results-validation -->
 
-**Claude via Claude Code** (`--model claude-code`; uses the Claude Code plan, not API credits). Accuracy with 95% Wilson intervals:
+**Claude via Claude Code** (`--model claude-code`; uses the Claude Code plan, not API credits). Accuracy with 95% Wilson intervals. Every table in this section is generated from the results files by `vtf docs`:
 
-| Question family | Claude Opus 5.5 | Claude Haiku 5.5 |
-|---|---|---|
-| Standard (original question types, all levels) | 100% [94–100] (n=60) | 93% [89–96] (n=180) |
-| Dense counting | 100% [91–100] (n=38) | **86% [75–93] (n=59)** |
-| Line tracing | 97% [84–99] (n=32) | 91% [80–96] (n=55) |
-| Mirror reasoning | 100% [84–100] (n=20) | 100% [84–100] (n=20) |
-| Misleading axis | 100% [72–100] (n=10) | 91% [62–98] (n=11) |
-| Multi-step | 100% [86–100] (n=24) | 94% [81–98] (n=35) |
-| **Overall** | **99% [97–100] (n=184)** | **92% [89–95] (n=360)** |
+<!-- BEGIN:results-families -->
+| Question family | Claude Opus 5.5 | Claude Haiku 5.5 | Claude Sonnet 5.5 |
+|---|---|---|---|
+| Standard (original question types, all levels) | 100% [97–100] (n=121) | 96% [94–97] (n=591) | 95% [90–98] (n=121) |
+| Dense counting | 100% [92–100] (n=47) | 95% [90–98] (n=140) | 96% [86–99] (n=47) |
+| Line tracing | 98% [88–100] (n=44) | 90% [84–94] (n=140) | 91% [79–96] (n=44) |
+| Mirror reasoning | 100% [84–100] (n=20) | 100% [87–100] (n=25) | 95% [76–99] (n=20) |
+| Misleading axis | 100% [72–100] (n=10) | 93% [70–99] (n=15) | 100% [72–100] (n=10) |
+| Multi-step | 100% [89–100] (n=30) | 96% [88–99] (n=69) | 97% [83–99] (n=30) |
+| **Overall** | **100% [98–100] (n=272)** | **95% [93–96] (n=980)** | **95% [92–97] (n=272)** |
+<!-- END:results-families -->
 
-On the 184 tasks both models answered, Opus was right where Haiku was wrong 17 times; never the reverse. Exact McNemar p = 2×10⁻⁵.
+Paired comparisons on the tasks both models answered (the stronger model listed first):
+
+<!-- BEGIN:results-paired -->
+| Comparison (shared tasks) | n | only first right | only second right | exact McNemar p |
+|---|---|---|---|---|
+| Claude Opus 5.5 vs Claude Haiku 5.5 | 272 | 19 | 0 | 3.8e-06 |
+| Claude Opus 5.5 vs Claude Sonnet 5.5 | 272 | 13 | 0 | 0.00024 |
+| Claude Sonnet 5.5 vs Claude Haiku 5.5 | 272 | 17 | 11 | 0.34 |
+<!-- END:results-paired -->
 
 **What the results show:**
 
-1. **The original question types are saturated for Opus 5.5 at every level.** Haiku still makes scattered errors: a 7,113 table sum read as 4,949, and a clock read as 11:20 instead of 3:57.
-2. **Dense counting is the clearest weak spot.** Haiku falls from 96% at levels 1–4 to 75–89% at levels 5–7, with answers like 33 for 7 red dots and 22 for 10 blue dots. Opus counted all 38 scenes correctly, up to 149 objects.
-3. **Line tracing is the only family where Opus failed** on a scene that passes every filter.
-4. **Auditing failures is part of the pipeline.** Five model "failures" turned out to be dataset ambiguities, and each now has a fix and a regression test: hand-swappable clocks, coloured clutter specks, wire junctions, wire near-touches, and rotated squares that read as "diamonds" (square questions scored 59% vs 78% for other shapes, with errors almost all under-counts; after the questions said "including tilted ones", 86% vs 79%). See [docs/TECHNICAL.md](docs/TECHNICAL.md) §3, including the guard against overfitting filters to model failures.
+1. **The original question types are saturated for Opus 5.5 at every level** (121/121). Sonnet and Haiku make scattered errors: Haiku read a 7,113 table sum as 4,949 and a clock as 11:20 instead of 3:57; Sonnet miscounted a 6-shape scene as 5.
+2. **On the main set, line tracing is the smaller models' weakest family** (Haiku 90%, Sonnet 91%). Opus's only miss in 272 tasks is also a level-7 wire trace.
+3. **Dense counting only hurts at scale.** Averaged over all levels, Haiku scores 95% on counting. Its weakness shows in large scenes (85% at level 7, and far lower in the counting sweep below), with answers like 22 for 32 orange objects. Opus counted all 47 of its main-set counting scenes correctly, up to 149 objects.
+4. **Auditing failures is part of the pipeline.** Six model "failures" turned out to be dataset ambiguities, and each now has a fix and a regression test:
+   - hand-swappable clocks;
+   - coloured clutter specks;
+   - wire junctions;
+   - wire near-touches;
+   - rotated squares read as "diamonds": square questions scored 59% vs 78% for other shapes, with almost all errors under-counts, and 86% vs 79% once the questions said "including tilted ones";
+   - "dots" read as any small mark: Sonnet answered 8 for 1 orange dot. These are now called "circles".
+
+   See [docs/TECHNICAL.md](docs/TECHNICAL.md) §3, including the guard against overfitting filters to model failures.
 
 ### Controlled experiments (`vtf sweep`, `vtf boundary`)
 
-Each experiment varies one setting, holds everything else fixed, and runs both models on the same scenes. `vtf boundary` then searches adaptively, by bisection, for the value where a model's accuracy crosses 50%. It reuses every cached point, so it only pays for new values.
+Each experiment varies one setting, holds everything else fixed, and runs the models on the same scenes. `vtf boundary` then searches adaptively, by bisection, for the value where a model's accuracy crosses 50%. It reuses every cached point, so it only pays for new values.
 
 ![Accuracy vs number of objects](samples/sweeps/crowd_n/sweep.png)
 
-**Counting vs number of objects** (crowd, level 7, 12 scenes per value; questions count all objects, one colour, or one colour and kind):
+**Counting vs number of objects** (crowd, level 7, 12 scenes per value, 19 values from 10 to 225; questions count all objects, one colour, or one colour and kind):
 
-| Objects | 10–80 | 97–141 | 150 | 187 | 206 | 225 |
-|---|---|---|---|---|---|---|
-| Claude Opus 5.5 | 98% | 99% | 92% | 67% | 50% | 17% |
-| Claude Haiku 5.5 | 83% | 50–83% | 25% | 25% | 17% | 8% |
+<!-- BEGIN:sweep-crowd_n -->
+| n | Claude Haiku 5.5 | Claude Sonnet 5.5 | Claude Opus 5.5 |
+|---|---|---|---|
+| 10 | 67% | 50% | 100% |
+| 20 | 100% | 83% | 100% |
+| 40 | 83% | 100% | 100% |
+| 60 | 92% | 92% | 100% |
+| 80 | 92% | 100% | 100% |
+| 97 | 83% | 100% | 100% |
+| 100 | 75% | 100% | 100% |
+| 106 | 67% | 100% | 100% |
+| 115 | 50% | 83% | 100% |
+| 125 | 83% | 92% | 92% |
+| 132 | 50% | 92% | 100% |
+| 141 | 58% | 100% | 100% |
+| 150 | 42% | 92% | 92% |
+| 162 | 17% | 92% | 83% |
+| 187 | 25% | 92% | 67% |
+| 193 | 8% | 50% | 58% |
+| 206 | 17% | 67% | 50% |
+| 209 | 17% | 58% | 50% |
+| 225 | 8% | 33% | 17% |
 
-- **Where each model breaks:** Haiku starts slipping at about 100 objects and hovers between 50% and 83% up to 141, before falling to 25% at 150; the adaptive search puts its 50% crossing between **141 and 150 objects**. Opus's crossing is between **206 and 225**. Each point rests on 12 scenes, so these are estimates with wide intervals; Haiku's curve in particular is noisy.
-- **Accuracy drops for both** past 100 objects: Haiku goes from 83% at 80 objects or fewer to 45% at 100 or more (Fisher p < 10⁻⁶); Opus goes from 98% to 82% (p < 0.001).
-- **They fail differently.** Opus's wrong counts are near-misses, with an average relative error of 2.5% or less even at 225 objects. Haiku's are gross misestimates: 18–46% off on average from 150 objects up.
-- **Same scenes, head to head:** Opus beats Haiku 8 to 0 at 150 objects (McNemar p = 0.008) and 5 to 0 at 187 (p = 0.06).
-- **Error direction:** from 100 objects up, Haiku over-counts the *total* (24 over vs 11 under, sign test p = 0.04) but under-counts colour or colour-and-kind *subsets* (23 under vs 8 over, p = 0.01). It loses track of which objects belong to the set it is filtering for. Opus shows no significant bias.
-- **An oddity:** Haiku answered 11 for scenes of exactly 10 well-separated objects in 4 of 12 cases.
+- 50% crossing for Claude Haiku 5.5: between 141 and 150 (adaptive bisection, 12 scenes per point)
+- 50% crossing for Claude Sonnet 5.5: between 209 and 225 (adaptive bisection, 12 scenes per point)
+- 50% crossing for Claude Opus 5.5: between 209 and 225 (adaptive bisection, 12 scenes per point)
+<!-- END:sweep-crowd_n -->
+
+Accuracy below vs from 100 objects, and the direction of wrong counts from 100 objects up (sign tests):
+
+<!-- BEGIN:sweep-crowd_n-stats -->
+| Model | < 100 objects | ≥ 100 objects | Fisher p | totals over / under | subsets over / under |
+|---|---|---|---|---|---|
+| Claude Opus 5.5 | 100% [95–100] (n=72) | 78% [70–83] (n=156) | 6e-07 | 11 / 8 (p = 0.65) | 5 / 11 (p = 0.21) |
+| Claude Haiku 5.5 | 86% [76–92] (n=72) | 40% [32–48] (n=156) | 2e-11 | 36 / 11 (p = 0.00035) | 8 / 39 (p = 5.5e-06) |
+| Claude Sonnet 5.5 | 88% [78–93] (n=72) | 81% [74–86] (n=156) | 0.3 | 3 / 12 (p = 0.035) | 9 / 6 (p = 0.61) |
+<!-- END:sweep-crowd_n-stats -->
+
+- **Where each model breaks:** Haiku starts slipping at about 100 objects, hovers around 50–83% up to 141, and falls away from 150; bisection puts its 50% crossing at **141–150**. Sonnet and Opus both cross between **209 and 225**. Each point rests on 12 scenes, so these are estimates with wide intervals.
+- **They fail differently.** Opus's wrong counts in large scenes are near-misses (mean relative error ≤ 2.5%). Haiku's are gross misestimates. The error-direction columns above show Haiku over-counting totals but under-counting subsets (it loses track of which objects belong to the set it is filtering for), while Sonnet tends to under-count totals.
+- **Two oddities on *sparse* scenes:**
+  - Haiku answered 11 for exactly 10 well-separated objects in 4 of 12 scenes.
+  - Sonnet tends to come up exactly one short on small counts (9 for 10, 2 for 3, 5 for 6). Neither object size nor distance from the edge explains it.
 
 **Line tracing vs number of wires: little effect once ambiguity is filtered** (wires, level 7 layout, trace questions, 12 scenes per value, 3–9 wires):
 
-| Wires | 3 | 5 | 7 | 8 | 9 |
-|---|---|---|---|---|---|
-| Claude Opus 5.5 | 100% | 92% | 100% | 100% | 92% |
-| Claude Haiku 5.5 | 100% | 92% | 92% | 92% | 83% |
+<!-- BEGIN:sweep-wires_n -->
+| n | Claude Haiku 5.5 | Claude Opus 5.5 |
+|---|---|---|
+| 3 | 100% | 100% |
+| 5 | 92% | 92% |
+| 7 | 92% | 100% |
+| 8 | 92% | 100% |
+| 9 | 83% | 92% |
+<!-- END:sweep-wires_n -->
 
 - **Wire count barely matters.** Opus scored 96% at 3–5 wires and 96% at 8–9. Haiku went from 96% to 88%, which isn't significant (p = 0.61).
 - **The difficulty is local geometry, not how many wires there are.** Both scenes that both models missed have a wire making a sharp V-shaped bend right next to another wire. In one, both models gave the same wrong answer. That matches every earlier wire item both models missed.
@@ -190,12 +247,27 @@ Each experiment varies one setting, holds everything else fixed, and runs both m
 
 **Does asking for step-by-step counting help? Not significantly** (crowd, the same 72 scenes at 100–225 objects, `direct` vs `reason` prompt; the reason prompt asks the model to count region by region with a running tally before answering):
 
-| | Direct | Step by step | Fixed / broken by step-by-step | McNemar p |
+<!-- BEGIN:sweep-crowd_reason -->
+| n | Claude Haiku 5.5 | Claude Haiku 5.5 (step by step) | Claude Opus 5.5 | Claude Opus 5.5 (step by step) |
 |---|---|---|---|---|
-| Claude Haiku 5.5 | 38% [27–49] | 40% [30–52] | 10 / 8 | 0.82 |
-| Claude Opus 5.5 | 69% [58–79] | 75% [64–84] | 9 / 5 | 0.42 |
+| 100 | 75% | 92% | 100% | 100% |
+| 125 | 83% | 75% | 92% | 100% |
+| 150 | 42% | 50% | 92% | 75% |
+| 187 | 17% | 8% | 67% | 83% |
+| 206 | 8% | 17% | 50% | 67% |
+| 225 | 8% | 8% | 17% | 33% |
+<!-- END:sweep-crowd_reason -->
 
-The effect swings both ways by object count. For example, Haiku improves at 150 objects (25% → 50%) but gets worse at 187 (25% → 0%). So a reasoning prompt is not a reliable fix for dense counting. Both models already think adaptively before answering, which may explain why spelling out a counting procedure adds little.
+Summed over the same scenes:
+
+<!-- BEGIN:sweep-crowd_reason-summary -->
+| Model | Direct | Step by step | Fixed / broken by step-by-step | McNemar p |
+|---|---|---|---|---|
+| Claude Opus 5.5 | 69% [58–79] (n=72) | 76% [65–85] (n=72) | 9 / 4 | 0.27 |
+| Claude Haiku 5.5 | 39% [28–50] (n=72) | 42% [31–53] (n=72) | 9 / 7 | 0.8 |
+<!-- END:sweep-crowd_reason-summary -->
+
+The effect swings both ways by object count. For example, Haiku improves at 150 objects (42% → 50%) but gets worse at 187 (17% → 8%). So a reasoning prompt is not a reliable fix for dense counting. Both models already think adaptively before answering, which may explain why spelling out a counting procedure adds little.
 
 ![Direct vs step-by-step counting](samples/sweeps/crowd_reason/sweep.png)
 
@@ -206,11 +278,11 @@ The effect swings both ways by object count. For example, Haiku improves at 150 
 Reproduce:
 
 ```bash
-vtf sweep --out data/sweeps/crowd_n --generator crowd --param n --values 10,20,40,60,80,100,125,150 --n-per 12 --models claude-code:haiku,claude-code
+vtf sweep --out data/sweeps/crowd_n --generator crowd --param n --values 10,20,40,60,80,100,125,150 --n-per 12 --models claude-code:haiku,claude-code:sonnet,claude-code
 ```
 
 ```bash
-vtf boundary --out data/sweeps/crowd_n --generator crowd --param n --lo 100 --hi 150 --max-value 400 --tol 25 --model claude-code
+vtf boundary --out data/sweeps/crowd_n --generator crowd --param n --lo 100 --hi 225 --max-value 400 --tol 20 --model claude-code
 ```
 
 ```bash
@@ -225,7 +297,7 @@ vtf sweep --out data/sweeps/crowd_reason --generator crowd --param n --values 10
 vtf sweep --out data/sweeps/bar_truncation --generator bar_chart --param truncated --values false,true --fixed high_band=true --qtypes ratio --n-per 100 --models claude-code:haiku
 ```
 
-Total usage for the main evaluation was about $18 at list price, and about $51 more for the experiments, on the Claude Code plan (about $88 in all, including answers later superseded when ambiguous questions were fixed). The full per-task results are in [`samples/results/`](samples/results/), and the write-up is in [docs/TECHNICAL.md](docs/TECHNICAL.md).
+Total usage for the reported answers was about $38 at list price for the main evaluation and $66 for the experiments, on the Claude Code plan (about $128 in all, including answers superseded when ambiguous questions were fixed). The full per-task results are in [`samples/results/`](samples/results/), and the write-up is in [docs/TECHNICAL.md](docs/TECHNICAL.md).
 
 ## Engineering notes
 
@@ -234,4 +306,4 @@ Total usage for the main evaluation was about $18 at list price, and about $51 m
 - **Bias controls:** question types are picked least-used-first, and boolean answers are balanced per generator.
 - **Plugins:** a new generator implements `sample / render / questions / ambiguity / verify` (see `vtf/generators/base.py`) and is registered in `vtf/generators/__init__.py`.
 - **Cache:** model responses are cached under `responses/<model>/`, keyed by prompt plus image hash, so re-runs are free and reproducible.
-- **Tests:** `pytest` (59 tests) covers determinism, pixel re-verification, duplicates, grader cases, the ambiguity filters, and that **the verifier rejects deliberately corrupted answers for every generator**.
+- **Tests:** `pytest` (61 tests) covers determinism, pixel re-verification, duplicates, grader cases, the ambiguity filters, and that **the verifier rejects deliberately corrupted answers for every generator**.

@@ -234,3 +234,14 @@ def test_docs_generation_replaces_only_marked_sections(dataset, tmp_path):
     text = doc.read_text()
     assert "stale" not in text and text.startswith("intro\n") and text.endswith("outro\n")
     assert "| Question family |" in text
+
+
+def test_crowd_calls_filled_circles_circles_not_dots():
+    """Regression: 'dots' was read by one model as any small mark (answered 8 for 1 orange dot)."""
+    import random
+
+    from vtf.generators import REGISTRY
+
+    g = REGISTRY["crowd"]
+    qs = [qa.question for s in range(30) for qa in g.questions(g.sample(random.Random(s), 6), {}, random.Random(s))]
+    assert not any(" dots" in q for q in qs) and any("circles" in q for q in qs)

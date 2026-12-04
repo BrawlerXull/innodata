@@ -155,12 +155,12 @@ def plot_sweep(summary: dict, path: Path) -> None:
     ax.set_ylabel("accuracy (95% CI)")
     ax.set_ylim(-0.03, 1.03)
     ax.grid(alpha=0.3)
-    for bd in summary.get("boundaries", []):  # adaptive-search results: where accuracy crosses the target
-        if bd.get("status") == "bracketed" and numeric:
-            x = (bd["last_at_or_above"] + bd["first_below"]) / 2
-            ax.axvline(x, linestyle="--", linewidth=1, color="grey")
-            ax.text(x, 0.04, f" {str(bd['model']).split(' ')[0]}\n {int(bd['target'] * 100)}% at ~{x:.0f}",
-                    fontsize=7, color="dimgrey")
+    bds = [bd for bd in summary.get("boundaries", []) if bd.get("status") == "bracketed" and numeric]
+    for i, bd in enumerate(bds):  # adaptive-search results: where accuracy crosses the target
+        x = (bd["last_at_or_above"] + bd["first_below"]) / 2
+        ax.axvline(x, linestyle="--", linewidth=1, color="grey")
+        ax.text(x, 0.04 + 0.13 * i, f" {str(bd['model']).split(' ')[0]}\n {int(bd['target'] * 100)}% at ~{x:.0f}",
+                fontsize=7, color="dimgrey")
     if keys:
         ax.legend(fontsize=7, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2, frameon=False)
     ax.set_title(f"{summary['generator']}: accuracy vs {summary['param']}")

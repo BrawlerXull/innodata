@@ -72,9 +72,11 @@ def export_samples(data_dir: str, out_dir: str, per_cell: int = 2) -> Path:
         keep.update(sorted(ids)[:per_cell])
 
     results = {p.stem: read_jsonl(p) for p in sorted((data / "results").glob("*.jsonl"))}
-    for key, rows in results.items():  # every task a real model was evaluated on
-        if key.split("-")[0] not in BASELINES:
-            keep.update(r["id"] for r in rows)
+    real = {k: v for k, v in results.items() if k.split("-")[0] not in BASELINES}
+    if real:  # tasks every real model answered (the paired-comparison set), plus every task any model got wrong
+        shared = set.intersection(*({r["id"] for r in rows} for rows in real.values()))
+        keep.update(shared)
+        keep.update(r["id"] for rows in real.values() for r in rows if not r["correct"])
     html = (data / "report" / "index.html").read_text() if (data / "report" / "index.html").exists() else ""
     keep.update(Path(m).stem for m in re.findall(r"\.\./images/([^'\"]+)", html))
 
@@ -122,7 +124,7 @@ python -m vtf demo --out data/demo --n {manifest['config']['n']} --seed {manifes
 | Path | Contents |
 |---|---|
 | `report/index.html` | HTML report for the **full run**: model results, accuracy by difficulty, validation evidence, variation metrics, failure galleries |
-| `tasks.jsonl` + `images/` | {len(sub)} tasks: {per_cell} per generator per level, plus every task a model was evaluated on and every image the report shows ({', '.join(f'{g} {n}' for g, n in sorted(by_gen.items()))}) |
+| `tasks.jsonl` + `images/` | {len(sub)} tasks: {per_cell} per generator per level, every task all models answered, every task any model got wrong, and every image the report shows ({', '.join(f'{g} {n}' for g, n in sorted(by_gen.items()))}) |
 | `results/*.jsonl` | Per-task model results: gold answer, raw reply, parsed answer, correct, tool-call audit. Baselines are trimmed to the sampled tasks |
 | `validation.json` | Full-run validation: pixel re-verification, image hashes, determinism check, rejection counts |
 | `manifest.json` | Full-run manifest: config, environment, SHA-256 of `tasks.jsonl` and of every image |

@@ -14,16 +14,16 @@
         "claude-code-haiku": {
           "name": "claude-haiku-5-5 (claude-code-haiku)",
           "n": 12,
-          "correct": 8,
-          "accuracy": 0.6666666666666666,
+          "correct": 9,
+          "accuracy": 0.75,
           "ci95": [
-            0.3906175873976139,
-            0.8618821601026385
+            0.46768966087934005,
+            0.9110599603710386
           ],
-          "label": "67% [39%\u201386%] (n=12)",
-          "mean_abs_error": 1.1666666666666667,
-          "mean_rel_error": 0.06797619047619048,
-          "over": 3,
+          "label": "75% [47%\u201391%] (n=12)",
+          "mean_abs_error": 0.25,
+          "mean_rel_error": 0.0025,
+          "over": 2,
           "under": 1
         },
         "claude-code-haiku-reason": {
@@ -146,16 +146,16 @@
         "claude-code-haiku": {
           "name": "claude-haiku-5-5 (claude-code-haiku)",
           "n": 12,
-          "correct": 3,
-          "accuracy": 0.25,
+          "correct": 5,
+          "accuracy": 0.4166666666666667,
           "ci95": [
-            0.08894003962896138,
-            0.53231033912066
+            0.19325746190524656,
+            0.6804926643446272
           ],
-          "label": "25% [9%\u201353%] (n=12)",
-          "mean_abs_error": 28.583333333333332,
-          "mean_rel_error": 0.45586084272678473,
-          "over": 6,
+          "label": "42% [19%\u201368%] (n=12)",
+          "mean_abs_error": 23.666666666666668,
+          "mean_rel_error": 0.16265096618357486,
+          "over": 4,
           "under": 3
         },
         "claude-code-haiku-reason": {
@@ -212,31 +212,31 @@
         "claude-code-haiku": {
           "name": "claude-haiku-5-5 (claude-code-haiku)",
           "n": 12,
-          "correct": 3,
-          "accuracy": 0.25,
+          "correct": 2,
+          "accuracy": 0.16666666666666666,
           "ci95": [
-            0.08894003962896138,
-            0.53231033912066
+            0.04696414761482223,
+            0.44803635738467273
           ],
-          "label": "25% [9%\u201353%] (n=12)",
-          "mean_abs_error": 29.083333333333332,
-          "mean_rel_error": 0.18584584713686889,
+          "label": "17% [5%\u201345%] (n=12)",
+          "mean_abs_error": 29.166666666666668,
+          "mean_rel_error": 0.1910541804702022,
           "over": 4,
-          "under": 5
+          "under": 6
         },
         "claude-code-haiku-reason": {
           "name": "claude-haiku-5-5 (claude-code-haiku-reason)",
           "n": 12,
-          "correct": 0,
-          "accuracy": 0.0,
+          "correct": 1,
+          "accuracy": 0.08333333333333333,
           "ci95": [
-            0.0,
-            0.2425007574992425
+            0.014864709450773478,
+            0.35388592179859524
           ],
-          "label": "0% [0%\u201324%] (n=12)",
-          "mean_abs_error": 35.166666666666664,
-          "mean_rel_error": 0.22938211095937253,
-          "over": 6,
+          "label": "8% [1%\u201335%] (n=12)",
+          "mean_abs_error": 35.083333333333336,
+          "mean_rel_error": 0.22417377762603918,
+          "over": 5,
           "under": 6
         },
         "claude-code": {
@@ -278,16 +278,16 @@
         "claude-code-haiku": {
           "name": "claude-haiku-5-5 (claude-code-haiku)",
           "n": 12,
-          "correct": 2,
-          "accuracy": 0.16666666666666666,
+          "correct": 1,
+          "accuracy": 0.08333333333333333,
           "ci95": [
-            0.04696414761482223,
-            0.44803635738467273
+            0.014864709450773478,
+            0.35388592179859524
           ],
-          "label": "17% [5%\u201345%] (n=12)",
-          "mean_abs_error": 27.416666666666668,
-          "mean_rel_error": 0.17988041354276926,
-          "over": 4,
+          "label": "8% [1%\u201335%] (n=12)",
+          "mean_abs_error": 29.166666666666668,
+          "mean_rel_error": 0.29654708020943593,
+          "over": 5,
           "under": 6
         },
         "claude-code-haiku-reason": {
@@ -323,16 +323,16 @@
         "claude-code-reason": {
           "name": "claude-opus-5-5 (claude-code-reason)",
           "n": 12,
-          "correct": 7,
-          "accuracy": 0.5833333333333334,
+          "correct": 8,
+          "accuracy": 0.6666666666666666,
           "ci95": [
-            0.3195073356553728,
-            0.8067425380947535
+            0.3906175873976139,
+            0.8618821601026385
           ],
-          "label": "58% [32%\u201381%] (n=12)",
-          "mean_abs_error": 4.833333333333333,
-          "mean_rel_error": 0.27392436312339224,
-          "over": 3,
+          "label": "67% [39%\u201386%] (n=12)",
+          "mean_abs_error": 0.5,
+          "mean_rel_error": 0.003091029790058916,
+          "over": 2,
           "under": 2
         }
       }

@@ -102,12 +102,108 @@ def sweep_table(sweep_dir: Path) -> str:
     return "\n".join(lines)
 
 
+def _sweep_rows(sweep_dir: Path, value, key: str) -> dict[str, dict]:
+    f = sweep_dir / f"n={value}" / "results" / f"{key}.jsonl"
+    return {r["id"]: r for r in read_jsonl(f)} if f.exists() else {}
+
+
+def prompt_style_table(sweep_dir: Path) -> str:
+    """direct vs step-by-step on identical scenes: accuracy, answers fixed/broken, paired McNemar p."""
+    s = json.loads((sweep_dir / "summary.json").read_text())
+    vals = [p["value"] for p in s["points"]]
+    keys = sorted({k for p in s["points"] for k in p["models"] if not k.endswith("-reason")})
+    lines = ["| Model | Direct | Step by step | Fixed / broken by step-by-step | McNemar p |", "|---|---|---|---|---|"]
+    for k in keys:
+        d, r, name = {}, {}, k
+        for v in vals:
+            dv, rv = _sweep_rows(sweep_dir, v, k), _sweep_rows(sweep_dir, v, k + "-reason")
+            d.update({f"{v}/{i}": x["correct"] for i, x in dv.items()})
+            r.update({f"{v}/{i}": x["correct"] for i, x in rv.items()})
+            name = _model_name(list(dv.values()), k) if dv else name
+        shared = set(d) & set(r)
+        if not shared:
+            continue
+        fixed = sum(r[i] and not d[i] for i in shared)
+        broken = sum(d[i] and not r[i] for i in shared)
+        lines.append(f"| {name} | {acc_cell(sum(d[i] for i in shared), len(shared))} | "
+                     f"{acc_cell(sum(r[i] for i in shared), len(shared))} | {fixed} / {broken} | {mcnemar_exact(fixed, broken):.2g} |")
+    return "\n".join(lines)
+
+
+def count_stats_table(sweep_dir: Path, split: int = 100) -> str:
+    """Accuracy below vs at/above `split` objects, and the direction of wrong counts (sign tests)."""
+    from vtf.stats import fisher_exact
+
+    s = json.loads((sweep_dir / "summary.json").read_text())
+    vals = [p["value"] for p in s["points"]]
+    keys = sorted({k for p in s["points"] for k in p["models"]})
+    lines = [f"| Model | < {split} objects | ≥ {split} objects | Fisher p | totals over / under | subsets over / under |",
+             "|---|---|---|---|---|---|"]
+    for k in keys:
+        lo, hi, name = [], [], k
+        tot_o = tot_u = sub_o = sub_u = 0
+        for v in vals:
+            rows = _sweep_rows(sweep_dir, v, k)
+            tasks = {t["id"]: t for t in read_jsonl(sweep_dir / f"n={v}" / "tasks.jsonl")}
+            name = _model_name(list(rows.values()), k) if rows else name
+            (lo if v < split else hi).extend(x["correct"] for x in rows.values())
+            if v >= split:
+                for i, x in rows.items():
+                    if x["correct"] or not isinstance(x["pred"], (int, float)):
+                        continue
+                    over = x["pred"] > x["gold"]
+                    if tasks[i]["qtype"] == "total":
+                        tot_o, tot_u = tot_o + over, tot_u + (not over)
+                    else:
+                        sub_o, sub_u = sub_o + over, sub_u + (not over)
+        p_split = fisher_exact(sum(lo), len(lo), sum(hi), len(hi))
+        lines.append(f"| {name} | {acc_cell(sum(lo), len(lo))} | {acc_cell(sum(hi), len(hi))} | {p_split:.1g} | "
+                     f"{tot_o} / {tot_u} (p = {mcnemar_exact(tot_o, tot_u):.2g}) | "
+                     f"{sub_o} / {sub_u} (p = {mcnemar_exact(sub_o, sub_u):.2g}) |")
+    return "\n".join(lines)
+
+
+def validation_table(data: Path) -> str:
+    v = json.loads((data / "validation.json").read_text())
+    m = json.loads((data / "manifest.json").read_text())
+    var_p = data / "report" / "variation.json"
+    var = json.loads(var_p.read_text()) if var_p.exists() else {}
+    tasks = read_jsonl(data / "tasks.jsonl")
+    rnd = read_jsonl(data / "results" / "random.jsonl") if (data / "results" / "random.jsonl").exists() else []
+    orc = read_jsonl(data / "results" / "oracle.jsonl") if (data / "results" / "oracle.jsonl").exists() else []
+    n, rej = v["tasks"], v["rejected_candidates"]
+    stages = ", ".join(f"{k.replace('_', ' ')} {c}" for k, c in sorted(v["rejected_by_stage"].items(), key=lambda kv: -kv[1]))
+    rows = [
+        ("Re-verification from pixels", f"**{round(v['reverification_pass_rate'] * n)}/{n} ({v['reverification_pass_rate']:.0%})**"),
+        ("Determinism (slots regenerated from `seed`, `slot`)",
+         f"**{len(v['determinism_failures'])} failures** in {v['determinism_checked']}, byte-identical PNGs"),
+        ("Rejected candidates", f"{rej}, {rej / (n + rej):.0%} of all candidates ({stages})"),
+        ("Unique images", f"{len({t['image_sha256'] for t in tasks})} / {n}"
+         + (f", near-duplicate rate (dHash ≤ 3 bits) {var['near_duplicate_rate']:.2%}" if var else "")),
+        ("Coverage", f"{len(m['config']['generators'])} generators, {len(var.get('skills_covered', []))} skills, "
+                     f"{len({(t['generator'], t['qtype']) for t in tasks})} question types"
+         + (f"; question-type balance (normalised entropy) ≥ {min(var['qtype_balance_entropy'].values()):.2f}" if var else "")),
+    ]
+    if var.get("bool_true_fraction") is not None:
+        rows.append(("Boolean answers that are true", f"{var['bool_true_fraction']:.1%}"))
+    if orc and rnd:
+        rows.append(("Oracle through the grader / random baseline",
+                     f"{sum(r['correct'] for r in orc) / len(orc):.0%} / {sum(r['correct'] for r in rnd) / len(rnd):.1%}"))
+    return "| Check | Result |\n|---|---|\n" + "\n".join(f"| {a} | {b} |" for a, b in rows)
+
+
 def render_sections(data: Path) -> dict[str, str]:
     out = {"results-families": families_table(data), "results-paired": paired_table(data)}
+    if (data / "validation.json").exists() and (data / "manifest.json").exists():  # only after `vtf validate`
+        out["results-validation"] = validation_table(data)
     sweeps = data.parent / "sweeps"
     for name in ("crowd_n", "crowd_reason", "wires_n"):
         if (sweeps / name / "summary.json").exists():
             out[f"sweep-{name}"] = sweep_table(sweeps / name)
+    if (sweeps / "crowd_n" / "summary.json").exists():
+        out["sweep-crowd_n-stats"] = count_stats_table(sweeps / "crowd_n")
+    if (sweeps / "crowd_reason" / "summary.json").exists():
+        out["sweep-crowd_reason-summary"] = prompt_style_table(sweeps / "crowd_reason")
     return out
 
 

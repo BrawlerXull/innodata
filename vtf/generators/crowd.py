@@ -90,7 +90,8 @@ class Crowd(Generator):
         colors = sorted({o["color"] for o in objs})
         kinds = sorted({o["kind"] for o in objs})
         # squares are drawn at random rotations; a 45-degree square reads as a "diamond", so say so explicitly
-        word = {"dot": "dots", "star": "stars", "square": "squares (including tilted ones)"}
+        # "dots" was ambiguous (Sonnet read it as any small mark), so filled circles are called circles
+        word = {"dot": "circles", "star": "stars", "square": "squares (including tilted ones)"}
         out = [QA("total", rng.choice(["How many objects are in the image?", "Count every object in the picture. How many are there?"]),
                   len(objs), "int", ["counting", "dense_counting"], meta={"args": {}})]
         if len(colors) > 1:
