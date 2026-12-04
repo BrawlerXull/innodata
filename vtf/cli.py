@@ -81,6 +81,9 @@ def main(argv=None):
     bd.add_argument("--seed", type=int, default=11)
     bd.add_argument("--workers", type=int, default=8)
 
+    dg = sub.add_parser("docs", help="regenerate the results tables in README.md / docs/TECHNICAL.md from the data")
+    dg.add_argument("--data", default="data/demo")
+
     d = sub.add_parser("demo", help="offline end-to-end run: generate, validate, baseline evals, report")
     d.add_argument("--out", default="data/demo")
     d.add_argument("--n", type=int, default=980)
@@ -127,6 +130,9 @@ def main(argv=None):
         name, mid, st = parse_model_spec(a.model)
         find_boundary(a.out, a.generator, a.param, a.lo, a.hi, (name, mid, None, st), a.target, a.tol, a.max_value,
                       a.n_per, a.seed, a.level, workers=a.workers)
+    elif a.cmd == "docs":
+        from vtf.docsgen import update_docs
+        update_docs(a.data)
     elif a.cmd == "demo":
         from vtf.evaluate import run_eval
         from vtf.factory import generate

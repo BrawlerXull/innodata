@@ -220,3 +220,17 @@ def test_square_questions_say_tilted_squares_count():
                     seen += 1
                     assert "including tilted ones" in qa.question, qa.question
         assert seen > 0
+
+
+def test_docs_generation_replaces_only_marked_sections(dataset, tmp_path):
+    from vtf.docsgen import update_docs
+    from vtf.evaluate import run_eval
+    from vtf.models import make_model
+
+    run_eval(str(dataset), make_model("random"), workers=2)  # baselines are excluded from model tables
+    doc = tmp_path / "DOC.md"
+    doc.write_text("intro\n<!-- BEGIN:results-families -->\nstale\n<!-- END:results-families -->\noutro\n")
+    update_docs(str(dataset), files=(str(doc),))
+    text = doc.read_text()
+    assert "stale" not in text and text.startswith("intro\n") and text.endswith("outro\n")
+    assert "| Question family |" in text
