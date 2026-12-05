@@ -1,6 +1,6 @@
 # Evidence by judging criterion
 
-Each criterion of the Innodata AI Hackathon rubric, with the evidence that addresses it. All links are relative to the repository root.
+Each criterion of the Innodata AI Hackathon rubric, with the evidence that addresses it. All links are relative to the repository root. The results can also be browsed without cloning at https://visual-task-factory.vercel.app.
 
 ## Working Implementation (25%)
 

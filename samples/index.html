@@ -1,0 +1,65 @@
+<!doctype html><html lang=en><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1"><title>Visual Task Factory</title>
+<meta name=description content="Synthetic visual reasoning tasks with machine-verified answers, and where vision models break.">
+<style>
+:root{--bg:#fbfbfa;--fg:#1d1d1f;--muted:#6b6b70;--card:#fff;--line:#e4e4e7;--accent:#2f5fd0}
+@media (prefers-color-scheme: dark){:root{--bg:#141416;--fg:#ececf0;--muted:#9a9aa3;--card:#1d1d21;--line:#2e2e34;--accent:#7aa2ff}}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 -apple-system,system-ui,sans-serif;margin:0}
+main{max-width:980px;margin:0 auto;padding:32px 18px 64px}
+h1{font-size:2rem;margin:0 0 4px} h2{margin-top:40px;font-size:1.25rem}
+.lead{color:var(--muted);font-size:1.05rem;margin:0 0 20px}
+a{color:var(--accent)}
+.nav{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 8px}
+.nav a{text-decoration:none;border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:8px;color:var(--fg)}
+.nav a.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:24px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.stat b{display:block;font-size:1.6rem;font-variant-numeric:tabular-nums} .stat span{color:var(--muted);font-size:.9rem}
+table{border-collapse:collapse;width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th{font-size:.85rem;color:var(--muted);font-weight:600}
+img{max-width:100%;border-radius:8px;border:1px solid var(--line);background:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+figcaption{font-size:.9rem;color:var(--muted);margin-top:6px}
+ol li{margin:4px 0} code{font-size:.9em}
+footer{margin-top:48px;color:var(--muted);font-size:.85rem}
+</style></head><body><main>
+<h1>Visual Task Factory</h1>
+<p class=lead>Generates visual reasoning tasks (charts, clocks, graphs, tables, shapes, crowds, wires) whose answers are
+<b>guaranteed correct</b>, then measures exactly where vision models stop seeing.</p>
+<div class=nav>
+<a class=primary href="report/">Full results report</a>
+<a href="audit/">Label audit</a>
+<a href="https://github.com/BrawlerXull/innodata">Source code</a>
+<a href="tasks.jsonl">Sample tasks (JSONL)</a>
+<a href="validation.json">Validation evidence</a>
+<a href="manifest.json">Manifest + hashes</a>
+</div>
+<div class=stats><div class=stat><b>980</b><span>verified tasks in the full run</span></div><div class=stat><b>100%</b><span>answers re-derived from pixels</span></div><div class=stat><b>0 / 50</b><span>determinism failures (regenerated from seed)</span></div><div class=stat><b>316</b><span>ambiguous candidates rejected, with reasons</span></div><div class=stat><b>7 × 7</b><span>generators × difficulty levels</span></div></div>
+
+<h2>How a task is made</h2>
+<ol>
+<li><b>Sample</b> scene parameters from a seed. The parameters are the ground truth.</li>
+<li><b>Render</b> the image deterministically (same seed, byte-identical PNG on any machine).</li>
+<li><b>Ask</b> a question whose answer follows from the parameters.</li>
+<li><b>Verify</b> independently: a second code path re-derives the answer from the pixels (measuring bars, counting
+components, reading clock hands, tracing wires). Both must agree.</li>
+<li><b>Filter ambiguity</b>: anything a careful person could answer differently is rejected, and the reason is logged.</li>
+</ol>
+
+<h2>Model results (all 980 tasks, 95% Wilson intervals)</h2>
+<table><thead><tr><th>Model</th><th>Accuracy</th><th>95% CI</th><th>Answered</th></tr></thead><tbody><tr><td>claude-opus-5-5 (claude-code)</td><td><b>99.5%</b> (975/980)</td><td>98.8% – 99.8%</td><td>980</td></tr><tr><td>claude-haiku-5-5 (claude-code-haiku)</td><td><b>95.0%</b> (931/980)</td><td>93.5% – 96.2%</td><td>980</td></tr><tr><td>claude-sonnet-5-5 (claude-code-sonnet)</td><td><b>94.9%</b> (258/272)</td><td>91.5% – 96.9%</td><td>272</td></tr></tbody></table>
+
+<h2>Examples</h2>
+<figure><img src="gallery.png" alt="One example task per question family with each model's answer">
+<figcaption>One task per question family; each model's answer in green (right) or red (wrong).</figcaption></figure>
+
+<h2>Controlled experiments</h2>
+<p>One setting varied at a time, everything else fixed, to find where each model breaks.</p>
+<div class=grid><figure><img loading=lazy src='sweeps/crowd_n/sweep.png' alt='Counting: accuracy vs. number of objects'><figcaption>Counting: accuracy vs. number of objects</figcaption></figure><figure><img loading=lazy src='sweeps/crowd_dense_haiku/sweep.png' alt='Counting: Haiku&#x27;s breaking point, 36 scenes per point'><figcaption>Counting: Haiku&#x27;s breaking point, 36 scenes per point</figcaption></figure><figure><img loading=lazy src='sweeps/crowd_reason/sweep.png' alt='Counting: does step-by-step prompting help?'><figcaption>Counting: does step-by-step prompting help?</figcaption></figure><figure><img loading=lazy src='sweeps/wires_n/sweep.png' alt='Line tracing: accuracy vs. number of wires'><figcaption>Line tracing: accuracy vs. number of wires</figcaption></figure><figure><img loading=lazy src='sweeps/bar_truncation/sweep.png' alt='Misleading axis: truncated vs. honest bar charts'><figcaption>Misleading axis: truncated vs. honest bar charts</figcaption></figure></div>
+
+<footer>All tasks are reproducible from the seed: <code>vtf demo --out data/demo --n 980 --seed 7</code>.
+Models were queried through the Claude Code CLI, each image alone in an empty folder
+with only the Read tool and every tool call audited.</footer>
+</main></body></html>

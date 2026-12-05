@@ -108,6 +108,9 @@ def export_samples(data_dir: str, out_dir: str, per_cell: int = 2) -> Path:
     from vtf.audit import build_audit
 
     build_audit(str(out), n=50, seed=0)
+    from vtf.site import write_landing
+
+    write_landing(out)
     manifest = json.loads((data / "manifest.json").read_text())
     by_gen = defaultdict(int)
     for t in sub:
@@ -123,6 +126,7 @@ python -m vtf demo --out data/demo --n {manifest['config']['n']} --seed {manifes
 
 | Path | Contents |
 |---|---|
+| `index.html` | Landing page: headline numbers, model results, examples and experiments; serve this folder as a static site (`vercel deploy samples`) |
 | `report/index.html` | HTML report for the **full run**: model results, accuracy by difficulty, validation evidence, variation metrics, failure galleries |
 | `tasks.jsonl` + `images/` | {len(sub)} tasks: {per_cell} per generator per level, every task all models answered, every task any model got wrong, and every image the report shows ({', '.join(f'{g} {n}' for g, n in sorted(by_gen.items()))}) |
 | `results/*.jsonl` | Per-task model results: gold answer, raw reply, parsed answer, correct, tool-call audit. Baselines are trimmed to the sampled tasks |

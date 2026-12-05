@@ -2,6 +2,8 @@
 
 A reusable pipeline that **generates synthetic images and visual questions with independently verified answers**, then uses them to measure where multimodal AI models succeed or struggle. Built for Challenge 02 of the Innodata AI Hackathon 2026.
 
+**Live results:** https://visual-task-factory.vercel.app (results summary, [full report](https://visual-task-factory.vercel.app/report/), [label audit](https://visual-task-factory.vercel.app/audit/)). It serves the [`samples/`](samples/) folder as a static site; redeploy with `vercel deploy samples --prod`.
+
 ```
 sample params ─► render PNG ─► ask question ─► ambiguity filter ─► verify answer from pixels ─► keep
  (seeded RNG)                 (answer comes    (could a human      (2nd, independent code path;

@@ -57,6 +57,7 @@ vtf sweep --out data/sweeps/demo --generator crowd --param n --values 20,120 --n
 ---
 
 **Before recording:**
+- Have https://visual-task-factory.vercel.app open in a tab: the summary page, report, gallery and experiment charts are all there.
 - Pre-run `vtf demo --out data/demo --n 980` so the report and samples exist.
 - Make the terminal font large.
 - Open `samples/report/index.html` from a local server (`python -m http.server` in `samples/`) so its images load.
