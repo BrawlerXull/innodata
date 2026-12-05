@@ -59,6 +59,12 @@ def write_jsonl(path: str | os.PathLike, rows) -> None:
             f.write(json.dumps(r, sort_keys=True) + "\n")
 
 
+def read_results(path: str | os.PathLike) -> list[dict]:
+    """Model results that were actually answered. Rows with an `error` (e.g. a rate-limited call) are not
+    model answers, so they are left out of every accuracy figure rather than counted as wrong."""
+    return [r for r in read_jsonl(path) if r.get("error") is None]
+
+
 def read_jsonl(path: str | os.PathLike) -> list[dict]:
     if not os.path.exists(path):
         return []

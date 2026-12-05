@@ -245,3 +245,33 @@ def test_crowd_calls_filled_circles_circles_not_dots():
     g = REGISTRY["crowd"]
     qs = [qa.question for s in range(30) for qa in g.questions(g.sample(random.Random(s), 6), {}, random.Random(s))]
     assert not any(" dots" in q for q in qs) and any("circles" in q for q in qs)
+
+
+def test_find_suspects_flags_tasks_several_models_miss(tmp_path):
+    from vtf.audit import find_suspects
+    from vtf.util import write_jsonl
+
+    (tmp_path / "results").mkdir()
+    write_jsonl(tmp_path / "results" / "claude-code.jsonl",
+                [{"id": "a", "correct": False, "pred": 1}, {"id": "b", "correct": True, "pred": 2}])
+    write_jsonl(tmp_path / "results" / "claude-code-haiku.jsonl",
+                [{"id": "a", "correct": False, "pred": 3}, {"id": "b", "correct": False, "pred": 5}])
+    write_jsonl(tmp_path / "results" / "random.jsonl", [{"id": "b", "correct": False, "pred": 9}])  # baseline ignored
+    sus = find_suspects(tmp_path)
+    assert [s["id"] for s in sus] == ["a"] and sus[0]["distinct_wrong_answers"] == 2
+
+
+def test_errored_calls_are_excluded_from_accuracy(tmp_path):
+    """A rate-limited call is not an answer: it must not count as wrong anywhere."""
+    from vtf.docsgen import load_results
+    from vtf.evaluate import summarize
+    from vtf.util import read_results, write_jsonl
+
+    rows = [{"id": "a", "generator": "crowd", "difficulty": 1, "correct": True, "error": None, "pred": 1, "meta": {}},
+            {"id": "b", "generator": "crowd", "difficulty": 1, "correct": False, "error": "RuntimeError: 429", "pred": None, "meta": {}}]
+    (tmp_path / "results").mkdir()
+    write_jsonl(tmp_path / "results" / "claude-code.jsonl", rows)
+    assert [r["id"] for r in read_results(tmp_path / "results" / "claude-code.jsonl")] == ["a"]
+    assert load_results(tmp_path)["claude-code"] == [rows[0]]
+    s = summarize(rows, "claude-code")
+    assert s["n"] == 1 and s["errors"] == 1 and s["accuracy"].startswith("100%")

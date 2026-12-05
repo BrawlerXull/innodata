@@ -79,20 +79,23 @@ Reference run: **980 tasks** (7 generators × 7 levels × 20, seed 7). All table
 
 **Models.** Three Claude models, run through the Claude Code CLI on the Claude Code plan:
 - **Haiku 5.5** on all 980 tasks.
-- **Sonnet 5.5 and Opus 5.5** on the same stratified 272: 4 tasks per generator × level cell, plus the 10 hardest tasks of each weak-spot question type.
+- **Sonnet 5.5** on a stratified 272: 4 tasks per generator × level cell, plus the 10 hardest tasks of each weak-spot question type.
+- **Opus 5.5** on those same 272, plus 266 more from a full-dataset run that stopped when the Claude Code plan's usage limit was reached (538 answered).
+
+Calls that failed, such as rate-limited ones, are not answers: they are excluded from every figure (`read_results`) rather than counted wrong.
 
 Accuracy is shown with 95% Wilson intervals.
 
 <!-- BEGIN:results-families -->
 | Question family | Claude Opus 5.5 | Claude Haiku 5.5 | Claude Sonnet 5.5 |
 |---|---|---|---|
-| Standard (original question types, all levels) | 100% [97–100] (n=121) | 96% [94–97] (n=591) | 95% [90–98] (n=121) |
-| Dense counting | 100% [92–100] (n=47) | 95% [90–98] (n=140) | 96% [86–99] (n=47) |
-| Line tracing | 98% [88–100] (n=44) | 90% [84–94] (n=140) | 91% [79–96] (n=44) |
+| Standard (original question types, all levels) | 100% [99–100] (n=301) | 96% [94–97] (n=591) | 95% [90–98] (n=121) |
+| Dense counting | 100% [96–100] (n=82) | 95% [90–98] (n=140) | 96% [86–99] (n=47) |
+| Line tracing | 99% [93–100] (n=79) | 90% [84–94] (n=140) | 91% [79–96] (n=44) |
 | Mirror reasoning | 100% [84–100] (n=20) | 100% [87–100] (n=25) | 95% [76–99] (n=20) |
-| Misleading axis | 100% [72–100] (n=10) | 93% [70–99] (n=15) | 100% [72–100] (n=10) |
-| Multi-step | 100% [89–100] (n=30) | 96% [88–99] (n=69) | 97% [83–99] (n=30) |
-| **Overall** | **100% [98–100] (n=272)** | **95% [93–96] (n=980)** | **95% [92–97] (n=272)** |
+| Misleading axis | 100% [74–100] (n=11) | 93% [70–99] (n=15) | 100% [72–100] (n=10) |
+| Multi-step | 100% [92–100] (n=45) | 96% [88–99] (n=69) | 97% [83–99] (n=30) |
+| **Overall** | **100% [99–100] (n=538)** | **95% [93–96] (n=980)** | **95% [92–97] (n=272)** |
 <!-- END:results-families -->
 
 **Paired comparisons on shared tasks** (exact McNemar; stronger model first):
@@ -100,15 +103,15 @@ Accuracy is shown with 95% Wilson intervals.
 <!-- BEGIN:results-paired -->
 | Comparison (shared tasks) | n | only first right | only second right | exact McNemar p |
 |---|---|---|---|---|
-| Claude Opus 5.5 vs Claude Haiku 5.5 | 272 | 19 | 0 | 3.8e-06 |
+| Claude Opus 5.5 vs Claude Haiku 5.5 | 538 | 30 | 0 | 1.9e-09 |
 | Claude Opus 5.5 vs Claude Sonnet 5.5 | 272 | 13 | 0 | 0.00024 |
 | Claude Sonnet 5.5 vs Claude Haiku 5.5 | 272 | 17 | 11 | 0.34 |
 <!-- END:results-paired -->
 
 **What the results show:**
 
-1. The original question types are **saturated for Opus 5.5** at every difficulty level (121/121), even 24-bar charts at 0.6% separation and sums over 24 table rows. Opus's single miss in 272 tasks is a level-7 wire trace.
-2. **Sonnet and Haiku are statistically tied on the main set** (17 vs 11 discordant answers, p = 0.34), and both trail Opus (13–0 and 19–0).
+1. The original question types are **saturated for Opus 5.5** at every difficulty level (301/301), even 24-bar charts at 0.6% separation and sums over 24 table rows. Opus's single miss in 538 answered tasks is a level-7 wire trace.
+2. **Sonnet and Haiku are statistically tied on the main set** (17 vs 11 discordant answers, p = 0.34), and both trail Opus (13–0 and 30–0).
 3. **On the main set, line tracing is the smaller models' weakest family** (Haiku 90%, Sonnet 91%). Dense counting averages 95% for Haiku across levels, but drops at the high end (85% at level 7). The counting sweep in §7.1 shows how sharply.
 4. **Mirror reasoning was not a weakness** for any model. Nor was the misleading axis: the targeted experiment in §7.1 (100 charts per arm) found no effect.
 5. **Auditing failures found six dataset ambiguities:** hand-swappable clocks, coloured clutter, wire junctions, wire near-touches, rotated squares read as diamonds, and "dots" read as any small mark. The fixes are described in section 3.
@@ -217,7 +220,7 @@ All model runs together cost about $141 at list price (including answers superse
 
 ## 8. Limitations and next steps
 
-- Results are from Claude models running inside the Claude Code harness, not bare API calls. Samples are 272–980 questions per model on the main set and 12 scenes per sweep point.
+- Results are from Claude models running inside the Claude Code harness, not bare API calls. Samples are 272–980 questions per model on the main set (Opus 538; its full run was cut short by the plan usage limit) and 12–36 scenes per sweep point.
 - The table generator is verified from the drawn strings, not from pixels. Adding OCR would make it as independent as the others.
 - The wire tracer's rejections might skew toward tracer-friendly scenes; worth measuring.
 - Next steps:

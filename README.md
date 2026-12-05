@@ -15,7 +15,7 @@ sample params ─► render PNG ─► ask question ─► ambiguity filter ─�
 | | |
 |---|---|
 | **Labels you can trust** | 980/980 tasks re-derived from pixels by a second, independent code path; 0 determinism failures; 316 ambiguous candidates rejected with logged reasons |
-| **Three-model ladder** | Claude Opus 5.5 100% [98–100] (272 tasks), Claude Sonnet 5.5 95% [92–97] (272), Claude Haiku 5.5 95% [93–96] (all 980). Opus beats both on shared tasks (19–0 vs Haiku, 13–0 vs Sonnet); Sonnet and Haiku are statistically tied on the main set (p = 0.34) |
+| **Three-model ladder** | Claude Opus 5.5 537/538 (100% [99–100]), Claude Sonnet 5.5 95% [92–97] (272 tasks), Claude Haiku 5.5 95% [93–96] (all 980). Opus beats both on shared tasks (30–0 vs Haiku, 13–0 vs Sonnet); Sonnet and Haiku are statistically tied on the main set (p = 0.34) |
 | **Where models fail** | Counting large scenes. Haiku declines steadily from about 60 objects and falls below 50% at **142–150** (confirmed with 36 scenes per point); Sonnet and Opus both hold out to **209–225**. So on counting, Sonnet behaves like Opus, not Haiku |
 | **How they fail** | Opus has no directional bias. From 100 objects up, Haiku **over-counts totals** (36 over vs 11 under, p = 0.0004) but **under-counts colour/kind subsets** (39 under vs 8 over, p = 6×10⁻⁶): it drops members of the set it is filtering for. Sonnet leans the other way on totals (12 under vs 3 over, p = 0.04) |
 | **What matters less than expected** | Number of tangled wires: 3 vs 9 wires barely changes accuracy once ambiguous crossings are filtered. Failures cluster at sharp bends next to another wire |
@@ -31,7 +31,7 @@ sample params ─► render PNG ─► ask question ─► ambiguity filter ─�
 - `validation.json`, `manifest.json` and `rejected.jsonl`: the full-run evidence.
 - `results/`: per-task model answers.
 - `tasks.jsonl` and `images/`: 314 tasks: every task all three models answered, every task any model got wrong, and 2 per generator per level.
-- `audit/index.html`: a human label audit. Open it from a local server (`python -m http.server` inside `samples/`), mark 50 tasks, download `audit.json`, and run `vtf audit-summary`. See [`samples/README.md`](samples/README.md).
+- `audit/index.html`: a human label audit. It lists first the "suspect" tasks that two or more models got wrong (`audit/suspects.jsonl`), the signature every dataset ambiguity so far has had, then 50 random tasks. Open it from a local server (`python -m http.server` inside `samples/`), mark the tasks, download `audit.json`, and run `vtf audit-summary`. See [`samples/README.md`](samples/README.md).
 
 ## Quick start
 
@@ -141,13 +141,13 @@ Candidates are rejected, with the reason logged to `rejected.jsonl`, when a care
 <!-- BEGIN:results-families -->
 | Question family | Claude Opus 5.5 | Claude Haiku 5.5 | Claude Sonnet 5.5 |
 |---|---|---|---|
-| Standard (original question types, all levels) | 100% [97–100] (n=121) | 96% [94–97] (n=591) | 95% [90–98] (n=121) |
-| Dense counting | 100% [92–100] (n=47) | 95% [90–98] (n=140) | 96% [86–99] (n=47) |
-| Line tracing | 98% [88–100] (n=44) | 90% [84–94] (n=140) | 91% [79–96] (n=44) |
+| Standard (original question types, all levels) | 100% [99–100] (n=301) | 96% [94–97] (n=591) | 95% [90–98] (n=121) |
+| Dense counting | 100% [96–100] (n=82) | 95% [90–98] (n=140) | 96% [86–99] (n=47) |
+| Line tracing | 99% [93–100] (n=79) | 90% [84–94] (n=140) | 91% [79–96] (n=44) |
 | Mirror reasoning | 100% [84–100] (n=20) | 100% [87–100] (n=25) | 95% [76–99] (n=20) |
-| Misleading axis | 100% [72–100] (n=10) | 93% [70–99] (n=15) | 100% [72–100] (n=10) |
-| Multi-step | 100% [89–100] (n=30) | 96% [88–99] (n=69) | 97% [83–99] (n=30) |
-| **Overall** | **100% [98–100] (n=272)** | **95% [93–96] (n=980)** | **95% [92–97] (n=272)** |
+| Misleading axis | 100% [74–100] (n=11) | 93% [70–99] (n=15) | 100% [72–100] (n=10) |
+| Multi-step | 100% [92–100] (n=45) | 96% [88–99] (n=69) | 97% [83–99] (n=30) |
+| **Overall** | **100% [99–100] (n=538)** | **95% [93–96] (n=980)** | **95% [92–97] (n=272)** |
 <!-- END:results-families -->
 
 Paired comparisons on the tasks both models answered (the stronger model listed first):
@@ -155,15 +155,15 @@ Paired comparisons on the tasks both models answered (the stronger model listed 
 <!-- BEGIN:results-paired -->
 | Comparison (shared tasks) | n | only first right | only second right | exact McNemar p |
 |---|---|---|---|---|
-| Claude Opus 5.5 vs Claude Haiku 5.5 | 272 | 19 | 0 | 3.8e-06 |
+| Claude Opus 5.5 vs Claude Haiku 5.5 | 538 | 30 | 0 | 1.9e-09 |
 | Claude Opus 5.5 vs Claude Sonnet 5.5 | 272 | 13 | 0 | 0.00024 |
 | Claude Sonnet 5.5 vs Claude Haiku 5.5 | 272 | 17 | 11 | 0.34 |
 <!-- END:results-paired -->
 
 **What the results show:**
 
-1. **The original question types are saturated for Opus 5.5 at every level** (121/121). Sonnet and Haiku make scattered errors: Haiku read a 7,113 table sum as 4,949 and a clock as 11:20 instead of 3:57; Sonnet miscounted a 6-shape scene as 5.
-2. **On the main set, line tracing is the smaller models' weakest family** (Haiku 90%, Sonnet 91%). Opus's only miss in 272 tasks is also a level-7 wire trace.
+1. **The original question types are saturated for Opus 5.5 at every level** (301/301). Sonnet and Haiku make scattered errors: Haiku read a 7,113 table sum as 4,949 and a clock as 11:20 instead of 3:57; Sonnet miscounted a 6-shape scene as 5.
+2. **On the main set, line tracing is the smaller models' weakest family** (Haiku 90%, Sonnet 91%). Opus's only miss in 538 answered tasks is also a level-7 wire trace, one Haiku also missed with a different answer.
 3. **Dense counting only hurts at scale.** Averaged over all levels, Haiku scores 95% on counting. Its weakness shows in large scenes (85% at level 7, and far lower in the counting sweep below), with answers like 22 for 32 orange objects. Opus counted all 47 of its main-set counting scenes correctly, up to 149 objects.
 4. **Auditing failures is part of the pipeline.** Six model "failures" turned out to be dataset ambiguities, and each now has a fix and a regression test:
    - hand-swappable clocks;
@@ -332,4 +332,4 @@ All model runs together cost about $141 at list price, on the Claude Code plan, 
 - **Bias controls:** question types are picked least-used-first, and boolean answers are balanced per generator.
 - **Plugins:** a new generator implements `sample / render / questions / ambiguity / verify` (see `vtf/generators/base.py`) and is registered in `vtf/generators/__init__.py`.
 - **Cache:** model responses are cached under `responses/<model>/`, keyed by prompt plus image hash, so re-runs are free and reproducible.
-- **Tests:** `pytest` (61 tests) covers determinism, pixel re-verification, duplicates, grader cases, the ambiguity filters, and that **the verifier rejects deliberately corrupted answers for every generator**.
+- **Tests:** `pytest` (63 tests) covers determinism, pixel re-verification, duplicates, grader cases, the ambiguity filters, and that **the verifier rejects deliberately corrupted answers for every generator**.

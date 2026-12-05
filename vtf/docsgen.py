@@ -12,7 +12,7 @@ from pathlib import Path
 
 from vtf.report import BASELINES
 from vtf.stats import FAMILIES, family, mcnemar_exact, wilson
-from vtf.util import read_jsonl
+from vtf.util import read_jsonl, read_results
 
 
 def pretty(model_id: str) -> str:
@@ -38,7 +38,7 @@ def _model_name(rows: list[dict], key: str) -> str:
 
 
 def load_results(data: Path) -> dict[str, list[dict]]:
-    return {p.stem: read_jsonl(p) for p in sorted((data / "results").glob("*.jsonl"))
+    return {p.stem: read_results(p) for p in sorted((data / "results").glob("*.jsonl"))
             if p.stem.split("-")[0] not in BASELINES and not p.stem.endswith("-reason")}
 
 
@@ -108,7 +108,7 @@ def sweep_table(sweep_dir: Path) -> str:
 
 def _sweep_rows(sweep_dir: Path, value, key: str) -> dict[str, dict]:
     f = sweep_dir / f"n={value}" / "results" / f"{key}.jsonl"
-    return {r["id"]: r for r in read_jsonl(f)} if f.exists() else {}
+    return {r["id"]: r for r in read_results(f)} if f.exists() else {}
 
 
 def prompt_style_table(sweep_dir: Path) -> str:

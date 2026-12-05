@@ -90,12 +90,14 @@ def summarize(results: list[dict], key: str) -> dict:
     def acc(rows):
         return fmt_acc(sum(r["correct"] for r in rows), len(rows))
 
+    errors = sum(r["error"] is not None for r in results)
+    answered = [r for r in results if r["error"] is None]  # errored calls are not answers; never count them wrong
     by_gen, by_diff = defaultdict(list), defaultdict(list)
-    for r in results:
+    for r in answered:
         by_gen[r["generator"]].append(r)
         by_diff[r["difficulty"]].append(r)
-    s = {"model": key, "n": len(results), "accuracy": acc(results),
-         "errors": sum(r["error"] is not None for r in results),
+    s = {"model": key, "n": len(answered), "accuracy": acc(answered),
+         "errors": errors,
          "cost_usd": round(sum((r.get("meta") or {}).get("cost_usd") or 0 for r in results), 2),
          "by_generator": {g: acc(v) for g, v in sorted(by_gen.items())},
          "by_difficulty": {d: acc(v) for d, v in sorted(by_diff.items())}}

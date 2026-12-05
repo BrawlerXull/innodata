@@ -15,7 +15,7 @@ from vtf.factory import make_task  # noqa: E402
 from vtf.generators import REGISTRY  # noqa: E402
 from vtf.models import make_model  # noqa: E402
 from vtf.stats import display_name, fmt_acc, wilson  # noqa: E402
-from vtf.util import derive_seed, read_jsonl, write_jsonl  # noqa: E402
+from vtf.util import derive_seed, read_jsonl, read_results, write_jsonl  # noqa: E402
 
 
 def parse_value(v: str):
@@ -52,7 +52,7 @@ def eval_point(out_p: Path, base, param: str, v, n_per: int, seed: int, level: i
     for spec in models:
         m = make_model(*spec)
         run_eval(str(d), m, workers=workers)
-        rs = read_jsonl(d / "results" / f"{m.key}.jsonl")
+        rs = read_results(d / "results" / f"{m.key}.jsonl")
         k = sum(r["correct"] for r in rs)
         num = [r for r in rs if isinstance(r["gold"], (int, float)) and not isinstance(r["gold"], bool)
                and isinstance(r["pred"], (int, float))]

@@ -8,7 +8,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from vtf.report import BASELINES
-from vtf.util import read_jsonl, write_jsonl
+from vtf.util import read_jsonl, read_results, write_jsonl
 
 
 def make_gallery(data: Path, tasks: list[dict], results: dict, path: Path, cols: int = 4) -> None:
@@ -71,7 +71,7 @@ def export_samples(data_dir: str, out_dir: str, per_cell: int = 2) -> Path:
     for ids in cells.values():
         keep.update(sorted(ids)[:per_cell])
 
-    results = {p.stem: read_jsonl(p) for p in sorted((data / "results").glob("*.jsonl"))}
+    results = {p.stem: read_results(p) for p in sorted((data / "results").glob("*.jsonl"))}
     real = {k: v for k, v in results.items() if k.split("-")[0] not in BASELINES}
     if real:  # tasks every real model answered (the paired-comparison set), plus every task any model got wrong
         shared = set.intersection(*({r["id"] for r in rows} for rows in real.values()))

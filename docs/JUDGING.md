@@ -7,7 +7,7 @@ Each criterion of the Innodata AI Hackathon rubric, with the evidence that addre
 | Claim | Evidence |
 |---|---|
 | Installs and runs with one command | `pip install -e ".[claude,dev]"`, then `vtf demo` ([README › Quick start](../README.md#quick-start)) |
-| Runs from a fresh clone | Every push: lint, 61 tests, and a 70-task end-to-end smoke run in CI ([`.github/workflows/tests.yml`](../.github/workflows/tests.yml)) |
+| Runs from a fresh clone | Every push: lint, 63 tests, and a 70-task end-to-end smoke run in CI ([`.github/workflows/tests.yml`](../.github/workflows/tests.yml)) |
 | Full pipeline | `generate → validate → eval → report → export`, plus `sweep`, `boundary`, `audit` ([`vtf/cli.py`](../vtf/cli.py)) |
 | Real model evaluation | Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5 (Haiku on all 980 tasks) via the Claude Code CLI, with API, OpenAI, Gemini and Ollama adapters ([`vtf/models.py`](../vtf/models.py)) |
 | Outputs you can look at without running anything | [`samples/`](../samples/): report, gallery, per-task results, 314 tasks with images |
@@ -23,7 +23,7 @@ Each criterion of the Innodata AI Hackathon rubric, with the evidence that addre
 | Failures audited | Six apparent model failures traced to dataset ambiguities, each now filtered with a regression test ([TECHNICAL §3](TECHNICAL.md#3-ambiguity-filters-could-a-careful-human-answer-it)) |
 | Reproducible | Byte-identical regeneration from the seed; image hashes in [`samples/manifest.json`](../samples/manifest.json) |
 | Grading without an LLM judge | Rule-based grader with tolerances; an oracle run must score 100% ([`vtf/grading.py`](../vtf/grading.py)) |
-| Human check available | Label-audit page with summary command ([`samples/audit/`](../samples/audit/)) |
+| Human check available | Label-audit page that lists first the tasks several models missed, then a random sample, with a summary command ([`samples/audit/`](../samples/audit/)) |
 
 ## Meaningful Variation (20%)
 
@@ -42,7 +42,7 @@ Each criterion of the Innodata AI Hackathon rubric, with the evidence that addre
 | Adaptive failure-boundary search | `vtf boundary` bisects to each model's 50% point: Haiku at 142–150 objects (confirmed with 36 scenes per point), Sonnet and Opus at about 215 |
 | Leak-proof model isolation | One image per empty temp folder, `Read` only, every tool call audited ([`vtf/models.py`](../vtf/models.py), `ClaudeCode`) |
 | Statistics | Wilson intervals, exact McNemar, Fisher and sign tests ([`vtf/stats.py`](../vtf/stats.py)) |
-| Engineering hygiene | Plugin generators, `pyproject` packaging, Dockerfile, `ruff` lint, 61 tests, CI |
+| Engineering hygiene | Plugin generators, `pyproject` packaging, Dockerfile, `ruff` lint, 63 tests, CI |
 
 ## Practical Impact & Clarity (15%)
 

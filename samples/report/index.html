@@ -20,18 +20,18 @@ img.chart{max-width:100%;background:#fff;border-radius:8px}code{font-size:12px}
 <div class=kpis><div class=kpi><span class=muted>Verified tasks</span><b>980</b></div><div class=kpi><span class=muted>Unique images</span><b>980</b></div><div class=kpi><span class=muted>Near-duplicate rate</span><b>0.217%</b></div><div class=kpi><span class=muted>Skills covered</span><b>21</b></div><div class=kpi><span class=muted>Re-verification pass</span><b>100.0%</b></div><div class=kpi><span class=muted>Determinism failures</span><b>0/50</b></div><div class=kpi><span class=muted>Candidates rejected</span><b>316</b></div></div>
 <h2>Model results</h2><p class=muted>Accuracy with 95% Wilson confidence intervals. Each model was evaluated on its own stratified sample; compare models on shared tasks below.</p><div class=scroll><table><tr><th>model</th><th>overall</th><th>bar_chart</th><th>clock</th><th>crowd</th><th>graph</th><th>shapes</th><th>table</th><th>wires</th><th>errors</th></tr>
 <tr><td><b>oracle</b></td><td>100% [100%–100%] (n=980)</td><td>100% [97%–100%] (n=140)</td><td>100% [97%–100%] (n=140)</td><td>100% [97%–100%] (n=140)</td><td>100% [97%–100%] (n=140)</td><td>100% [97%–100%] (n=140)</td><td>100% [97%–100%] (n=140)</td><td>100% [97%–100%] (n=140)</td><td>0</td></tr>
-<tr><td><b>claude-opus-5-5 (claude-code)</b></td><td>100% [98%–100%] (n=272)</td><td>100% [92%–100%] (n=43)</td><td>100% [92%–100%] (n=45)</td><td>100% [92%–100%] (n=47)</td><td>100% [88%–100%] (n=28)</td><td>100% [91%–100%] (n=37)</td><td>100% [88%–100%] (n=28)</td><td>98% [88%–100%] (n=44)</td><td>0</td></tr>
+<tr><td><b>claude-opus-5-5 (claude-code)</b></td><td>100% [99%–100%] (n=538)</td><td>100% [95%–100%] (n=80)</td><td>100% [96%–100%] (n=82)</td><td>100% [96%–100%] (n=82)</td><td>100% [95%–100%] (n=70)</td><td>100% [95%–100%] (n=75)</td><td>100% [95%–100%] (n=70)</td><td>99% [93%–100%] (n=79)</td><td>0</td></tr>
 <tr><td><b>claude-haiku-5-5 (claude-code-haiku)</b></td><td>95% [93%–96%] (n=980)</td><td>97% [93%–99%] (n=140)</td><td>95% [90%–98%] (n=140)</td><td>95% [90%–98%] (n=140)</td><td>97% [93%–99%] (n=140)</td><td>96% [91%–98%] (n=140)</td><td>95% [90%–98%] (n=140)</td><td>90% [84%–94%] (n=140)</td><td>0</td></tr>
 <tr><td><b>claude-sonnet-5-5 (claude-code-sonnet)</b></td><td>95% [92%–97%] (n=272)</td><td>98% [88%–100%] (n=43)</td><td>98% [88%–100%] (n=45)</td><td>96% [86%–99%] (n=47)</td><td>96% [82%–99%] (n=28)</td><td>89% [75%–96%] (n=37)</td><td>96% [82%–99%] (n=28)</td><td>91% [79%–96%] (n=44)</td><td>0</td></tr>
 <tr><td><b>random</b></td><td>15% [13%–17%] (n=980)</td><td>16% [11%–23%] (n=140)</td><td>7% [4%–13%] (n=140)</td><td>5% [2%–10%] (n=140)</td><td>16% [11%–23%] (n=140)</td><td>19% [14%–27%] (n=140)</td><td>14% [9%–21%] (n=140)</td><td>26% [20%–34%] (n=140)</td><td>0</td></tr>
 </table></div><p class=muted>oracle = ground truth fed through the grader (must be 100%); random = chance baseline from the answer type only.</p>
 <h3>By question family</h3><div class=scroll><table><tr><th>model</th><th>standard</th><th>dense counting</th><th>line tracing</th><th>mirror reasoning</th><th>misleading axis</th><th>multi-step</th></tr>
-<tr><td><b>claude-code</b></td><td>100% [97%–100%] (n=121)</td><td>100% [92%–100%] (n=47)</td><td>98% [88%–100%] (n=44)</td><td>100% [84%–100%] (n=20)</td><td>100% [72%–100%] (n=10)</td><td>100% [89%–100%] (n=30)</td></tr>
+<tr><td><b>claude-code</b></td><td>100% [99%–100%] (n=301)</td><td>100% [96%–100%] (n=82)</td><td>99% [93%–100%] (n=79)</td><td>100% [84%–100%] (n=20)</td><td>100% [74%–100%] (n=11)</td><td>100% [92%–100%] (n=45)</td></tr>
 <tr><td><b>claude-code-haiku</b></td><td>96% [94%–97%] (n=591)</td><td>95% [90%–98%] (n=140)</td><td>90% [84%–94%] (n=140)</td><td>100% [87%–100%] (n=25)</td><td>93% [70%–99%] (n=15)</td><td>96% [88%–99%] (n=69)</td></tr>
 <tr><td><b>claude-code-sonnet</b></td><td>95% [90%–98%] (n=121)</td><td>96% [86%–99%] (n=47)</td><td>91% [79%–96%] (n=44)</td><td>95% [76%–99%] (n=20)</td><td>100% [72%–100%] (n=10)</td><td>97% [83%–99%] (n=30)</td></tr>
 <tr><td><b>random</b></td><td>16% [13%–19%] (n=591)</td><td>5% [2%–10%] (n=140)</td><td>26% [20%–34%] (n=140)</td><td>4% [1%–20%] (n=25)</td><td>0% [0%–20%] (n=15)</td><td>10% [5%–19%] (n=69)</td></tr>
 </table></div>
-<h3>Paired comparison on 272 shared tasks</h3><table><tr><th>claude-code</th><td>100% [98%–100%] (n=272)</td></tr><tr><th>claude-code-haiku</th><td>93% [89%–95%] (n=272)</td></tr><tr><th>only claude-code right / only claude-code-haiku right</th><td>19 / 0</td></tr><tr><th>exact McNemar p-value</th><td>3.81e-06</td></tr></table>
+<h3>Paired comparison on 538 shared tasks</h3><table><tr><th>claude-code</th><td>100% [99%–100%] (n=538)</td></tr><tr><th>claude-code-haiku</th><td>94% [92%–96%] (n=538)</td></tr><tr><th>only claude-code right / only claude-code-haiku right</th><td>30 / 0</td></tr><tr><th>exact McNemar p-value</th><td>1.86e-09</td></tr></table>
 <h3>Paired comparison on 272 shared tasks</h3><table><tr><th>claude-code</th><td>100% [98%–100%] (n=272)</td></tr><tr><th>claude-code-sonnet</th><td>95% [92%–97%] (n=272)</td></tr><tr><th>only claude-code right / only claude-code-sonnet right</th><td>13 / 0</td></tr><tr><th>exact McNemar p-value</th><td>0.000244</td></tr></table>
 <h3>Paired comparison on 272 shared tasks</h3><table><tr><th>claude-code-haiku</th><td>93% [89%–95%] (n=272)</td></tr><tr><th>claude-code-sonnet</th><td>95% [92%–97%] (n=272)</td></tr><tr><th>only claude-code-haiku right / only claude-code-sonnet right</th><td>11 / 17</td></tr><tr><th>exact McNemar p-value</th><td>0.345</td></tr></table>
 <img class=chart src='difficulty.png' alt='accuracy versus difficulty per generator, shaded 95% intervals'>
@@ -44,10 +44,25 @@ img.chart{max-width:100%;background:#fff;border-radius:8px}code{font-size:12px}
 </table></div>
 <h3>bar_chart: truncated <span class=muted>(bar_truncation_small, 20 scenes per value)</span></h3>
 <img class=chart src='sweep_bar_truncation_small.png' alt='truncated sweep'>
-<div class=scroll><table><tr><th>truncated</th><th>claude-opus-5-5 (claude-code)</th><th>claude-haiku-5-5 (claude-code-haiku)</th></tr>
-<tr><td>False</td><td>100% [84%–100%] (n=20)</td><td>100% [84%–100%] (n=20)</td></tr>
-<tr><td>True</td><td>100% [84%–100%] (n=20)</td><td>85% [64%–95%] (n=20)</td></tr>
+<div class=scroll><table><tr><th>truncated</th><th>claude-opus-5-5 (claude-code)</th><th>claude-haiku-5-5 (claude-code-haiku)</th><th>claude-sonnet-5-5 (claude-code-sonnet)</th></tr>
+<tr><td>False</td><td>100% [84%–100%] (n=20)</td><td>100% [84%–100%] (n=20)</td><td>100% [84%–100%] (n=20)</td></tr>
+<tr><td>True</td><td>100% [84%–100%] (n=20)</td><td>85% [64%–95%] (n=20)</td><td>100% [84%–100%] (n=20)</td></tr>
 </table></div>
+<h3>crowd: n <span class=muted>(crowd_dense_haiku, 36 scenes per value)</span></h3>
+<img class=chart src='sweep_crowd_dense_haiku.png' alt='n sweep'>
+<div class=scroll><table><tr><th>n</th><th>claude-haiku-5-5 (claude-code-haiku)</th></tr>
+<tr><td>60</td><td>97% [86%–100%] (n=36)</td></tr>
+<tr><td>80</td><td>92% [78%–97%] (n=36)</td></tr>
+<tr><td>100</td><td>86% [71%–94%] (n=36)</td></tr>
+<tr><td>120</td><td>83% [68%–92%] (n=36)</td></tr>
+<tr><td>135</td><td>69% [53%–82%] (n=36)</td></tr>
+<tr><td>140</td><td>58% [42%–73%] (n=36)</td></tr>
+<tr><td>142</td><td>53% [37%–68%] (n=36)</td></tr>
+<tr><td>150</td><td>39% [25%–55%] (n=36)</td></tr>
+<tr><td>160</td><td>39% [25%–55%] (n=36)</td></tr>
+<tr><td>180</td><td>14% [6%–29%] (n=36)</td></tr>
+</table></div>
+<p>Boundary for <b>claude-haiku-5-5 (claude-code-haiku)</b>: accuracy ≥ 50% at n = 142, below at 150.</p>
 <h3>crowd: n <span class=muted>(crowd_n, 12 scenes per value)</span></h3>
 <img class=chart src='sweep_crowd_n.png' alt='n sweep'>
 <div class=scroll><table><tr><th>n</th><th>claude-opus-5-5 (claude-code)</th><th>claude-haiku-5-5 (claude-code-haiku)</th><th>claude-sonnet-5-5 (claude-code-sonnet)</th></tr>
@@ -76,22 +91,22 @@ img.chart{max-width:100%;background:#fff;border-radius:8px}code{font-size:12px}
 <p>Boundary for <b>claude-opus-5-5 (claude-code)</b>: accuracy ≥ 50% at n = 209, below at 225.</p>
 <h3>crowd: n <span class=muted>(crowd_reason, 12 scenes per value)</span></h3>
 <img class=chart src='sweep_crowd_reason.png' alt='n sweep'>
-<div class=scroll><table><tr><th>n</th><th>claude-opus-5-5 (claude-code)</th><th>claude-haiku-5-5 (claude-code-haiku)</th><th>claude-haiku-5-5 (claude-code-haiku-reason)</th><th>claude-opus-5-5 (claude-code-reason)</th></tr>
-<tr><td>100</td><td>100% [76%–100%] (n=12)</td><td>75% [47%–91%] (n=12)</td><td>92% [65%–99%] (n=12)</td><td>100% [76%–100%] (n=12)</td></tr>
-<tr><td>125</td><td>92% [65%–99%] (n=12)</td><td>83% [55%–95%] (n=12)</td><td>75% [47%–91%] (n=12)</td><td>100% [76%–100%] (n=12)</td></tr>
-<tr><td>150</td><td>92% [65%–99%] (n=12)</td><td>42% [19%–68%] (n=12)</td><td>50% [25%–75%] (n=12)</td><td>75% [47%–91%] (n=12)</td></tr>
-<tr><td>187</td><td>67% [39%–86%] (n=12)</td><td>17% [5%–45%] (n=12)</td><td>8% [1%–35%] (n=12)</td><td>83% [55%–95%] (n=12)</td></tr>
-<tr><td>206</td><td>50% [25%–75%] (n=12)</td><td>8% [1%–35%] (n=12)</td><td>17% [5%–45%] (n=12)</td><td>67% [39%–86%] (n=12)</td></tr>
-<tr><td>225</td><td>17% [5%–45%] (n=12)</td><td>8% [1%–35%] (n=12)</td><td>8% [1%–35%] (n=12)</td><td>33% [14%–61%] (n=12)</td></tr>
+<div class=scroll><table><tr><th>n</th><th>claude-opus-5-5 (claude-code)</th><th>claude-haiku-5-5 (claude-code-haiku)</th><th>claude-haiku-5-5 (claude-code-haiku-reason)</th><th>claude-opus-5-5 (claude-code-reason)</th><th>claude-sonnet-5-5 (claude-code-sonnet)</th><th>claude-sonnet-5-5 (claude-code-sonnet-reason)</th></tr>
+<tr><td>100</td><td>100% [76%–100%] (n=12)</td><td>75% [47%–91%] (n=12)</td><td>92% [65%–99%] (n=12)</td><td>100% [76%–100%] (n=12)</td><td>100% [76%–100%] (n=12)</td><td>100% [76%–100%] (n=12)</td></tr>
+<tr><td>125</td><td>92% [65%–99%] (n=12)</td><td>83% [55%–95%] (n=12)</td><td>75% [47%–91%] (n=12)</td><td>100% [76%–100%] (n=12)</td><td>83% [55%–95%] (n=12)</td><td>92% [65%–99%] (n=12)</td></tr>
+<tr><td>150</td><td>92% [65%–99%] (n=12)</td><td>42% [19%–68%] (n=12)</td><td>50% [25%–75%] (n=12)</td><td>75% [47%–91%] (n=12)</td><td>92% [65%–99%] (n=12)</td><td>83% [55%–95%] (n=12)</td></tr>
+<tr><td>187</td><td>67% [39%–86%] (n=12)</td><td>17% [5%–45%] (n=12)</td><td>8% [1%–35%] (n=12)</td><td>83% [55%–95%] (n=12)</td><td>67% [39%–86%] (n=12)</td><td>75% [47%–91%] (n=12)</td></tr>
+<tr><td>206</td><td>50% [25%–75%] (n=12)</td><td>8% [1%–35%] (n=12)</td><td>17% [5%–45%] (n=12)</td><td>67% [39%–86%] (n=12)</td><td>75% [47%–91%] (n=12)</td><td>50% [25%–75%] (n=12)</td></tr>
+<tr><td>225</td><td>17% [5%–45%] (n=12)</td><td>8% [1%–35%] (n=12)</td><td>8% [1%–35%] (n=12)</td><td>33% [14%–61%] (n=12)</td><td>25% [9%–53%] (n=12)</td><td>25% [9%–53%] (n=12)</td></tr>
 </table></div>
 <h3>wires: n <span class=muted>(wires_n, 12 scenes per value)</span></h3>
 <img class=chart src='sweep_wires_n.png' alt='n sweep'>
-<div class=scroll><table><tr><th>n</th><th>claude-opus-5-5 (claude-code)</th><th>claude-haiku-5-5 (claude-code-haiku)</th></tr>
-<tr><td>3</td><td>100% [76%–100%] (n=12)</td><td>100% [76%–100%] (n=12)</td></tr>
-<tr><td>5</td><td>92% [65%–99%] (n=12)</td><td>92% [65%–99%] (n=12)</td></tr>
-<tr><td>7</td><td>100% [76%–100%] (n=12)</td><td>92% [65%–99%] (n=12)</td></tr>
-<tr><td>8</td><td>100% [76%–100%] (n=12)</td><td>92% [65%–99%] (n=12)</td></tr>
-<tr><td>9</td><td>92% [65%–99%] (n=12)</td><td>83% [55%–95%] (n=12)</td></tr>
+<div class=scroll><table><tr><th>n</th><th>claude-opus-5-5 (claude-code)</th><th>claude-haiku-5-5 (claude-code-haiku)</th><th>claude-sonnet-5-5 (claude-code-sonnet)</th></tr>
+<tr><td>3</td><td>100% [76%–100%] (n=12)</td><td>100% [76%–100%] (n=12)</td><td>100% [76%–100%] (n=12)</td></tr>
+<tr><td>5</td><td>92% [65%–99%] (n=12)</td><td>92% [65%–99%] (n=12)</td><td>92% [65%–99%] (n=12)</td></tr>
+<tr><td>7</td><td>100% [76%–100%] (n=12)</td><td>92% [65%–99%] (n=12)</td><td>92% [65%–99%] (n=12)</td></tr>
+<tr><td>8</td><td>100% [76%–100%] (n=12)</td><td>92% [65%–99%] (n=12)</td><td>92% [65%–99%] (n=12)</td></tr>
+<tr><td>9</td><td>92% [65%–99%] (n=12)</td><td>83% [55%–95%] (n=12)</td><td>92% [65%–99%] (n=12)</td></tr>
 </table></div>
 <h2>Validation evidence</h2><table><tr><th>generator</th><th>independent verification path</th><th>tasks</th><th>rejected candidates</th></tr>
 <tr><td>bar_chart</td><td>pixel-measured bar lengths -&gt; recomputed answer</td><td>140</td><td>14</td></tr>
@@ -152,7 +167,7 @@ img.chart{max-width:100%;background:#fff;border-radius:8px}code{font-size:12px}
 <div class=card><img loading=lazy src='../images/wires-00734.png' alt=''><p><b>Which numbered terminal on the right is wire G connected to?</b></p><p>gold: <span class=ok>&quot;3&quot;</span> · model: <span class=bad>&quot;8&quot;</span></p><p class=muted>wires · difficulty 7 · trace</p></div>
 <div class=card><img loading=lazy src='../images/wires-00881.png' alt=''><p><b>Follow the wire that starts at A on the left. Which number does it end at on the right?</b></p><p>gold: <span class=ok>&quot;7&quot;</span> · model: <span class=bad>&quot;6&quot;</span></p><p class=muted>wires · difficulty 7 · trace</p></div>
 </div>
-<h2>Where claude-code fails (1 of 272)</h2><div class=grid>
+<h2>Where claude-code fails (1 of 538)</h2><div class=grid>
 <div class=card><img loading=lazy src='../images/wires-00734.png' alt=''><p><b>Which numbered terminal on the right is wire G connected to?</b></p><p>gold: <span class=ok>&quot;3&quot;</span> · model: <span class=bad>&quot;8&quot;</span></p><p class=muted>wires · difficulty 7 · trace</p></div>
 </div>
 <h2>Sample tasks</h2><div class=grid>

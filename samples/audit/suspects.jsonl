@@ -1,0 +1,3 @@
+{"distinct_wrong_answers": 2, "id": "wires-00734", "models_answered": 3, "models_wrong": 3, "wrong": {"claude-code": "\"8\"", "claude-code-haiku": "\"5\"", "claude-code-sonnet": "\"8\""}}
+{"distinct_wrong_answers": 2, "id": "crowd-00929", "models_answered": 3, "models_wrong": 2, "wrong": {"claude-code-haiku": "37.0", "claude-code-sonnet": "47.0"}}
+{"distinct_wrong_answers": 2, "id": "shapes-00029", "models_answered": 3, "models_wrong": 2, "wrong": {"claude-code-haiku": "4.0", "claude-code-sonnet": "2.0"}}

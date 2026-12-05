@@ -14,7 +14,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 from vtf.generators import REGISTRY  # noqa: E402
-from vtf.util import dhash, hamming, read_jsonl  # noqa: E402
+from vtf.util import dhash, hamming, read_jsonl, read_results  # noqa: E402
 
 BASELINES = ("oracle", "random")
 
@@ -138,7 +138,7 @@ def build_report(data_dir: str) -> Path:
     validation = json.loads((data / "validation.json").read_text()) if (data / "validation.json").exists() else None
     var = variation_metrics(data, tasks)
     (out / "variation.json").write_text(json.dumps(var, indent=2))
-    results = {p.stem: read_jsonl(p) for p in sorted((data / "results").glob("*.jsonl"))} if (data / "results").exists() else {}
+    results = {p.stem: read_results(p) for p in sorted((data / "results").glob("*.jsonl"))} if (data / "results").exists() else {}
     _plot_coverage(tasks, out / "coverage.png")
     if results:
         _plot_difficulty(results, out / "difficulty.png")
