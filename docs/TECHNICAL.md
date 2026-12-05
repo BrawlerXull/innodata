@@ -31,11 +31,13 @@ The tests prove the verifiers aren't rubber stamps: every generator's verifier *
 
 The filters work in pixels, not data units. Two bars, or a bar and a threshold, must differ by at least 4 px. Clock hands must be at least 12° apart (25° when hands are nearly equal). Wires must cross at 40° or more and keep 16 px from other terminals. A graph non-edge that looks drawn (50% or more covered by ink) is rejected, and so are ties and equal counts. Every rejection is logged with its stage and reason: 24% of candidates in the reference run.
 
-**Two filters were added because model failures exposed dataset ambiguity:**
+**Six fixes were made because model failures exposed dataset ambiguity.** Each has a regression test in [`tests/test_factory.py`](../tests/test_factory.py).
 - **Hand-swappable clocks.** Opus answered 4:47 for 9:24. With near-equal hands, swapping hour and minute gives another valid time, so both readings fit the image. These clocks are now rejected, with a regression test.
 - **Clutter specks.** Opus answered "1 other red shape" where the expected answer was 0. A 4-px red clutter speck was arguably a shape. Clutter is now neutral grey, and the question says to ignore it.
 
-- **Wire junctions and "kisses".** Several Level 7 wire scenes were missed by *both* models, each with a different answer, which hints at ambiguity. Looking closer, they had crossings bunched into a junction, a wire bottoming out exactly where it touched another, or two wires running about 10 px apart through a bend. The rule was tightened: wires that pass within 14 px of each other must cross at 40° or more, and both must be nearly straight there (under 30° of turn within 12 px). Crossings must also be at least 18 px apart.
+- **Wire junctions.** Several Level 7 wire scenes were missed by *both* models, each with a different answer, which hints at ambiguity. Some had crossings bunched together into what looked like a junction, where it is unclear which wire continues where. Crossings must now be at least 18 px apart.
+
+- **Wire near-touches ("kisses").** Others had a wire bottoming out exactly where it touched another, or two wires running about 10 px apart through a bend, so a careful reader could follow the wrong one. Wires that pass within 14 px of each other must now cross at 40° or more, and both must be nearly straight there (under 30° of turn within 12 px).
 
 - **Rotated squares read as "diamonds".** Opus's step-by-step replies listed "squares" and "diamonds" separately. Across all runs, questions about squares scored 59% vs 78% for other shapes (Fisher p = 0.002), and the square errors were almost all under-counts (31 under vs 3 over): models were leaving out tilted squares. Square questions now say "squares (including tilted ones)" whenever squares may be rotated. After re-running the affected questions, squares score 86% vs 79% for other shapes (p = 0.19, no longer worse). This fix also *weakened* an earlier finding: Haiku's subset under-count fell from p = 0.0002 to p = 0.01. It is still significant, but part of it had been the naming problem.
 
@@ -271,7 +273,7 @@ No dataset, benchmark or pretrained model is reused. Every image and label is ge
 |---|---|
 | Pixel re-verification of all 980 tasks, image hashes, determinism check, rejection counts | [`samples/validation.json`](../samples/validation.json), log in [`docs/evidence/validate.txt`](evidence/validate.txt) |
 | Every rejected candidate with its stage and reason | [`samples/rejected.jsonl`](../samples/rejected.jsonl) |
-| Test log: 64 tests, including determinism, re-verification, grading and every ambiguity filter | [`docs/evidence/pytest.txt`](evidence/pytest.txt) |
+| Test log: 65 tests, including determinism, re-verification, grading and every ambiguity filter | [`docs/evidence/pytest.txt`](evidence/pytest.txt) |
 | **Mutation testing**: wrong labels, wrong images and a broken verifier, introduced on purpose | [`docs/evidence/mutation.txt`](evidence/mutation.txt), produced by [`scripts/mutation_report.py`](../scripts/mutation_report.py); the wrong-label check also runs on every push as `test_verifier_catches_wrong_answers` |
 | Failure cases | report galleries ([`samples/report/`](../samples/report/index.html)), per-task replies in [`samples/results/`](../samples/results/) |
 | Documented manual fixes | section 3: dataset ambiguities found by auditing model failures, each turned into a rule and a regression test |

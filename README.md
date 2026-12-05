@@ -340,4 +340,4 @@ All model runs together cost about $141 at list price, on the Claude Code plan, 
 - **Bias controls:** question types are picked least-used-first, and boolean answers are balanced per generator.
 - **Plugins:** a new generator implements `sample / render / questions / ambiguity / verify` (see `vtf/generators/base.py`) and is registered in `vtf/generators/__init__.py`.
 - **Cache:** model responses are cached under `responses/<model>/`, keyed by prompt plus image hash, so re-runs are free and reproducible.
-- **Tests:** `pytest` (64 tests) covers determinism, pixel re-verification, duplicates, grader cases, the ambiguity filters, and that **the verifier rejects deliberately corrupted answers for every generator**.
+- **Tests:** `pytest` (65 tests) covers determinism, pixel re-verification, duplicates, grader cases, the ambiguity filters, and that **the verifier rejects deliberately corrupted answers for every generator**.

@@ -275,3 +275,25 @@ def test_errored_calls_are_excluded_from_accuracy(tmp_path):
     assert load_results(tmp_path)["claude-code"] == [rows[0]]
     s = summarize(rows, "claude-code")
     assert s["n"] == 1 and s["errors"] == 1 and s["accuracy"].startswith("100%")
+
+
+def test_shapes_clutter_is_grey_and_questions_say_to_ignore_it():
+    """Regression: a 4-px red clutter speck read as a red shape ('1 other red shape' for an expected 0).
+
+    Clutter must never share a colour with a real shape, and every question on a cluttered scene must say to ignore it.
+    """
+    from vtf.generators.shapes import CLUTTER, COLORS, SPECK_NOTE
+
+    g = REGISTRY["shapes"]
+    assert not {tuple(c) for c in CLUTTER} & {tuple(c) for c in COLORS.values()}
+    assert all(len(set(c)) == 1 for c in CLUTTER)  # neutral grey: r == g == b
+    cluttered = 0
+    for s in range(20):
+        rng = random.Random(s)
+        p = g.sample(rng, 7)
+        assert p["clutter"], "level 7 scenes have clutter"
+        assert all(tuple(c["rgb"]) in {tuple(x) for x in CLUTTER} for c in p["clutter"])
+        for qa in g.questions(p, {}, rng):
+            assert qa.question.startswith(SPECK_NOTE), qa.question
+            cluttered += 1
+    assert cluttered > 0
