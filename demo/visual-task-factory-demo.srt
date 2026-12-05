@@ -1,303 +1,499 @@
 1
-00:00:00,000 --> 00:00:03,027
+00:00:00,000 --> 00:00:03,011
 Vision models can describe a picture fluently.
 
 2
-00:00:03,087 --> 00:00:05,758
+00:00:03,071 --> 00:00:05,727
 But how accurately do they actually see?
 
 3
-00:00:05,818 --> 00:00:11,102
-To measure that, you need test questions whose answers are guaranteed to be correct.
+00:00:05,787 --> 00:00:10,746
+Measuring that needs test questions whose answers are guaranteed to be correct.
 
 4
-00:00:11,162 --> 00:00:16,564
+00:00:10,806 --> 00:00:16,179
 This is Visual Task Factory, our entry for Challenge Two of the Innodata AI Hackathon.
 
 5
-00:00:16,624 --> 00:00:22,026
-It generates visual reasoning tasks, proves every answer, and then finds exactly where
+00:00:16,239 --> 00:00:21,847
+It generates visual reasoning tasks, proves every answer twice, and measures exactly where
 
 6
-00:00:22,086 --> 00:00:23,510
+00:00:21,907 --> 00:00:23,324
 models stop seeing.
 
 7
-00:00:24,270 --> 00:00:30,260
-The front page reads like a certificate of verification, because that is what the project
+00:00:23,384 --> 00:00:27,280
+This walkthrough follows the five judging criteria, in order.
 
 8
-00:00:30,320 --> 00:00:31,216
-delivers.
+00:00:28,040 --> 00:00:29,226
+Criterion one:
 
 9
-00:00:31,276 --> 00:00:37,266
-The reference run issued nine hundred and eighty tasks, across seven generators and seven
+00:00:29,286 --> 00:00:31,032
+working implementation.
 
 10
-00:00:37,326 --> 00:00:38,794
-difficulty levels.
+00:00:31,092 --> 00:00:33,773
+Setup is two commands from the README:
 
 11
-00:00:38,854 --> 00:00:42,424
-Every single answer was re-derived from the pixels.
+00:00:33,833 --> 00:00:37,449
+create a Python environment, and install the package.
 
 12
-00:00:42,484 --> 00:00:47,456
-Fifty tasks were regenerated from their seed and came out byte-identical.
+00:00:37,509 --> 00:00:43,305
+That gives you the v t f command, with eleven subcommands, from generate and validate to
 
 13
-00:00:47,516 --> 00:00:53,060
-And three hundred and sixteen candidates were rejected, each with a logged reason.
+00:00:43,365 --> 00:00:45,734
+eval, sweep, and boundary search.
 
 14
-00:00:53,820 --> 00:00:55,558
-Here is one real task.
+00:00:45,794 --> 00:00:49,783
+The test suite runs sixty four tests, and all of them pass.
 
 15
-00:00:55,618 --> 00:01:00,440
-A level seven bar chart asks how many times larger Surat is than Puri.
+00:00:49,843 --> 00:00:55,390
+And a single command, v t f demo, runs the whole pipeline offline, with no API keys.
 
 16
-00:01:00,500 --> 00:01:06,477
-The reference answer, fifteen point one seven, comes straight from the scene parameters.
+00:00:56,150 --> 00:00:59,610
+The source is a small, readable Python package.
 
 17
-00:01:06,537 --> 00:01:12,772
-A separate code path measured the bars in the rendered image and got fifteen point one four,
+00:00:59,670 --> 00:01:02,533
+The core loop lives in factory dot py.
 
 18
-00:01:12,832 --> 00:01:16,047
-inside the tolerance, so the task was issued.
+00:01:02,593 --> 00:01:08,644
+For each task it samples a scene from a seed, renders it, rejects ambiguous scenes and
 
 19
-00:01:16,107 --> 00:01:19,580
-Opus, Sonnet and Haiku all answered it correctly.
+00:01:08,704 --> 00:01:13,227
+questions, and then calls the generator's independent verifier.
 
 20
-00:01:20,340 --> 00:01:23,889
-Under the hood, this is a working command line tool.
+00:01:13,287 --> 00:01:16,615
+Only a task the verifier agrees with is kept.
 
 21
-00:01:23,949 --> 00:01:26,005
-One command generates tasks.
+00:01:16,675 --> 00:01:20,069
+Every generator implements the same interface:
 
 22
-00:01:26,065 --> 00:01:31,731
-Each generator samples a scene from a seed, renders it, writes a question, and then an
+00:01:20,129 --> 00:01:23,722
+sample, render, questions, ambiguity, and verify.
 
 23
-00:01:31,791 --> 00:01:35,776
-independent verifier reads the answer back from the pixels:
+00:01:23,782 --> 00:01:26,180
+Here is the bar chart verifier.
 
 24
-00:01:35,836 --> 00:01:40,443
-measuring bars, counting objects, reading clock hands, tracing wires.
+00:01:26,240 --> 00:01:32,689
+It measures every bar in the rendered image, rejects it if any bar is off by more than three
 
 25
-00:01:40,503 --> 00:01:46,417
-Candidates that a careful person could read two ways are rejected, like these clocks whose
+00:01:32,749 --> 00:01:36,940
+pixels, and recomputes the answer from those measurements.
 
 26
-00:01:46,477 --> 00:01:47,662
-hands overlap.
+00:01:37,700 --> 00:01:39,559
+Here it is running live.
 
 27
-00:01:47,722 --> 00:01:52,578
-Then, vtf validate re-checks every task and regenerates it from its seed.
+00:01:39,619 --> 00:01:42,309
+One command generates fourteen tasks.
 
 28
-00:01:52,638 --> 00:01:56,810
-Here, all fourteen tasks pass, with zero determinism failures.
+00:01:42,369 --> 00:01:48,512
+Each card shows the question, the reference answer, and the answer re-read from the pixels.
 
 29
-00:01:57,570 --> 00:02:02,152
-The site walks through that chain using the specimen's own values:
+00:01:48,572 --> 00:01:54,588
+Four candidates were rejected, mostly clocks whose hands could be swapped to give another
 
 30
-00:02:02,212 --> 00:02:08,471
-the seed, the sampled parameters, the hash of the rendered image, the pixel measurement, and
+00:01:54,648 --> 00:01:55,675
+valid time.
 
 31
-00:02:08,531 --> 00:02:10,147
-the final agreement.
+00:01:55,735 --> 00:02:01,879
+Then, v t f validate re-checks every task from its pixels and regenerates it from its seed.
 
 32
-00:02:10,207 --> 00:02:12,920
-The answer is never typed in by hand.
+00:02:01,939 --> 00:02:05,460
+All fourteen pass, with zero determinism failures.
 
 33
-00:02:13,680 --> 00:02:17,090
-Validation is also about what we refuse to ship.
+00:02:06,220 --> 00:02:07,583
+Criterion two:
 
 34
-00:02:17,150 --> 00:02:19,404
-Most rejections are ambiguity:
+00:02:07,643 --> 00:02:09,717
+accuracy and validation.
 
 35
-00:02:19,464 --> 00:02:25,638
-two shapes of nearly the same size, clock hands that could be swapped to give another valid
+00:02:09,777 --> 00:02:15,622
+The results site presents the reference run as a certificate of verification.
 
 36
-00:02:25,698 --> 00:02:28,722
-time, or wires crossing at shallow angles.
+00:02:15,682 --> 00:02:21,954
+Nine hundred and eighty tasks, across seven generators and seven difficulty levels.
 
 37
-00:02:28,782 --> 00:02:35,020
-A task a careful person could read two ways does not test the model, so it never reaches the
+00:02:22,014 --> 00:02:26,009
+Every single answer was re-derived from the pixels.
 
 38
-00:02:35,080 --> 00:02:35,920
-dataset.
+00:02:26,069 --> 00:02:31,629
+Fifty tasks were regenerated from their seed and came out byte-identical.
 
 39
-00:02:36,680 --> 00:02:38,036
-Now, the results.
+00:02:31,689 --> 00:02:37,890
+And three hundred and sixteen candidates were rejected, each with a logged reason.
 
 40
-00:02:38,096 --> 00:02:44,067
-Claude models were queried through the Claude Code command line, with each image alone in an
+00:02:38,650 --> 00:02:40,388
+Here is one real task.
 
 41
-00:02:44,127 --> 00:02:49,853
-empty folder, only a file reader allowed, and every tool call audited, so no model could
+00:02:40,448 --> 00:02:45,270
+A level seven bar chart asks how many times larger Surat is than Puri.
 
 42
-00:02:49,913 --> 00:02:51,453
-peek at the answers.
+00:02:45,330 --> 00:02:51,307
+The reference answer, fifteen point one seven, comes straight from the scene parameters.
 
 43
-00:02:51,513 --> 00:02:54,469
-Opus scored ninety nine point five percent:
+00:02:51,367 --> 00:02:57,602
+A separate code path measured the bars in the rendered image and got fifteen point one four,
 
 44
-00:02:54,529 --> 00:02:58,593
-nine hundred and seventy five out of nine hundred and eighty.
+00:02:57,662 --> 00:03:00,877
+inside the tolerance, so the task was issued.
 
 45
-00:02:58,653 --> 00:03:01,793
-Haiku and Sonnet sit near ninety five percent.
+00:03:00,937 --> 00:03:04,410
+Opus, Sonnet and Haiku all answered it correctly.
 
 46
-00:03:01,853 --> 00:03:06,040
-Every number carries a ninety five percent confidence interval.
+00:03:05,170 --> 00:03:09,752
+The site walks through that chain using the specimen's own values:
 
 47
-00:03:06,800 --> 00:03:10,795
-Accuracy is also broken down by question family.
+00:03:09,812 --> 00:03:16,071
+the seed, the sampled parameters, the hash of the rendered image, the pixel measurement, and
 
 48
-00:03:10,855 --> 00:03:16,351
-Beyond the standard questions, we built probes for known weak spots:
+00:03:16,131 --> 00:03:17,747
+the final agreement.
 
 49
-00:03:16,411 --> 00:03:23,409
-dense counting, line tracing, mirrored clocks, misleading truncated axes, and multi-step
+00:03:17,807 --> 00:03:20,520
+The answer is never typed in by hand.
 
 50
-00:03:23,469 --> 00:03:24,610
-reasoning.
+00:03:21,280 --> 00:03:24,690
+Validation is also about what we refuse to ship.
 
 51
-00:03:24,670 --> 00:03:29,040
-Line tracing is where Sonnet and Haiku slip the most.
+00:03:24,750 --> 00:03:27,004
+Most rejections are ambiguity:
 
 52
-00:03:29,800 --> 00:03:34,410
-Controlled experiments change one setting and hold everything else fixed.
+00:03:27,064 --> 00:03:33,238
+two shapes of nearly the same size, clock hands that could be swapped to give another valid
 
 53
-00:03:34,470 --> 00:03:37,071
-Here, only the number of objects grows.
+00:03:33,298 --> 00:03:36,322
+time, or wires crossing at shallow angles.
 
 54
-00:03:37,131 --> 00:03:40,913
-An adaptive bisection search finds where each model breaks.
+00:03:36,382 --> 00:03:42,620
+A task a careful person could read two ways does not test the model, so it never reaches the
 
 55
-00:03:40,973 --> 00:03:46,648
-Haiku drops below fifty percent between one hundred and forty one and one hundred and fifty
+00:03:42,680 --> 00:03:43,520
+dataset.
 
 56
-00:03:46,708 --> 00:03:51,496
-objects, while Sonnet and Opus hold out until about two hundred and fifteen.
+00:03:44,280 --> 00:03:47,425
+And no automated check gets the final word.
 
 57
-00:03:51,556 --> 00:03:53,683
-We report negative results too:
+00:03:47,485 --> 00:03:52,069
+The label audit page lets a person verify a random sample by eye.
 
 58
-00:03:53,743 --> 00:03:58,590
-truncated chart axes, which exaggerate ratios, did not fool the model at all.
-
-59
-00:03:59,350 --> 00:04:02,427
-Anyone can inspect the evidence directly.
-
-60
-00:04:02,487 --> 00:04:07,165
-The task explorer holds three hundred and seventeen sample tasks.
-
-61
-00:04:07,225 --> 00:04:13,705
-Filter to the ones any model got wrong, narrow it to a generator, and open a task to see the
-
-62
-00:04:13,765 --> 00:04:18,710
-reference answer, the pixel measurement, and every model's raw reply.
-
-63
-00:04:19,470 --> 00:04:22,450
-The full technical report goes deeper.
-
-64
-00:04:22,510 --> 00:04:29,153
-Accuracy per generator with intervals, paired McNemar tests between models, accuracy across
-
-65
-00:04:29,213 --> 00:04:35,855
-all seven difficulty levels, every controlled experiment, the independent verification path
-
-66
-00:04:35,915 --> 00:04:42,626
-for each generator, and variation metrics, with a near-duplicate rate of just zero point two
-
-67
-00:04:42,686 --> 00:04:43,870
-two percent.
-
-68
-00:04:44,630 --> 00:04:50,915
-And because no automated check should be the final word, the label audit page lets a person
-
-69
-00:04:50,975 --> 00:04:52,747
-verify answers by eye.
-
-70
-00:04:52,807 --> 00:04:59,026
+00:03:52,129 --> 00:03:58,347
 Tasks where several models disagreed come first, because every dataset bug we found looked
 
-71
-00:04:59,086 --> 00:05:00,073
+59
+00:03:58,407 --> 00:03:59,394
 like that.
 
-72
-00:05:00,133 --> 00:05:05,110
+60
+00:03:59,454 --> 00:04:04,430
 Six ambiguities found this way became new filters and regression tests.
 
+61
+00:04:05,190 --> 00:04:06,653
+Criterion three:
+
+62
+00:04:06,713 --> 00:04:08,522
+meaningful variation.
+
+63
+00:04:08,582 --> 00:04:12,190
+Seven generators cover different visual skills:
+
+64
+00:04:12,250 --> 00:04:18,212
+bar charts, tables, clocks, crowds of objects, shapes, graphs, and tangled wires.
+
+65
+00:04:18,272 --> 00:04:24,442
+Each has seven difficulty levels that change the scene itself, not just its colours.
+
+66
+00:04:24,502 --> 00:04:27,210
+In the explorer, filter to clocks.
+
+67
+00:04:27,270 --> 00:04:33,163
+At level one, every numeral is printed and the time is on the hour or half hour.
+
+68
+00:04:33,223 --> 00:04:39,808
+By level seven the numerals and ticks are gone, a second hand is added, and some dials are
+
+69
+00:04:39,868 --> 00:04:40,846
+mirrored.
+
+70
+00:04:40,906 --> 00:04:45,830
+For wires, the levels go from two wires up to eight crossing ones.
+
+71
+00:04:46,590 --> 00:04:50,121
+The report measures variation instead of just claiming it.
+
+72
+00:04:50,181 --> 00:04:55,563
+Nine hundred and eighty tasks have nine hundred and eighty unique images and forty question
+
 73
-00:05:05,870 --> 00:05:11,655
-Everything is deterministic, open, and reproducible from a single seed, with sixty four
+00:04:55,623 --> 00:04:56,460
+templates.
 
 74
-00:05:11,715 --> 00:05:15,614
-automated tests and continuous integration on every push.
+00:04:56,520 --> 00:05:00,444
+The near-duplicate image rate is just zero point two two percent.
 
 75
-00:05:15,674 --> 00:05:21,584
-Visual Task Factory is a reusable instrument for measuring what vision models really see.
+00:05:00,504 --> 00:05:05,605
+Difficulty levels are perfectly balanced, question types are spread evenly within each
 
 76
-00:05:21,644 --> 00:05:22,590
+00:05:05,665 --> 00:05:09,140
+generator, and yes or no answers are split almost evenly.
+
+77
+00:05:09,900 --> 00:05:11,729
+Criterion four:
+
+78
+00:05:11,789 --> 00:05:14,787
+originality and engineering.
+
+79
+00:05:14,847 --> 00:05:23,601
+The core idea is two independent answer paths, one from the scene parameters and one re-read
+
+80
+00:05:23,661 --> 00:05:25,580
+from the pixels.
+
+81
+00:05:25,640 --> 00:05:32,506
+Ambiguity filters reject anything a careful person could read two ways.
+
+82
+00:05:32,566 --> 00:05:37,903
+Every task is deterministic from its seed, and hashed.
+
+83
+00:05:37,963 --> 00:05:42,400
+Generators are plugins behind one interface.
+
+84
+00:05:42,460 --> 00:05:45,548
+Model evaluation is isolated:
+
+85
+00:05:45,608 --> 00:05:53,643
+one image per empty folder, only a file reader allowed, and every tool call audited.
+
+86
+00:05:53,703 --> 00:06:00,658
+Controlled sweeps and an adaptive bisection search find breaking points.
+
+87
+00:06:00,718 --> 00:06:08,753
+Every accuracy has a Wilson interval, model comparisons use exact McNemar tests, and
+
+88
+00:06:08,813 --> 00:06:14,060
+continuous integration runs everything on every push.
+
+89
+00:06:14,820 --> 00:06:15,967
+Criterion five:
+
+90
+00:06:16,027 --> 00:06:17,978
+practical impact and clarity.
+
+91
+00:06:18,038 --> 00:06:20,218
+We evaluated three Claude models:
+
+92
+00:06:20,278 --> 00:06:25,849
+Opus and Haiku on all nine hundred and eighty tasks, and Sonnet on a two hundred and seventy
+
+93
+00:06:25,909 --> 00:06:27,113
+two task subset.
+
+94
+00:06:27,173 --> 00:06:29,928
+Opus scored ninety nine point five percent:
+
+95
+00:06:29,988 --> 00:06:33,778
+nine hundred and seventy five out of nine hundred and eighty.
+
+96
+00:06:33,838 --> 00:06:36,766
+Haiku and Sonnet sit near ninety five percent.
+
+97
+00:06:36,826 --> 00:06:40,730
+Every number carries a ninety five percent confidence interval.
+
+98
+00:06:41,490 --> 00:06:45,485
+Accuracy is also broken down by question family.
+
+99
+00:06:45,545 --> 00:06:51,041
+Beyond the standard questions, we built probes for known weak spots:
+
+100
+00:06:51,101 --> 00:06:58,099
+dense counting, line tracing, mirrored clocks, misleading truncated axes, and multi-step
+
+101
+00:06:58,159 --> 00:06:59,300
+reasoning.
+
+102
+00:06:59,360 --> 00:07:03,730
+Line tracing is where Sonnet and Haiku slip the most.
+
+103
+00:07:04,490 --> 00:07:09,100
+Controlled experiments change one setting and hold everything else fixed.
+
+104
+00:07:09,160 --> 00:07:11,761
+Here, only the number of objects grows.
+
+105
+00:07:11,821 --> 00:07:15,603
+An adaptive bisection search finds where each model breaks.
+
+106
+00:07:15,663 --> 00:07:21,338
+Haiku drops below fifty percent between one hundred and forty one and one hundred and fifty
+
+107
+00:07:21,398 --> 00:07:26,186
+objects, while Sonnet and Opus hold out until about two hundred and fifteen.
+
+108
+00:07:26,246 --> 00:07:28,373
+We report negative results too:
+
+109
+00:07:28,433 --> 00:07:33,280
+truncated chart axes, which exaggerate ratios, did not fool the model at all.
+
+110
+00:07:34,040 --> 00:07:37,765
+For engineers, the full technical report goes deeper:
+
+111
+00:07:37,825 --> 00:07:43,858
+accuracy per generator, paired tests between models, accuracy across all seven difficulty
+
+112
+00:07:43,918 --> 00:07:48,284
+levels, every controlled experiment, and galleries of failures.
+
+113
+00:07:48,344 --> 00:07:52,967
+For a team choosing a vision model, it answers practical questions:
+
+114
+00:07:53,027 --> 00:07:58,868
+which model to trust for counting, for charts, or for tracing lines, and at what scene
+
+115
+00:07:58,928 --> 00:08:00,600
+complexity it breaks.
+
+116
+00:08:01,360 --> 00:08:03,119
+To recap the submission.
+
+117
+00:08:03,179 --> 00:08:06,636
+A working command line tool and a live results site.
+
+118
+00:08:06,696 --> 00:08:11,063
+Open source code, with sixty four tests and continuous integration.
+
+119
+00:08:11,123 --> 00:08:13,428
+Setup instructions in the README.
+
+120
+00:08:13,488 --> 00:08:17,006
+Sample outputs, with images and every model's answer.
+
+121
+00:08:17,066 --> 00:08:18,886
+Full validation evidence.
+
+122
+00:08:18,946 --> 00:08:20,766
+And a technical write-up.
+
+123
+00:08:20,826 --> 00:08:26,709
+Visual Task Factory is a reusable, deterministic instrument for measuring what vision models
+
+124
+00:08:26,769 --> 00:08:27,740
+really see.
+
+125
+00:08:27,800 --> 00:08:28,710
 Thank you.

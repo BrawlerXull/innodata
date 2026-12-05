@@ -27,6 +27,19 @@ OVERLAY = r"""
     box-shadow:0 12px 30px -12px rgb(27 47 107/.6);opacity:0;transform:translateY(-8px);transition:opacity 400ms cubic-bezier(.23,1,.32,1),transform 400ms cubic-bezier(.23,1,.32,1)}
   #demo-lt small{display:block;font-weight:400;opacity:.8;font-size:13px}
   #demo-lt.on{opacity:1;transform:none}
+  #demo-badge{position:fixed;bottom:6px;left:12px;z-index:2147483645;display:flex;align-items:center;gap:10px;background:#1b2f6b;color:#fff;
+    padding:7px 14px 7px 8px;border-radius:999px;font:600 13px/1 -apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 8px 22px -10px rgb(27 47 107/.7);pointer-events:none}
+  #demo-badge .n{background:#fff;color:#1b2f6b;border-radius:999px;padding:4px 8px;font-size:12px}
+  #demo-badge .w{opacity:.75;font-weight:500}
+  #demo-chap{position:fixed;inset:0;z-index:2147483640;background:#1b2f6b;color:#fff;display:grid;place-items:center;text-align:center;
+    transition:opacity 600ms cubic-bezier(.23,1,.32,1)}
+  #demo-chap .k{font:600 15px/1 -apple-system,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+  #demo-chap .t{font:600 62px/1.05 'Source Serif 4',Georgia,serif;letter-spacing:-.02em;margin:18px 0 20px;opacity:0;transform:translateY(12px);transition:opacity 600ms cubic-bezier(.23,1,.32,1) 120ms,transform 600ms cubic-bezier(.23,1,.32,1) 120ms}
+  #demo-chap.in .t{opacity:1;transform:none}
+  #demo-chap .w{display:inline-block;font:600 18px/1 -apple-system,sans-serif;border:1.5px solid rgb(255 255 255/.5);border-radius:999px;padding:9px 18px}
+  #demo-chap .bar{display:flex;gap:8px;justify-content:center;margin-top:34px}
+  #demo-chap .bar i{width:46px;height:5px;border-radius:3px;background:rgb(255 255 255/.22)}
+  #demo-chap .bar i.on{background:#fff}
   html{scroll-behavior:auto !important}`;
   const st = document.createElement("style"); st.textContent = css;
   const add = () => {
@@ -37,6 +50,7 @@ OVERLAY = r"""
     const cap = document.createElement("div"); cap.id = "demo-cap"; document.body.appendChild(cap);
     const pos = JSON.parse(sessionStorage.getItem("demo-pos") || "[640,400]");
     c.style.transform = `translate(${pos[0]}px,${pos[1]}px)`;
+    window.__badge();
     document.addEventListener("mousemove", e => { c.style.transform = `translate(${e.clientX}px,${e.clientY}px)`;
       sessionStorage.setItem("demo-pos", JSON.stringify([e.clientX, e.clientY])); }, true);
     document.addEventListener("mousedown", () => { c.classList.remove("click"); void c.offsetWidth; c.classList.add("click"); }, true);
@@ -51,6 +65,21 @@ OVERLAY = r"""
       window.__capTimers.push(setTimeout(() => { const c = cap(); if (c.textContent === text) c.classList.remove("on"); }, end - offsetMs));
     }
   };
+  window.__badge = () => {
+    document.getElementById("demo-badge")?.remove();
+    const ch = JSON.parse(sessionStorage.getItem("demo-ch") || "null"); if (!ch) return;
+    const b = document.createElement("div"); b.id = "demo-badge";
+    b.innerHTML = `<span class="n">${ch[0]} / 5</span><span>${ch[1]}</span><span class="w">${ch[2]}</span>`; document.body.appendChild(b);
+  };
+  window.__chapter = (n, title, weight, ms) => {
+    sessionStorage.setItem("demo-ch", JSON.stringify([n, title, weight])); window.__badge();
+    const t = document.createElement("div"); t.id = "demo-chap";
+    t.innerHTML = `<div><div class="k">Judging criterion ${n} of 5</div><div class="t">${title}</div><span class="w">${weight} of the score</span>
+      <div class="bar">${[1,2,3,4,5].map(i => `<i class="${i<=n?'on':''}"></i>`).join("")}</div></div>`;
+    document.body.appendChild(t); requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add("in")));
+    setTimeout(() => { t.style.opacity = "0"; setTimeout(() => t.remove(), 700); }, ms);
+  };
+  window.__nobadge = () => { sessionStorage.removeItem("demo-ch"); document.getElementById("demo-badge")?.remove(); };
   window.__scroll = (y, ms) => new Promise(res => {
     const y0 = scrollY, t0 = performance.now(), ease = t => 1 - Math.pow(1 - t, 3) * (1 - t) ** 0; // cubic-ish
     const e2 = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -94,6 +123,20 @@ class Demo:
     async def goto(self, path):
         await self.page.goto(BASE + path, wait_until="networkidle")
         await self.page.wait_for_timeout(150)
+        await self.caps(self.sc, self.T.elapsed())
+
+    async def chapter(self):
+        n, title, w = self.sc["chapter"]
+        await self.page.evaluate("([n,t,w]) => window.__chapter(n, t, w, 3300)", [n, title, w])
+
+    def at(self, phrase, extra=0.0):
+        """Time (s, scene-relative) at which a phrase is spoken, estimated from its character offset."""
+        txt = self.sc["text"]; i = txt.find(phrase)
+        assert i >= 0, phrase
+        return self.sc["duration"] * i / len(txt) + extra
+
+    async def when(self, phrase, extra=0.0):
+        await self.T(self.at(phrase, extra))
 
     async def move_to(self, sel, ms=700, nth=0, dx=0.5, dy=0.5):
         loc = self.page.locator(sel).nth(nth)
@@ -128,33 +171,89 @@ class Demo:
 
 
 async def scene_intro(d, sc, T):
+    await d.page.evaluate("() => window.__nobadge()")
     await d.page.evaluate("""() => { const t=document.createElement('div'); t.id='demo-title';
       t.style.cssText='position:fixed;inset:0;z-index:2147483640;background:#1b2f6b;display:grid;place-items:center;text-align:center;color:#fff;transition:opacity 700ms cubic-bezier(.23,1,.32,1),transform 700ms cubic-bezier(.23,1,.32,1)';
       t.innerHTML='<div><div style="font:600 64px/1.05 \\'Source Serif 4\\',Georgia,serif;letter-spacing:-.02em">Visual Task Factory</div>'+
         '<div style="margin-top:14px;font:400 20px/1.4 -apple-system,sans-serif;opacity:.85">Synthetic visual reasoning tasks with answers checked twice</div>'+
         '<div style="margin-top:28px;font:500 14px/1 -apple-system,sans-serif;letter-spacing:.12em;text-transform:uppercase;opacity:.7">Innodata AI Hackathon 2026 · Challenge 02</div></div>';
       document.body.appendChild(t); }""")
-    await T(4.2)
+    await T(4.6)
     await d.page.evaluate("() => { const t=document.getElementById('demo-title'); t.style.opacity='0'; t.style.transform='scale(1.03)'; setTimeout(()=>t.remove(), 800); }")
     await d.move_to(".cert-head h1", 1600)
-    await T(10)
+    await d.when("It generates")
     await d.move_to(".specimen img", 1400)
-    await T(17)
+    await d.when("This walkthrough")
     await d.move_to(".statement", 1200)
 
 
+async def scene_setup(d, sc, T):
+    await d.goto("setup.html")
+    await d.chapter()
+    await d.page.mouse.move(-50, -50)
+    await d.when("Setup is two")
+    await d.page.evaluate("() => { box(0); step(0) }")
+    await d.when("and install the package")
+    await d.page.evaluate("() => { step(1) }")
+    await d.when("That gives you")
+    await d.page.evaluate("() => { step(2) }")
+    await d.when("The test suite")
+    await d.page.evaluate("() => { step(3); box(2) }")
+    await d.when("And a single command")
+    await d.page.evaluate("() => { box(1); step(4) }")
+
+
+async def scene_code(d, sc, T):
+    await d.goto("code.html")
+    show = lambda *a: d.page.evaluate("a => show(...a)", list(a))
+    await d.move_to("#tree div:nth-child(1)", 900)
+    await d.when("The core loop")
+    await d.move_to("#tree div.on", 800)
+    await d.when("it samples a scene")
+    await show(0, 31, 40)
+    await d.move_to(".ln.hl", 700)
+    await d.when("rejects ambiguous")
+    await show(0, 44, 47)
+    await d.page.wait_for_timeout(1300)
+    await show(0, 61, 65)
+    await d.when("and then calls")
+    await show(0, 66, 71)
+    await d.move_to(".ln.hl", 700, nth=0, dx=0.25)
+    await d.when("Only a task")
+    await show(0, 72, 84)
+    await d.when("Every generator")
+    await show(1, 58, 75)
+    await d.move_to("#tree div.on", 800)
+    await d.when("Here is the bar")
+    await show(2, 262, 277)
+    await d.move_to("#tree div.on", 700)
+    await d.when("It measures every")
+    await show(2, 263, 264)
+    await d.move_to(".ln.hl", 700, dx=0.3)
+    await d.when("rejects it if")
+    await show(2, 265, 267)
+    await d.when("and recomputes")
+    await show(2, 268, 277)
+
+
+async def scene_run(d, sc, T):
+    await d.goto("terminal.html")
+    await d.page.mouse.move(-50, -50)
+    await d.page.evaluate("ms => { window.play(ms) }", sc["duration"] * 1000)
+
+
 async def scene_certificate(d, sc, T):
+    await d.goto("index.html")
+    await d.chapter()
+    await d.when("The results site")
     await d.focus(".serial")
     await d.move_to(".serial", 900)
-    await T(4.5)
-    await d.focus(".serial", False)
-    marks = [5.5, 11, 16.5, 21.5]
-    for i, at in enumerate(marks):
-        await T(at)
+    for i, ph in enumerate(["Nine hundred", "Every single", "Fifty tasks", "And three hundred"]):
+        await d.when(ph)
         await d.unfocus_all()
         await d.focus(".fields .field", True, i)
         await d.move_to(".fields .field dd", 700, i)
-    await T(27.5)
+    await T(sc["duration"] - 0.8)
     await d.unfocus_all()
 
 
@@ -162,7 +261,6 @@ async def scene_specimen(d, sc, T):
     await d.scroll_to(".specimen", ms=1300, offset=70)
     await d.focus(".specimen")
     await d.move_to(".specimen img", 900, dx=0.55, dy=0.35)
-    await T(3)
     await T(5.5)
     await d.scroll_to(".specimen-q", ms=1100, offset=120)
     await d.move_to(".specimen-q", 800)
@@ -181,19 +279,9 @@ async def scene_specimen(d, sc, T):
     await d.move_to(".stamp", 900)
     await T(24.6)
     await d.unfocus_all()
-    await d.scroll_to(y=0, ms=900)
-
-
-async def scene_terminal(d, sc, T):
-    await d.goto("terminal.html")
-    await d.caps(sc, T.elapsed())
-    await d.page.mouse.move(-50, -50)
-    await d.page.evaluate("ms => { window.play(ms) }", sc["duration"] * 1000)
 
 
 async def scene_procedure(d, sc, T):
-    await d.goto("index.html")
-    await d.caps(sc, T.elapsed())
     await d.scroll_to("#procedure", ms=1400, offset=70)
     for i, at in enumerate([3.5, 5.5, 7.5, 10.5, 12.5]):
         await T(at)
@@ -219,18 +307,93 @@ async def scene_rejected(d, sc, T):
     await d.unfocus_all()
 
 
+async def scene_audit(d, sc, T):
+    await d.goto("audit/")
+    await d.page.evaluate("() => localStorage.clear()")
+    await d.move_to(".ex-head h1", 800)
+    await d.when("Tasks where")
+    await d.scroll_to(".acard", ms=1000, offset=90)
+    await d.focus(".suspect", True, 0)
+    await d.move_to(".suspect", 800)
+    await d.when("because every")
+    await d.focus(".suspect", False, 0)
+    await d.move_to(".acard .aimg img", 900)
+    await d.when("Six ambiguities")
+    await d.click(".acard .seg button[data-v=correct]", 800, 0)
+    await d.page.wait_for_timeout(1200)
+    await d.scroll_to(".acard:nth-of-type(2)", ms=900, offset=90)
+    await d.click(".acard .seg button[data-v=correct]", 800, 1)
+    await d.page.wait_for_timeout(600)
+    await d.move_to("#prog", 800)
+
+
+async def scene_variety(d, sc, T):
+    await d.goto("explore.html")
+    await d.chapter()
+    await d.when("Seven generators")
+    await d.move_to("#f-gen", 900)
+    await d.when("Each has seven")
+    await d.move_to("#f-level", 900)
+    await d.when("In the explorer")
+    await d.click("#f-gen label.chip:has(input[value=clock]) > span", 800)
+    await d.when("At level one")
+    await d.click("#f-level label.chip:has(input[value='1']) > span", 800)
+    await d.move_to("#cards .card img", 800, 0)
+    await d.when("By level seven")
+    await d.click("#f-level label.chip:has(input[value='1']) > span", 700)
+    await d.click("#f-level label.chip:has(input[value='7']) > span", 700)
+    await d.move_to("#cards .card img", 800, 1)
+    await d.when("For wires")
+    await d.click("#f-gen label.chip:has(input[value=clock]) > span", 700)
+    await d.click("#f-gen label.chip:has(input[value=wires]) > span", 700)
+    await d.move_to("#cards .card img", 800, 0)
+
+
+async def scene_varreport(d, sc, T):
+    await d.goto("report/#variation")
+    await d.scroll_to("#variation", ms=10, offset=70)
+    for ph, i in [("Nine hundred", 1), ("forty question", 3), ("The near-duplicate", 5), ("Difficulty levels", 6), ("and yes or no", 7)]:
+        await d.when(ph)
+        await d.unfocus_all()
+        await d.focus("#variation .fields .field", True, i)
+        await d.move_to("#variation .fields .field dd", 600, i)
+        if ph == "Difficulty levels":
+            await d.page.wait_for_timeout(1500)
+            await d.unfocus_all()
+            await d.scroll_to("#variation table", ms=1200, offset=110)
+            await d.move_to("#variation table tbody tr", 700, 3)
+            await d.page.wait_for_timeout(1200)
+            await d.scroll_to("#variation", ms=1000, offset=70)
+    await T(sc["duration"] - 0.6)
+    await d.unfocus_all()
+
+
+async def scene_engineering(d, sc, T):
+    await d.goto("engineering.html")
+    await d.chapter()
+    for i, ph in enumerate(["The core idea", "Ambiguity filters", "Every task is deterministic", "Generators are plugins",
+                            "Model evaluation", "Controlled sweeps", "Every accuracy", "and continuous"]):
+        await d.when(ph)
+        await d.page.evaluate("i => reveal(i)", i)
+        await d.move_to(f"#c{i} b", 600)
+    await T(sc["duration"] - 1)
+    await d.page.evaluate("() => cool()")
+
+
 async def scene_results(d, sc, T):
+    await d.goto("index.html")
+    await d.chapter()
     await d.scroll_to("#results", ms=1400, offset=70)
     await d.move_to("#results .lede", 900)
-    await T(13)
+    await d.when("Opus scored")
     await d.focus("#results table.tbl tbody tr", True, 0)
     await d.move_to("#results table.tbl tbody tr .ci", 900, 0)
-    await T(20.5)
+    await d.when("Haiku and Sonnet")
     await d.focus("#results table.tbl tbody tr", False, 0)
     await d.focus("#results table.tbl tbody tr", True, 1)
     await d.focus("#results table.tbl tbody tr", True, 2)
     await d.move_to("#results table.tbl tbody tr .ci", 800, 2)
-    await T(25)
+    await d.when("Every number")
     await d.unfocus_all()
     await d.move_to("#results table.tbl thead th", 700, 4)
 
@@ -239,7 +402,6 @@ async def scene_families(d, sc, T):
     await d.scroll_to("table.fam", ms=1200, offset=170)
     await d.focus("table.fam")
     await d.move_to("table.fam tbody tr td", 900, 0)
-    await T(9)
     for at, row in [(9, 1), (10.5, 2), (12, 3), (13.5, 4), (15, 5)]:
         await T(at)
         await d.move_to("table.fam tbody tr td", 450, row * 4)
@@ -257,7 +419,7 @@ async def scene_limits(d, sc, T):
     await d.focus("#limits .figure")
     n = await d.page.locator("svg.plot g.pt").count()
     idx = list(range(0, n, max(1, n // 10)))[:10]
-    for k, i in enumerate(idx):
+    for i in idx:
         await d.move_to("svg.plot g.pt .dot", 330, i)
     await T(12)
     await d.focus("#limits .figure", False)
@@ -271,94 +433,46 @@ async def scene_limits(d, sc, T):
     await d.unfocus_all()
 
 
-async def scene_explorer(d, sc, T):
-    await d.goto("explore.html")
-    await d.caps(sc, T.elapsed())
-    await d.move_to(".ex-status b", 900)
-    await T(5.5)
-    await d.click("label.chip:has(input[value=missed]) > span", 800)
-    await T(8.5)
-    await d.click("#f-gen label.chip:has(input[value=wires]) > span", 900)
-    await T(11)
-    await d.click("#cards .card", 900, 0)
-    await d.page.wait_for_timeout(500)
-    await d.move_to("#detail .readings tr", 800, 0)
-    await T(14.5)
-    await d.move_to("#detail .readings tr", 600, 1)
-    await T(16)
-    await d.move_to("#detail .readings tr", 600, 3)
-    await T(18.6)
-    await d.click("#detail .x", 600)
-
-
 async def scene_report(d, sc, T):
     await d.goto("report/")
-    await d.caps(sc, T.elapsed())
     await d.move_to(".fields-grid .field", 800, 0)
-    await T(2.5)
+    await d.when("accuracy per generator")
     await d.click(".toc a", 700, 0)
     await d.scroll_to("#models", ms=900, offset=70)
     await d.move_to("#models table tbody tr td.num b", 700, 3)
-    await T(7)
+    await d.when("paired tests")
     await d.scroll_to("#models h3:last-of-type", ms=1000, offset=80)
-    await T(9.5)
+    await d.when("accuracy across")
     await d.click(".toc a", 600, 1)
     await d.scroll_to("#difficulty", ms=1000, offset=70)
     await d.move_to("#difficulty img", 900)
-    await T(13)
+    await d.when("every controlled")
     await d.click(".toc a", 600, 2)
     await d.scroll_to("#experiments", ms=1000, offset=70)
     await d.scroll_to("#experiments .rfig:nth-of-type(4)", ms=1800, offset=90)
-    await T(16.5)
-    await d.click(".toc a", 600, 3)
-    await d.scroll_to("#validation", ms=1000, offset=70)
-    await d.move_to("#validation table tbody tr td", 700, 1)
-    await T(20)
-    await d.click(".toc a", 600, 4)
-    await d.scroll_to("#variation", ms=1000, offset=70)
-    await d.focus("#variation .fields .field", True, 2)
-    await d.move_to("#variation .fields .field dd", 700, 2)
-
-
-async def scene_audit(d, sc, T):
-    await d.goto("audit/")
-    await d.caps(sc, T.elapsed())
-    await d.page.evaluate("() => localStorage.clear()")
-    await d.move_to(".ex-head h1", 800)
-    await T(5)
-    await d.scroll_to(".acard", ms=1000, offset=90)
-    await d.focus(".suspect", True, 0)
-    await d.move_to(".suspect", 800)
-    await T(9.5)
-    await d.focus(".suspect", False, 0)
-    await d.move_to(".acard .aimg img", 900)
-    await T(12.5)
-    await d.click(".acard .seg button[data-v=correct]", 800, 0)
-    await T(14.5)
-    await d.scroll_to(".acard:nth-of-type(2)", ms=900, offset=90)
-    await d.click(".acard .seg button[data-v=correct]", 800, 1)
-    await T(17)
-    await d.move_to("#prog", 800)
+    await d.when("and galleries")
+    await d.click(".toc a", 600, 5)
+    await d.scroll_to("#failures", ms=1000, offset=70)
+    await d.move_to("#failures img", 800)
+    await d.when("which model to trust")
+    await d.scroll_to("#models", ms=1400, offset=70)
+    await d.move_to("#models table tbody tr td", 700, 1)
 
 
 async def scene_close(d, sc, T):
-    await d.goto("index.html")
-    await d.caps(sc, T.elapsed())
-    await d.scroll_to(".close", ms=1600, offset=120)
-    await d.focus("pre.cmd")
-    await d.move_to("pre.cmd", 900)
-    await T(7.5)
-    await d.unfocus_all()
-    await d.scroll_to(y=0, ms=1800)
-    await d.page.evaluate("""() => { const l=document.createElement('div'); l.id='demo-lt'; l.style.bottom='auto'; l.style.top='76px'; l.style.left='50%'; l.style.transform='translateX(-50%)';
-      l.innerHTML='visual-task-factory.vercel.app<small>github.com/BrawlerXull/innodata</small>'; document.body.appendChild(l);
-      requestAnimationFrame(()=>{ l.classList.add('on'); l.style.transform='translateX(-50%)'; }); }""")
-    await d.move_to(".stamp", 1200)
+    await d.page.evaluate("() => window.__nobadge()")
+    await d.goto("checklist.html")
+    await d.page.evaluate("() => window.__nobadge()")
+    for i, ph in enumerate(["A working command", "Open source", "Setup instructions", "Sample outputs", "Full validation", "And a technical"]):
+        await d.when(ph)
+        await d.page.evaluate("i => tick(i)", i)
+        await d.move_to(f"#i{i} code", 500)
+    await d.when("Visual Task Factory is")
+    await d.page.evaluate("() => links()")
+    await d.move_to("#links", 900)
 
 
-SCENES = {"intro": scene_intro, "certificate": scene_certificate, "specimen": scene_specimen, "terminal": scene_terminal,
-          "procedure": scene_procedure, "rejected": scene_rejected, "results": scene_results, "families": scene_families,
-          "limits": scene_limits, "explorer": scene_explorer, "report": scene_report, "audit": scene_audit, "close": scene_close}
+SCENES = {k[6:]: v for k, v in dict(globals()).items() if k.startswith("scene_")}
 
 
 async def main():
@@ -381,7 +495,7 @@ async def main():
 
         cdp.on("Page.screencastFrame", on_frame)
         d = Demo(page)
-        await d.goto("index.html")
+        await page.goto(BASE + "index.html", wait_until="networkidle")
         await page.mouse.move(640, 400)
         await page.wait_for_timeout(800)
         await cdp.send("Page.startScreencast", {"format": "jpeg", "quality": 92, "maxWidth": 1920, "maxHeight": 1200, "everyNthFrame": 1})
@@ -404,8 +518,8 @@ async def main():
 
             T = Timer()
             marks.append(s0)
-            if sc["id"] not in ("terminal", "procedure", "explorer", "report", "audit", "close"):
-                await d.caps(sc, T.elapsed())
+            d.sc, d.T = sc, T
+            await d.caps(sc, T.elapsed())
             await SCENES[sc["id"]](d, sc, T)
             over = T.elapsed() - sc["duration"]
             print(f"{sc['id']:12s} start {s0:6.1f}s  actions overran by {over:+.1f}s" if over > 0 else f"{sc['id']:12s} start {s0:6.1f}s ok")
