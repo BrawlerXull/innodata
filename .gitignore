@@ -8,3 +8,7 @@ data/
 build/
 dist/
 .DS_Store
+.impeccable/review/
+.impeccable/mocks/
+.impeccable/questions/
+.taste-skill/

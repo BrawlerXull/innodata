@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Explore tasks · Visual Task Factory</title><meta name=description content="Browse the sample tasks, their verified answers and every model&#x27;s reply."><meta name=theme-color content="#f1f4f8"><meta property="og:title" content="Explore tasks · Visual Task Factory"><meta property="og:description" content="Browse the sample tasks, their verified answers and every model&#x27;s reply."><link rel="preload" href="assets/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/site.css"><link rel="icon" href="assets/icon.svg" type="image/svg+xml"></head><body><a class="skip" href="#main">Skip to content</a><header class="bar"><div class="wrap"><a class="mark" href="index.html"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="13" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="1.5 2"/><path d="M8.5 13.3l3 2.9 6-6.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Visual Task Factory</a><nav class="nav" aria-label="Site"><a href="index.html">Certificate</a><a href="explore.html" aria-current=page>Explore tasks</a><a href="report/">Full report</a><a href="audit/">Label audit</a><a href="https://github.com/BrawlerXull/innodata">Source</a></nav></div></header><main id="main"><div class="wrap">
+<header class="ex-head"><h1>Explore the sample tasks</h1>
+<p class="lede" style="margin:0">317 of the reference run's tasks: two per generator and level, every task a model got wrong, and every task the report shows. Select one to see how its answer was measured and what each model replied.</p></header>
+<div class="ex">
+  <aside class="filters" aria-label="Filters">
+    <fieldset><legend>Outcome</legend><div class="chips">
+      <label class="chip"><input type="radio" name="outcome" value="all" checked><span>All</span></label>
+      <label class="chip"><input type="radio" name="outcome" value="missed"><span><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Any model wrong</span></label>
+      <label class="chip"><input type="radio" name="outcome" value="clean"><span><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>All correct</span></label>
+    </div></fieldset>
+    <fieldset><legend>Generator</legend><div class="chips" id="f-gen"></div></fieldset>
+    <fieldset><legend>Difficulty level</legend><div class="chips" id="f-level"></div></fieldset>
+    <fieldset><legend>Question family</legend><div class="chips" id="f-family"></div></fieldset>
+    <button class="btn btn-quiet" id="reset" type="button">Clear filters</button>
+  </aside>
+  <div>
+    <div class="ex-status" aria-live="polite"><span><b id="count">317</b> tasks</span><span id="count-missed"></span></div>
+    <div class="cards" id="cards"><div class="empty">Loading tasks…</div></div>
+    <div class="more"><button class="btn btn-quiet" id="more" type="button" hidden>Show more</button></div>
+  </div>
+</div></div></main>
+<dialog class="detail" id="detail" aria-label="Task detail"></dialog>
+<noscript><p class="wrap">The explorer needs JavaScript. The same tasks are in <a href="tasks.jsonl">tasks.jsonl</a>.</p></noscript>
+<footer class="foot"><div class="wrap">Raw data: <a href="tasks.jsonl">tasks.jsonl</a> · <a href="data/tasks.json">tasks.json</a> (with model answers) · <a href="validation.json">validation.json</a></div></footer>
+<script src="assets/explore.js" defer></script>
+</body></html>

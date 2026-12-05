@@ -28,6 +28,9 @@ vtf = "vtf.cli:main"
 [tool.setuptools.packages.find]
 include = ["vtf*"]
 
+[tool.setuptools.package-data]
+vtf = ["site_assets/*", "site_assets/fonts/*"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
@@ -41,4 +44,4 @@ ignore = ["E731", "B905", "UP031"]
 
 [tool.ruff.lint.per-file-ignores]
 # embedded HTML / CSS / Markdown templates
-"vtf/{audit,export,report}.py" = ["E501"]
+"vtf/{audit,export,report,site}.py" = ["E501"]
