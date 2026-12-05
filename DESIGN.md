@@ -31,3 +31,10 @@ Type: Source Serif 4 (self-hosted variable woff2) for headings, the certificate 
 ## Motion
 
 Strong ease-out `cubic-bezier(0.23, 1, 0.32, 1)`. One authored moment: the specimen stamp presses in once on load (260ms, after 450ms). Buttons press to 0.97 (120ms); cards lift 2px on hover (fine pointers only); dialog enters at 0.97 scale + fade (200ms). Filters update instantly. Reduced motion: opacity only.
+
+## Report and audit page
+
+The full report (`vtf/report.py`) and the label audit (`vtf/audit.py`) share the stylesheet, top bar and palette through `vtf/theme.py`, which also installs `assets/` next to any data directory and styles every matplotlib chart (`apply_mpl`, `model_color`; prompt-style variants and baselines are dashed).
+
+- **Report**: summary fields in a grid (value above label), a sticky contents rail, accuracy cells with the interval and n beneath (red under 90%), figures on sheets with a table view, task cards reused from the explorer.
+- **Audit**: one card per task (image | question, stored answer, Correct / Wrong / Ambiguous segmented control, note), card border takes the mark's colour, fixed progress bar with a scaleX meter and the download action.
