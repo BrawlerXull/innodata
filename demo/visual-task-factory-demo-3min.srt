@@ -1,0 +1,203 @@
+1
+00:00:00,000 --> 00:00:04,383
+Vision models describe pictures fluently, but how accurately do they see?
+
+2
+00:00:04,443 --> 00:00:09,783
+Visual Task Factory, our entry for Challenge Two, generates visual reasoning tasks, proves
+
+3
+00:00:09,843 --> 00:00:13,214
+every answer twice, and finds where models stop seeing.
+
+4
+00:00:13,274 --> 00:00:15,520
+Here it is, criterion by criterion.
+
+5
+00:00:16,080 --> 00:00:17,277
+Criterion one:
+
+6
+00:00:17,337 --> 00:00:19,100
+working implementation.
+
+7
+00:00:19,160 --> 00:00:23,815
+Setup is two commands from the README, and all sixty four tests pass.
+
+8
+00:00:23,875 --> 00:00:25,953
+One command generates tasks.
+
+9
+00:00:26,013 --> 00:00:31,925
+Each generator samples a scene from a seed, renders it, and an independent verifier reads
+
+10
+00:00:31,985 --> 00:00:34,314
+the answer back from the pixels.
+
+11
+00:00:34,374 --> 00:00:39,029
+Ambiguous candidates, like clocks with swappable hands, are rejected.
+
+12
+00:00:39,089 --> 00:00:45,127
+V t f validate re-checks every task and regenerates it from its seed, with zero determinism
+
+13
+00:00:45,187 --> 00:00:46,070
+failures.
+
+14
+00:00:46,630 --> 00:00:47,757
+Criterion two:
+
+15
+00:00:47,817 --> 00:00:49,536
+accuracy and validation.
+
+16
+00:00:49,596 --> 00:00:55,351
+The reference run issued nine hundred and eighty tasks, and every answer was re-derived from
+
+17
+00:00:55,411 --> 00:00:56,359
+the pixels.
+
+18
+00:00:56,419 --> 00:00:57,902
+Take this bar chart:
+
+19
+00:00:57,962 --> 00:01:03,360
+the scene parameters give fifteen point one seven, the bars measured in the image give
+
+20
+00:01:03,420 --> 00:01:06,505
+fifteen point one four, so the task was issued.
+
+21
+00:01:06,565 --> 00:01:12,141
+Three hundred and sixteen candidates were rejected with logged reasons, and a label audit
+
+22
+00:01:12,201 --> 00:01:14,870
+page lets a person check answers by eye.
+
+23
+00:01:15,430 --> 00:01:16,817
+Criterion three:
+
+24
+00:01:16,877 --> 00:01:18,592
+meaningful variation.
+
+25
+00:01:18,652 --> 00:01:24,247
+Seven generators cover charts, tables, clocks, crowds, shapes, graphs and wires.
+
+26
+00:01:24,307 --> 00:01:27,009
+Difficulty changes the scene itself:
+
+27
+00:01:27,069 --> 00:01:33,256
+a level one clock prints every numeral, while level seven drops them, adds a second hand,
+
+28
+00:01:33,316 --> 00:01:35,229
+and may mirror the dial.
+
+29
+00:01:35,289 --> 00:01:40,950
+Every image is unique, and the near-duplicate rate is zero point two two percent.
+
+30
+00:01:41,510 --> 00:01:42,887
+Criterion four:
+
+31
+00:01:42,947 --> 00:01:45,213
+originality and engineering.
+
+32
+00:01:45,273 --> 00:01:47,607
+Two independent answer paths.
+
+33
+00:01:47,667 --> 00:01:49,249
+Ambiguity filters.
+
+34
+00:01:49,309 --> 00:01:51,918
+Deterministic seeds, with hashes.
+
+35
+00:01:51,978 --> 00:01:55,338
+Generators are plugins behind one interface.
+
+36
+00:01:55,398 --> 00:02:00,128
+Models are evaluated in isolation, with every tool call audited.
+
+37
+00:02:00,188 --> 00:02:04,711
+Sweeps and an adaptive bisection search find breaking points.
+
+38
+00:02:04,771 --> 00:02:10,390
+Wilson intervals and McNemar tests, and continuous integration on every push.
+
+39
+00:02:10,950 --> 00:02:12,131
+Criterion five:
+
+40
+00:02:12,191 --> 00:02:14,200
+practical impact and clarity.
+
+41
+00:02:14,260 --> 00:02:19,756
+Opus scored ninety nine point five percent, Haiku and Sonnet about ninety five, all with
+
+42
+00:02:19,816 --> 00:02:21,352
+confidence intervals.
+
+43
+00:02:21,412 --> 00:02:23,894
+Line tracing is where they slip most.
+
+44
+00:02:23,954 --> 00:02:27,322
+Controlled experiments show where each model breaks:
+
+45
+00:02:27,382 --> 00:02:33,055
+Haiku drops below half between one hundred and forty one and one hundred and fifty objects,
+
+46
+00:02:33,115 --> 00:02:36,070
+Sonnet and Opus near two hundred and fifteen.
+
+47
+00:02:36,630 --> 00:02:39,592
+Everything the challenge asks for is here:
+
+48
+00:02:39,652 --> 00:02:45,698
+a working tool and a live site, source code with tests, setup instructions, sample outputs,
+
+49
+00:02:45,758 --> 00:02:48,971
+validation evidence, and a technical write-up.
+
+50
+00:02:49,031 --> 00:02:53,063
+Visual Task Factory measures what vision models really see.
+
+51
+00:02:53,123 --> 00:02:54,070
+Thank you.

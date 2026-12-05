@@ -1,5 +1,13 @@
 # Demo video
 
+Two cuts. The hackathon's FAQ and problem statement list no video or length requirement (submission is: working
+solution, source code, setup instructions, sample outputs, validation evidence, brief technical explanation), so:
+
+- **`visual-task-factory-demo-3min.mp4` (2:55)**: the submission cut, under the common 3-minute cap. Same five-criteria
+  structure, one scene per criterion. Built from `short/script.json` and `short/record.py`
+  (copy `tts.py` and `assemble.py` into `short/` and run them there); captions in `visual-task-factory-demo-3min.srt`.
+- **`visual-task-factory-demo.mp4` (8:31)**: the full walkthrough, described below.
+
 `visual-task-factory-demo.mp4` (about 8½ minutes, 1920×1200, not committed: upload it to YouTube or Drive) is a real
 recording of the CLI, the source and the results site. It is narrated by Deepgram Flux TTS (voice `flux-naveen-en`) and
 has burned-in captions. The same captions are in `visual-task-factory-demo.srt` for players that take a subtitle file.

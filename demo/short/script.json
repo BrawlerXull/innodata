@@ -1,0 +1,55 @@
+[
+ {
+  "id": "intro",
+  "text": "Vision models describe pictures fluently, but how accurately do they see? Visual Task Factory, our entry for Challenge Two, generates visual reasoning tasks, proves every answer twice, and finds where models stop seeing. Here it is, criterion by criterion."
+ },
+ {
+  "id": "impl",
+  "text": "Criterion one: working implementation. Setup is two commands from the README, and all sixty four tests pass. One command generates tasks. Each generator samples a scene from a seed, renders it, and an independent verifier reads the answer back from the pixels. Ambiguous candidates, like clocks with swappable hands, are rejected. V t f validate re-checks every task and regenerates it from its seed, with zero determinism failures.",
+  "chapter": [
+   1,
+   "Working Implementation",
+   "25%"
+  ]
+ },
+ {
+  "id": "valid",
+  "text": "Criterion two: accuracy and validation. The reference run issued nine hundred and eighty tasks, and every answer was re-derived from the pixels. Take this bar chart: the scene parameters give fifteen point one seven, the bars measured in the image give fifteen point one four, so the task was issued. Three hundred and sixteen candidates were rejected with logged reasons, and a label audit page lets a person check answers by eye.",
+  "chapter": [
+   2,
+   "Accuracy & Validation",
+   "25%"
+  ]
+ },
+ {
+  "id": "var",
+  "text": "Criterion three: meaningful variation. Seven generators cover charts, tables, clocks, crowds, shapes, graphs and wires. Difficulty changes the scene itself: a level one clock prints every numeral, while level seven drops them, adds a second hand, and may mirror the dial. Every image is unique, and the near-duplicate rate is zero point two two percent.",
+  "chapter": [
+   3,
+   "Meaningful Variation",
+   "20%"
+  ]
+ },
+ {
+  "id": "eng",
+  "text": "Criterion four: originality and engineering. Two independent answer paths. Ambiguity filters. Deterministic seeds, with hashes. Generators are plugins behind one interface. Models are evaluated in isolation, with every tool call audited. Sweeps and an adaptive bisection search find breaking points. Wilson intervals and McNemar tests, and continuous integration on every push.",
+  "chapter": [
+   4,
+   "Originality & Engineering",
+   "15%"
+  ]
+ },
+ {
+  "id": "impact",
+  "text": "Criterion five: practical impact and clarity. Opus scored ninety nine point five percent, Haiku and Sonnet about ninety five, all with confidence intervals. Line tracing is where they slip most. Controlled experiments show where each model breaks: Haiku drops below half between one hundred and forty one and one hundred and fifty objects, Sonnet and Opus near two hundred and fifteen.",
+  "chapter": [
+   5,
+   "Practical Impact & Clarity",
+   "15%"
+  ]
+ },
+ {
+  "id": "close",
+  "text": "Everything the challenge asks for is here: a working tool and a live site, source code with tests, setup instructions, sample outputs, validation evidence, and a technical write-up. Visual Task Factory measures what vision models really see. Thank you."
+ }
+]
