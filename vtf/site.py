@@ -380,6 +380,8 @@ def write_index(out: Path, models: list[dict], rows: dict, tasks: list[dict]) ->
 vtf demo --out data/demo --n {n_tasks} --seed {seed}</code></pre>
   <p class="sig"><span class="line" style="display:block">Issued by <code>vtf validate</code> · {rate:.0%} re-verified · {det_fail} determinism failures</span></p></div>
   <ul class="links">
+    <li><a href="https://youtu.be/eDwBUAnHsMU">Demo video <span>3 minutes, one chapter per judging criterion</span></a></li>
+    <li><a href="https://youtu.be/qGHS2aA8a7Y">Full walkthrough <span>8½ minutes: setup, source, results</span></a></li>
     <li><a href="explore.html">Explore the sample tasks <span>{len(tasks)} tasks with every model's answer</span></a></li>
     <li><a href="report/">Full technical report <span>difficulty curves, galleries, variation</span></a></li>
     <li><a href="audit/">Label audit <span>check the answers yourself</span></a></li>

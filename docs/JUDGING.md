@@ -1,6 +1,6 @@
 # Evidence by judging criterion
 
-Each criterion of the Innodata AI Hackathon rubric, with the evidence that addresses it. All links are relative to the repository root. The results can also be browsed without cloning at https://visual-task-factory.vercel.app.
+Each criterion of the Innodata AI Hackathon rubric, with the evidence that addresses it. All links are relative to the repository root. The results can also be browsed without cloning at https://visual-task-factory.vercel.app, and the [3-minute demo video](https://youtu.be/eDwBUAnHsMU) walks through each criterion.
 
 ## Working Implementation (25%)
 
@@ -51,5 +51,5 @@ Each criterion of the Innodata AI Hackathon rubric, with the evidence that addre
 | Actionable findings | [README › Key findings](../README.md#key-findings): where each model's counting breaks down, how it fails (Haiku under-counts subsets), and what doesn't fool it (truncated axes) |
 | Honest negative results | Truncated axes have no effect over 100 charts per arm; wire count barely matters once ambiguity is filtered; step-by-step counting prompts do not significantly help |
 | Clear write-up | [docs/TECHNICAL.md](TECHNICAL.md), with a limitations section |
-| Demo | [docs/DEMO.md](DEMO.md): a 3-minute script with verified commands |
+| Demo | Videos: [3-minute demo](https://youtu.be/eDwBUAnHsMU) · [full walkthrough, 8½ min](https://youtu.be/qGHS2aA8a7Y); live-demo script with verified commands: [docs/DEMO.md](DEMO.md) |
 | Reusable by others | Write a new generator by implementing five methods; every experiment reproduces with one command |
