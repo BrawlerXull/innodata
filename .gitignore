@@ -12,3 +12,4 @@ dist/
 .impeccable/mocks/
 .impeccable/questions/
 .taste-skill/
+demo/*.mp4
