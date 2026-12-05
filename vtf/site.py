@@ -8,16 +8,15 @@ from __future__ import annotations
 import html
 import json
 import re
-import shutil
 from collections import Counter, defaultdict
 from pathlib import Path
 
 from vtf.stats import family, primary_model, wilson
+from vtf.theme import MODEL_COLORS, head_html, install_assets, nav_html
 from vtf.util import read_jsonl, read_results
 
 REPO = "https://github.com/BrawlerXull/innodata"
-ASSETS = Path(__file__).parent / "site_assets"
-COLORS = {"opus": "#2a4fb0", "sonnet": "#00897a", "haiku": "#c0661a"}  # validated categorical palette, fixed order
+COLORS = MODEL_COLORS  # validated categorical palette, fixed order
 ORDER = ["opus", "sonnet", "haiku"]
 e = html.escape
 
@@ -60,20 +59,11 @@ def _models(out: Path) -> tuple[list[dict], dict[str, list[dict]]]:
 
 
 def _nav(current: str) -> str:
-    items = [("index.html", "Certificate"), ("explore.html", "Explore tasks"), ("report/", "Full report"),
-             ("audit/", "Label audit"), (REPO, "Source")]
-    links = "".join(f'<a href="{h}"{" aria-current=page" if h == current else ""}>{t}</a>' for h, t in items)
-    return (f'<a class="skip" href="#main">Skip to content</a><header class="bar"><div class="wrap">'
-            f'<a class="mark" href="index.html">{LOGO}Visual Task Factory</a><nav class="nav" aria-label="Site">{links}</nav>'
-            f"</div></header>")
+    return nav_html("", current)
 
 
 def _head(title: str, desc: str) -> str:
-    return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            f"<title>{e(title)}</title><meta name=description content=\"{e(desc)}\"><meta name=theme-color content=\"#f1f4f8\">"
-            f'<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">'
-            f'<link rel="preload" href="assets/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>'
-            f'<link rel="stylesheet" href="assets/site.css"><link rel="icon" href="assets/icon.svg" type="image/svg+xml"></head><body>')
+    return head_html("", title, desc)
 
 
 def _specimen(tasks: list[dict], models: list[dict], rows: dict) -> dict | None:
@@ -437,13 +427,7 @@ def write_explore(out: Path, tasks: list[dict]) -> None:
 
 def write_site(out: Path) -> Path:
     out = Path(out)
-    (out / "assets" / "fonts").mkdir(parents=True, exist_ok=True)
-    for f in ("site.css", "explore.js"):
-        shutil.copy2(ASSETS / f, out / "assets" / f)
-    for f in (ASSETS / "fonts").glob("*-latin.woff2"):
-        shutil.copy2(f, out / "assets" / "fonts" / f.name)
-    (out / "assets" / "icon.svg").write_text(LOGO.replace('width="26" height="26" ', 'xmlns="http://www.w3.org/2000/svg" ')
-                                             .replace('aria-hidden="true"', "").replace("currentColor", "#1b2f6b"))
+    install_assets(out)
     models, rows = _models(out)
     tasks = build_data(out, models, rows)
     write_index(out, models, rows, tasks)

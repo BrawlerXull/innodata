@@ -135,7 +135,7 @@ def test_audit_page_and_summary(dataset, tmp_path):
 
     page = build_audit(str(dataset), n=10, seed=1)
     text = page.read_text()
-    assert text.count("class=card") == 10 and "{" not in text.split("<script>")[0].split("<style>")[0]
+    assert text.count("class=\"acard\"") == 10 and "{" not in text.split("<script>")[0].split("<style>")[0]
     f = tmp_path / "audit.json"
     f.write_text(json.dumps({"seed": 1, "n": 3, "marks": {"a": {"v": "correct"}, "b": {"v": "wrong", "note": "x"}, "c": {}}}))
     s = summarize_audit(str(f))

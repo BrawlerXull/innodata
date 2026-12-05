@@ -137,43 +137,50 @@ def find_boundary(out: str, generator: str, param: str, lo: int, hi: int, model:
 
 
 def plot_sweep(summary: dict, path: Path) -> None:
+    from vtf.theme import INK3, NAVY, apply_mpl, model_color, model_dash
+
+    apply_mpl()
     keys = sorted({k for p in summary["points"] for k in p["models"]})
     numeric = all(isinstance(p["value"], (int, float)) and not isinstance(p["value"], bool) for p in summary["points"])
     has_err = any(m.get("mean_rel_error") is not None for p in summary["points"] for m in p["models"].values())
     fig, axes = plt.subplots(1, 2 if has_err else 1, figsize=(10 if has_err else 5.5, 4.0), squeeze=False)
     ax = axes[0][0]
     xs = list(range(len(summary["points"]))) if not numeric else [p["value"] for p in summary["points"]]
+
+    def label(k, name):
+        short = str(name).split(" ")[0].replace("claude-", "").replace("-5-5", " 5.5")
+        return short + (" + reason" if k.endswith("-reason") else "")
+
+    names = {k: next((m.get("name") for p in summary["points"] if (m := p["models"].get(k)) and m.get("name")), k) for k in keys}
     for k in keys:
         pts = [p["models"].get(k) for p in summary["points"]]
         ys = [m["accuracy"] if m else None for m in pts]
-        name = next((m.get("name") for m in pts if m and m.get("name")), k)
-        ax.plot(xs, ys, marker="o", label=name)
-        ax.fill_between(xs, [m["ci95"][0] for m in pts], [m["ci95"][1] for m in pts], alpha=0.15)
+        c, ls = model_color(names[k]), ("--" if k.endswith("-reason") else model_dash(names[k]))
+        ax.plot(xs, ys, marker="o", label=label(k, names[k]), color=c, linestyle=ls)
+        ax.fill_between(xs, [m["ci95"][0] for m in pts], [m["ci95"][1] for m in pts], color=c, alpha=0.1, linewidth=0)
     if not numeric:
         ax.set_xticks(xs, [str(p["value"]) for p in summary["points"]])
     ax.set_xlabel(summary["param"])
     ax.set_ylabel("accuracy (95% CI)")
     ax.set_ylim(-0.03, 1.03)
-    ax.grid(alpha=0.3)
     bds = [bd for bd in summary.get("boundaries", []) if bd.get("status") == "bracketed" and numeric]
     for i, bd in enumerate(bds):  # adaptive-search results: where accuracy crosses the target
         x = (bd["last_at_or_above"] + bd["first_below"]) / 2
-        ax.axvline(x, linestyle="--", linewidth=1, color="grey")
-        ax.text(x, 0.04 + 0.13 * i, f" {str(bd['model']).split(' ')[0]}\n {int(bd['target'] * 100)}% at ~{x:.0f}",
-                fontsize=7, color="dimgrey")
+        ax.axvline(x, linestyle=(0, (4, 3)), linewidth=1, color=model_color(str(bd["model"])), alpha=0.7)
+        ax.text(x, 0.04 + 0.13 * i, f" {label('', bd['model'])}\n {int(bd['target'] * 100)}% at ~{x:.0f}", fontsize=7, color=INK3)
     if keys:
-        ax.legend(fontsize=7, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2, frameon=False)
-    ax.set_title(f"{summary['generator']}: accuracy vs {summary['param']}")
+        ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=3)
+    ax.set_title(f"{summary['generator'].replace('_', ' ')}: accuracy vs {summary['param']}", color=NAVY)
     if has_err:
         ax2 = axes[0][1]
         for k in keys:
-            ax2.plot(xs, [(p["models"].get(k) or {}).get("mean_rel_error") for p in summary["points"]], marker="o", label=k)
+            ax2.plot(xs, [(p["models"].get(k) or {}).get("mean_rel_error") for p in summary["points"]], marker="o",
+                     label=label(k, names[k]), color=model_color(names[k]), linestyle="--" if k.endswith("-reason") else "-")
         if not numeric:
             ax2.set_xticks(xs, [str(p["value"]) for p in summary["points"]])
         ax2.set_xlabel(summary["param"])
         ax2.set_ylabel("mean |pred - gold| / gold")
-        ax2.grid(alpha=0.3)
-        ax2.set_title("mean relative error (all answers)")
+        ax2.set_title("mean relative error (all answers)", color=NAVY)
     fig.tight_layout()
-    fig.savefig(path, dpi=110)
+    fig.savefig(path, dpi=130)
     plt.close(fig)
