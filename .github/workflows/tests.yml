@@ -15,10 +15,26 @@ jobs:
       - name: Install
         run: pip install -e ".[dev]" ruff
       - name: Lint
-        run: ruff check vtf tests
+        run: ruff check vtf tests scripts
       - name: Unit and pipeline tests
         run: pytest -q
       - name: Smoke run (generate, validate, baselines, report)
         run: |
           vtf demo --out /tmp/vtf-smoke --n 70
           python -c "import json; v=json.load(open('/tmp/vtf-smoke/validation.json')); assert v['reverification_pass_rate']==1.0 and not v['determinism_failures'], v"
+
+  docker:
+    # Judges run submissions in Docker: build the image, run the tests and a smoke run inside it.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t vtf .
+      - name: Tests inside the image
+        run: docker run --rm --entrypoint pytest vtf -q
+      - name: Smoke run inside the image (generate, validate, baselines, report)
+        run: |
+          mkdir -p out
+          docker run --rm -v "$PWD/out:/app/data" vtf demo --out data/smoke --n 70
+          python3 -c "import json; v=json.load(open('out/smoke/validation.json')); assert v['reverification_pass_rate']==1.0 and not v['determinism_failures'], v"
+          ls out/smoke/report/index.html

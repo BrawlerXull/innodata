@@ -1,0 +1,18 @@
+Mutation testing of the independent verifiers (8 scenes x 7 levels per generator)
+
+generator  valid tasks      wrong label caught      wrong image caught  broken verifier caught
+bar_chart          388         383/388 (98.7%)        388/388 (100.0%)            0/388 (0.0%)
+clock              110        110/110 (100.0%)         105/110 (95.5%)            0/110 (0.0%)
+crowd              128        128/128 (100.0%)         123/128 (96.1%)            0/128 (0.0%)
+graph              307        307/307 (100.0%)        307/307 (100.0%)            0/307 (0.0%)
+shapes             349        349/349 (100.0%)        349/349 (100.0%)            0/349 (0.0%)
+table              335        335/335 (100.0%)            0/335 (0.0%)            0/335 (0.0%)
+wires               90          90/90 (100.0%)           80/90 (88.9%)             0/90 (0.0%)
+TOTAL             1707       1702/1707 (99.7%)       1352/1707 (79.2%)           0/1707 (0.0%)
+
+wrong label:     the stored answer is replaced with a wrong one; the pixel path must disagree.
+wrong image:     the question is checked against another scene's image of the same generator and level.
+                 Some of these pass legitimately: the other scene can have the same answer (e.g. a yes/no
+                 question, or the same count), so 100% is not expected here.
+broken verifier: a verifier that accepts everything catches 0%, so the wrong-label test
+                 (tests/test_factory.py::test_verifier_catches_wrong_answers, which requires 100%) fails.
