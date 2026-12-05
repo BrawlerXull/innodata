@@ -6,7 +6,7 @@ A reusable pipeline that **generates synthetic images and visual questions with 
 
 **Live results:** https://visual-task-factory.vercel.app (certificate-style summary, [task explorer](https://visual-task-factory.vercel.app/explore.html), [full report](https://visual-task-factory.vercel.app/report/), [label audit](https://visual-task-factory.vercel.app/audit/)). It serves the [`samples/`](samples/) folder as a static site; redeploy with `vercel deploy samples --prod` (if Vercel rejects the git commit author, deploy a copy of the folder from outside the repo).
 
-**Demo video:** [3-minute demo](https://youtu.be/eDwBUAnHsMU) · [full walkthrough, 8½ min](https://youtu.be/qGHS2aA8a7Y). Both follow the five judging criteria in order.
+**Demo video:** [3-minute demo](https://youtu.be/eDwBUAnHsMU) · [full walkthrough, 8½ min](https://youtu.be/qGHS2aA8a7Y). Both follow the five judging criteria in order. **Solution deck:** [docs/Visual-Task-Factory-Solution-Deck.pdf](docs/Visual-Task-Factory-Solution-Deck.pdf).
 
 ```
 sample params ─► render PNG ─► ask question ─► ambiguity filter ─► verify answer from pixels ─► keep
