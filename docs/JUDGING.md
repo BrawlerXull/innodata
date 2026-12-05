@@ -7,6 +7,7 @@ Each criterion of the Innodata AI Hackathon rubric, with the evidence that addre
 | Claim | Evidence |
 |---|---|
 | Installs and runs with one command | `pip install -e ".[claude,dev]"`, then `vtf demo` ([README › Quick start](../README.md#quick-start)) |
+| Runs in Docker, as judges will | CI job `docker` builds the image and runs the tests and a 70-task smoke run inside it on every push ([`.github/workflows/tests.yml`](../.github/workflows/tests.yml)) |
 | Runs from a fresh clone | Every push: lint, 64 tests, and a 70-task end-to-end smoke run in CI ([`.github/workflows/tests.yml`](../.github/workflows/tests.yml)) |
 | Full pipeline | `generate → validate → eval → report → export`, plus `sweep`, `boundary`, `audit` ([`vtf/cli.py`](../vtf/cli.py)) |
 | Real model evaluation | Claude Opus 5.5 and Haiku 5.5 on all 980 tasks, Sonnet 5.5 on 272, via the Claude Code CLI, with API, OpenAI, Gemini and Ollama adapters ([`vtf/models.py`](../vtf/models.py)) |
@@ -19,6 +20,8 @@ Each criterion of the Innodata AI Hackathon rubric, with the evidence that addre
 | Ground truth by construction | Answers are computed from scene parameters; models are never asked for them ([`vtf/generators/`](../vtf/generators/)) |
 | Independent verification from pixels | A second code path per generator re-derives every answer from the PNG ([README › Generators](../README.md#generators)); 980/980 pass ([`samples/validation.json`](../samples/validation.json)) |
 | The verifier isn't a rubber stamp | Tests corrupt answers and require the verifier to reject every one, for every generator, at levels 3 and 7 ([`tests/test_factory.py`](../tests/test_factory.py), `test_verifier_catches_wrong_answers`) |
+| Mutation testing | Wrong labels, wrong images and a broken verifier introduced on purpose: 99.7% of wrong labels caught, with the 5 misses and the table verifier's blind spot explained ([`docs/evidence/mutation.txt`](evidence/mutation.txt), [TECHNICAL §11](TECHNICAL.md#11-validation-evidence-index)) |
+| Test and validation logs | [`docs/evidence/pytest.txt`](evidence/pytest.txt) (64 passed), [`docs/evidence/validate.txt`](evidence/validate.txt) (980/980 re-verified, 0 determinism failures) |
 | Ambiguous items removed | 316 candidates rejected, each with its stage and reason ([`samples/rejected.jsonl`](../samples/rejected.jsonl)); filters listed in [README › Ambiguity filters](../README.md#ambiguity-filters) |
 | Failures audited | Six apparent model failures traced to dataset ambiguities, each now filtered with a regression test ([TECHNICAL §3](TECHNICAL.md#3-ambiguity-filters-could-a-careful-human-answer-it)) |
 | Reproducible | Byte-identical regeneration from the seed; image hashes in [`samples/manifest.json`](../samples/manifest.json) |

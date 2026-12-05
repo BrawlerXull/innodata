@@ -2,6 +2,8 @@
 
 **Challenge 02: Visual Task Factory.** Build a pipeline that generates visual tasks with independently verified answers, and use it to show where multimodal models succeed or struggle.
 
+**The visual problem and why it matters.** Businesses increasingly hand vision models the images that carry numbers and structure: charts in reports, tables in scanned documents, gauges and clocks, network and wiring diagrams, crowded scenes to count. A misread value in these images is a silent error that flows into downstream decisions. Teams choosing a model need to know *which* of these readings it can be trusted with, and *at what level of clutter* it starts to fail. Hand-labelled benchmarks are slow to make, contain label errors, and leak into training data. This project's image families are charts, tables, clocks, object crowds, shapes, graphs and wires. For each, it generates fresh tasks with answers that are provably correct, at controlled difficulty, and measures where each model breaks.
+
 ## 1. The idea in one paragraph
 
 Every task starts as a set of **scene parameters**, which are the ground truth. The parameters are rendered to a PNG, and a question is generated whose answer is computed from the parameters. A careful human might still be unable to answer it, so **ambiguity filters** reject those candidates. A **second, independent code path** then re-derives the answer *from the rendered pixels*, by measuring bars, counting connected components, reading hand angles, re-reading adjacency, or tracing wires. A task is kept only if both paths agree. The result is a dataset whose labels are correct by construction and checked against the image. It is also byte-reproducible from a seed, and it comes with an evaluation harness that grades models without an LLM judge.
@@ -221,7 +223,8 @@ All model runs together cost about $141 at list price (including answers superse
 ## 8. Limitations and next steps
 
 - Results are from Claude models running inside the Claude Code harness, not bare API calls. Samples are 980 questions for Opus and Haiku and 272 for Sonnet on the main set, and 12–36 scenes per sweep point.
-- The table generator is verified from the drawn strings, not from pixels. Adding OCR would make it as independent as the others.
+- The table generator is verified from the drawn strings, not from pixels. Adding OCR would make it as independent as the others. The mutation report shows this directly: swapping in another table's image is never caught (0 of 335).
+- Bar-chart value questions at levels 1–2, where values are printed on the bars, are checked from bar length to within 3 px. On tall scales that is several units, so a wrong label smaller than that would pass the pixel check: 5 of 388 deliberately wrong bar-chart labels were missed this way. Reading the printed label by OCR would close the gap.
 - The wire tracer's rejections might skew toward tracer-friendly scenes; worth measuring.
 - Next steps:
   - more question phrasings, checked so the answer stays the same;
@@ -229,3 +232,50 @@ All model runs together cost about $141 at list price (including answers superse
   - a wire generator that deliberately varies bend sharpness near crossings, to test the V-bend hypothesis directly (it would need a larger canvas);
   - open-weight models through Ollama;
   - complete the human label audit (`vtf audit`, page included in `samples/audit/`).
+
+## 9. Assumptions
+
+- **Scene parameters are the ground truth.** The renderer is assumed to draw them faithfully. The pixel re-derivation exists to check exactly this assumption for every issued task.
+- **A fair task is one a careful human could answer unambiguously** from the image at its rendered resolution. The ambiguity filters (section 3) encode this as pixel and angle thresholds, not as "a model got it wrong".
+- **Grading tolerances match what the image shows.** Exact answers where values are printed (bar labels, table cells, counts). Otherwise a tolerance tied to the scale: 4% of the axis maximum for unlabelled bars (2% at levels 6–7), and 0–2 minutes for clocks (exact up to level 3, ±1 at levels 4–6, ±2 at level 7).
+- **Rule-based grading is sufficient.** Every answer is an integer, number, boolean, choice or time, so no LLM judge is needed. The grader accepts slightly malformed JSON, so formatting slips are not counted as vision errors.
+- **The Claude Code harness is representative.** Models were run through the Claude Code CLI with a single file-reading tool. Results may differ slightly from bare API calls (section 8).
+- **Synthetic images transfer.** The scenes are clean and synthetic. A model failing here will fail on the messier real version too, but passing here does not prove it handles scans, photos or unusual chart styles.
+
+## 10. Reused components, tools and models
+
+**Libraries used by the pipeline** (all open source, installed from `pyproject.toml`):
+
+| Component | Used for |
+|---|---|
+| numpy | pixel arrays, measurements in the verifiers |
+| matplotlib | rendering bar charts; report and sweep figures |
+| Pillow | rendering clocks, crowds, shapes, graphs, wires and tables; reading PNGs back |
+| scipy (`ndimage`) | connected-component counting in the crowd and shapes verifiers |
+| networkx | path, connectivity and component answers for the graph generator |
+| pytest, ruff | tests and lint |
+| anthropic, openai, google-genai (optional) | model adapters; the reported runs used the Claude Code CLI instead |
+
+No dataset, benchmark or pretrained model is reused. Every image and label is generated by this code.
+
+**Models evaluated:** Claude Opus 5.5, Claude Sonnet 5.5 and Claude Haiku 5.5, through the Claude Code CLI (`claude -p`). Why these: they form a size ladder within one model family, so differences reflect scale rather than vendor; and they were available without per-call API cost through the Claude Code plan. Adapters for the Claude API, OpenAI, Gemini and Ollama are included for anyone who wants to compare other models.
+
+**Tools used to build and present the project** (declared as the participant guide asks):
+- Claude Code (Claude Opus) as an AI coding assistant during development.
+- Deepgram text-to-speech (Flux, voice `flux-naveen-en`) for the demo video narration; Playwright and ffmpeg to record and encode it (`demo/`).
+- Vercel to host the static results site (`samples/`).
+
+## 11. Validation evidence index
+
+| Evidence | Where |
+|---|---|
+| Pixel re-verification of all 980 tasks, image hashes, determinism check, rejection counts | [`samples/validation.json`](../samples/validation.json), log in [`docs/evidence/validate.txt`](evidence/validate.txt) |
+| Every rejected candidate with its stage and reason | [`samples/rejected.jsonl`](../samples/rejected.jsonl) |
+| Test log: 64 tests, including determinism, re-verification, grading and every ambiguity filter | [`docs/evidence/pytest.txt`](evidence/pytest.txt) |
+| **Mutation testing**: wrong labels, wrong images and a broken verifier, introduced on purpose | [`docs/evidence/mutation.txt`](evidence/mutation.txt), produced by [`scripts/mutation_report.py`](../scripts/mutation_report.py); the wrong-label check also runs on every push as `test_verifier_catches_wrong_answers` |
+| Failure cases | report galleries ([`samples/report/`](../samples/report/index.html)), per-task replies in [`samples/results/`](../samples/results/) |
+| Documented manual fixes | section 3: dataset ambiguities found by auditing model failures, each turned into a rule and a regression test |
+| Execution in Docker | CI job `docker` builds the image and runs the tests and a 70-task smoke run inside it ([`.github/workflows/tests.yml`](../.github/workflows/tests.yml)) |
+| Human label audit | [`samples/audit/`](../samples/audit/index.html) page; summarise with `vtf audit-summary` |
+
+**Mutation results** (8 scenes × 7 levels per generator, 1,707 issued tasks): 1,702 of 1,707 wrong labels were caught (99.7%). The 5 misses are the bar-chart case in section 8. A verifier that accepts everything catches none, which is how the CI test would fail. Swapping in another scene's image is caught 79% of the time overall. Some swaps legitimately keep the same answer (yes/no questions, equal counts), and the table verifier never notices because it reads the drawn strings (section 8).

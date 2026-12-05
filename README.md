@@ -2,6 +2,8 @@
 
 A reusable pipeline that **generates synthetic images and visual questions with independently verified answers**, then uses them to measure where multimodal AI models succeed or struggle. Built for Challenge 02 of the Innodata AI Hackathon 2026.
 
+**The problem:** businesses hand vision models charts, tables, gauges and diagrams, and a misread number is a silent error. Visual Task Factory tells a team which of these readings a model can be trusted with, and at what level of clutter it starts to fail, using fresh tasks whose answers are provably correct.
+
 **Live results:** https://visual-task-factory.vercel.app (certificate-style summary, [task explorer](https://visual-task-factory.vercel.app/explore.html), [full report](https://visual-task-factory.vercel.app/report/), [label audit](https://visual-task-factory.vercel.app/audit/)). It serves the [`samples/`](samples/) folder as a static site; redeploy with `vercel deploy samples --prod` (if Vercel rejects the git commit author, deploy a copy of the folder from outside the repo).
 
 **Demo video:** [3-minute demo](https://youtu.be/eDwBUAnHsMU) · [full walkthrough, 8½ min](https://youtu.be/qGHS2aA8a7Y). Both follow the five judging criteria in order.
@@ -47,13 +49,15 @@ python3.12 -m venv .venv && .venv/bin/pip install -e ".[claude,dev]"
 .venv/bin/vtf demo --out data/demo --n 980
 ```
 
-The package installs a `vtf` command, and `python -m vtf` works the same way. Docker is also supported; the Dockerfile wasn't built on the development machine:
+The package installs a `vtf` command, and `python -m vtf` works the same way. Docker is also supported (built and tested in CI on every push):
 
 ```bash
 docker build -t vtf . && docker run -v "$PWD/data:/app/data" vtf
 ```
 
-On every push, CI runs `ruff` lint, the test suite, and a 70-task smoke run that must re-verify 100% with no determinism failures (`.github/workflows/tests.yml`).
+On every push, CI runs `ruff` lint, the test suite, and a 70-task smoke run that must re-verify 100% with no determinism failures. A second CI job builds the Docker image and runs the tests and the smoke run inside it (`.github/workflows/tests.yml`). To run the tests in the image yourself: `docker run --rm --entrypoint pytest vtf -q`.
+
+Validation evidence (test log, full-run validation, mutation testing) is indexed in [docs/TECHNICAL.md § 11](docs/TECHNICAL.md#11-validation-evidence-index).
 
 `demo` runs offline (no API keys). It generates 980 tasks (7 generators × 7 levels × 20), validates them, runs the oracle and random baselines, and writes `data/demo/report/index.html`.
 
