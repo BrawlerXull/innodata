@@ -30,11 +30,10 @@ def acc_cell(k: int, n: int, bold: bool = False) -> str:
 
 
 def _model_name(rows: list[dict], key: str) -> str:
-    for r in rows:
-        ms = (r.get("meta") or {}).get("models")
-        if ms:
-            return pretty(ms[0])
-    return key
+    from vtf.stats import primary_model
+
+    m = primary_model(rows)
+    return pretty(m) if m else key
 
 
 def load_results(data: Path) -> dict[str, list[dict]]:

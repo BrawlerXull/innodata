@@ -167,7 +167,7 @@ class ClaudeCode(Model):
     """
     name = "claude-code"
 
-    DENY = "Bash Edit Write Glob Grep WebFetch WebSearch Agent NotebookEdit Skill"
+    DENY = "Bash Edit Write Glob Grep WebFetch WebSearch Agent NotebookEdit Skill ToolSearch"
 
     def answer(self, image_path, prompt, task):
         import shutil
@@ -180,7 +180,10 @@ class ClaudeCode(Model):
             shutil.copy(image_path, os.path.join(d, "image.png"))
             full = ("Use the Read tool to view the image file image.png in the current directory, "
                     "then answer. Do not use any other files.\n\n" + prompt)
-            cmd = ["claude", "-p", full, "--allowedTools", "Read", "--disallowedTools", self.DENY,
+            # Only the Read tool exists for this call: no other built-in tools, no MCP servers (the user's
+            # connectors would otherwise be inherited), no skills or slash commands.
+            cmd = ["claude", "-p", full, "--tools", "Read", "--allowedTools", "Read", "--disallowedTools", self.DENY,
+                   "--strict-mcp-config", "--disable-slash-commands",
                    "--output-format", "stream-json", "--verbose", "--no-session-persistence"]
             if self.model_id:
                 cmd += ["--model", self.model_id]
@@ -209,7 +212,10 @@ class ClaudeCode(Model):
         leaks = [t for t in tools if not (t["name"] == "Read" and own_image(str(t["input"].get("file_path", ""))))]
         if leaks:
             raise RuntimeError(f"isolation breach, unexpected tool use: {leaks}")
-        meta = {"cost_usd": out.get("total_cost_usd"), "models": sorted(out.get("modelUsage", {})),
+        usage = out.get("modelUsage", {})
+        # Claude Code may also use a small model for background work: list models by cost, main model first
+        meta = {"cost_usd": out.get("total_cost_usd"),
+                "models": sorted(usage, key=lambda m: -(usage[m].get("costUSD") or 0)),
                 "tool_calls": tools, "permission_denials": out.get("permission_denials", [])}
         return out.get("result", ""), meta
 

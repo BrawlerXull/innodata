@@ -13,13 +13,19 @@ FAMILIES = {
 }
 
 
+def primary_model(rows: list[dict]) -> str | None:
+    """The model that answered a run: the one present in the most rows. Claude Code sometimes also reports a
+    small background model on a call, so neither the first nor the alphabetically-first entry can be trusted."""
+    from collections import Counter
+
+    c = Counter(m for r in rows for m in set((r.get("meta") or {}).get("models") or []))
+    return c.most_common(1)[0][0] if c else None
+
+
 def display_name(key: str, rows: list[dict]) -> str:
     """Human name for a results key, using the model the run actually reported (e.g. claude-opus-5-5)."""
-    for r in rows:
-        models = (r.get("meta") or {}).get("models")
-        if models:
-            return f"{models[0]} ({key})"
-    return key
+    m = primary_model(rows)
+    return f"{m} ({key})" if m else key
 
 
 def fisher_exact(k1: int, n1: int, k2: int, n2: int) -> float:

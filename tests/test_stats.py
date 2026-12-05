@@ -31,3 +31,11 @@ def test_fisher_exact_known_value():
     # 20/20 vs 17/20 -> two-sided p = 0.2308 (R: fisher.test(matrix(c(20,0,17,3),2)))
     assert fisher_exact(20, 20, 17, 20) == pytest.approx(0.2308, abs=1e-3)
     assert fisher_exact(5, 10, 5, 10) == pytest.approx(1.0)
+
+
+def test_primary_model_ignores_occasional_background_model():
+    from vtf.stats import display_name, primary_model
+
+    rows = [{"meta": {"models": ["claude-opus-5-5"]}}] * 5 + [{"meta": {"models": ["claude-haiku-5-5", "claude-opus-5-5"]}}]
+    assert primary_model(rows) == "claude-opus-5-5"
+    assert display_name("claude-code", rows).startswith("claude-opus-5-5")
