@@ -10,6 +10,7 @@ Needs `rich` (pip install -e ".[tui]").
 """
 from __future__ import annotations
 
+import contextlib
 import importlib
 import json
 import os
@@ -375,32 +376,41 @@ def render(st: State, width: int, height: int) -> Layout:
 
 
 # ---------------------------------------------------------------- input
-def _keys():
-    """Yield key names from the terminal: 'up', 'down', 'pgup', ... or the character typed."""
+@contextlib.contextmanager
+def _raw_keys():
+    """Put the terminal in character mode for the whole session (before the first frame is drawn, so no key typed
+    early is lost to line buffering) and yield a function that reads one key: 'up', 'down', 'pgup', ... or the
+    character typed. The terminal is restored on exit, whatever happens."""
     if os.name == "nt":
         msvcrt = importlib.import_module("msvcrt")
         special = {"H": "up", "P": "down", "K": "left", "M": "right", "I": "pgup", "Q": "pgdn", "G": "home", "O": "end"}
-        while True:
+
+        def read_nt() -> str:
             ch = msvcrt.getwch()
-            yield special.get(msvcrt.getwch(), "") if ch in ("\x00", "\xe0") else ch
+            return special.get(msvcrt.getwch(), "") if ch in ("\x00", "\xe0") else ch
+
+        yield read_nt
+        return
     termios, tty, select = (importlib.import_module(m) for m in ("termios", "tty", "select"))
     fd = sys.stdin.fileno()
     old = termios.tcgetattr(fd)
     seq = {"[A": "up", "[B": "down", "[C": "right", "[D": "left", "[5~": "pgup", "[6~": "pgdn",
            "[H": "home", "[F": "end", "[1~": "home", "[4~": "end", "OH": "home", "OF": "end"}
+
+    def read() -> str:
+        ch = os.read(fd, 1).decode(errors="ignore")
+        if ch != "\x1b":
+            return ch
+        rest = ""
+        while select.select([fd], [], [], 0.05)[0] and len(rest) < 4:
+            rest += os.read(fd, 1).decode(errors="ignore")
+            if rest in seq:
+                break
+        return seq.get(rest, "esc")
+
+    tty.setcbreak(fd)
     try:
-        tty.setcbreak(fd)
-        while True:
-            ch = os.read(fd, 1).decode(errors="ignore")
-            if ch == "\x1b":
-                rest = ""
-                while select.select([fd], [], [], 0.03)[0] and len(rest) < 4:
-                    rest += os.read(fd, 1).decode(errors="ignore")
-                    if rest in seq:
-                        break
-                yield seq.get(rest, "esc")
-            else:
-                yield ch
+        yield read
     finally:
         termios.tcsetattr(fd, termios.TCSADRAIN, old)
 
@@ -467,14 +477,8 @@ def tui(data_dir: str, once: bool = False, task: str | None = None, tab: str = "
     from rich.live import Live
 
     con = Console()
-    with Live(console=con, screen=True, auto_refresh=False) as live:
-        for key in _keys_loop(live, st, con):
-            if not handle(st, key, max(1, con.size.height - 12)):
+    with _raw_keys() as read_key, Live(console=con, screen=True, auto_refresh=False) as live:
+        while True:
+            live.update(render(st, con.size.width, con.size.height), refresh=True)
+            if not handle(st, read_key(), max(1, con.size.height - 12)):
                 break
-
-
-def _keys_loop(live, st: State, con: Console):
-    live.update(render(st, con.size.width, con.size.height), refresh=True)
-    for key in _keys():
-        yield key
-        live.update(render(st, con.size.width, con.size.height), refresh=True)

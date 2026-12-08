@@ -101,17 +101,28 @@ def test_interactive_session_in_a_pseudo_terminal():
             out.extend(chunk)
 
     threading.Thread(target=drain, daemon=True).start()
-    deadline = time.time() + 30
-    while b"tasks 1/" not in out and time.time() < deadline:
-        time.sleep(0.1)
-    for key in (b"j", b"j", b"\x1b[B", b"2", b"w", b"g", b"4", b"?", b"q"):
-        os.write(master, key)
-        time.sleep(0.15)
+
+    import re
+
+    def screen() -> str:  # what the terminal shows, escape codes removed (rich redraws only what changed)
+        return re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", bytes(out).decode(errors="ignore"))
+
+    def wait_for(text: str, timeout: float = 30) -> None:
+        deadline = time.time() + timeout
+        while text not in screen() and time.time() < deadline:
+            time.sleep(0.05)
+        if text not in screen():
+            raise AssertionError(f"{text!r} never appeared on screen; last frame:\n{screen()[-2500:]}")
+
+    n_wrong = len(State(Run.load(str(SAMPLES)), view=1).visible())
     try:
+        wait_for("tasks 1/")
+        for key, shown in ((b"j", "tasks 2/"), (b"j", "tasks 3/"), (b"\x1b[B", "tasks 4/"), (b"2", "failure mode"),
+                           (b"w", f"tasks 1/{n_wrong}"), (b"4", "leaderboard"), (b"?", "j k")):
+            os.write(master, key)
+            wait_for(shown)
+        os.write(master, b"q")
         assert p.wait(timeout=20) == 0
     finally:
         p.kill()
         os.close(master)
-    text = out.decode(errors="ignore")
-    assert "tasks 4/" in text  # three moves down
-    assert "some model wrong" in text and "leaderboard" in text and "keys" in text
