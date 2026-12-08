@@ -1,12 +1,13 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "visual-task-factory"
-version = "0.2.0"
+version = "0.3.0"
 description = "Generate synthetic visual QA tasks with independently verified answers, and evaluate vision-language models on them."
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.10"
 dependencies = [
     "numpy>=2.0",
@@ -21,6 +22,7 @@ claude = ["anthropic>=2.15"]
 openai = ["openai"]
 gemini = ["google-genai"]
 dev = ["pytest>=8.0"]
+play = ["playwright"]  # end-to-end test of the browser playground
 
 [project.scripts]
 vtf = "vtf.cli:main"

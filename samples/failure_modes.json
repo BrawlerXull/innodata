@@ -1,0 +1,1613 @@
+{
+ "modes": {
+  "no_answer": "no parseable answer in the reply",
+  "off_by_one_over": "count one too high",
+  "off_by_one_under": "count one too low",
+  "overcount": "count more than one too high",
+  "undercount": "count more than one too low",
+  "hands_swapped": "read the hour hand as the minute hand and vice versa",
+  "mirror_not_undone": "read the reflected clock as if it were a normal one",
+  "wrong_hour": "minutes right, hour wrong",
+  "wrong_minutes": "hour right, minutes wrong",
+  "wrong_time": "hour and minutes both wrong",
+  "jumped_at_crossing": "ended on a wire that crosses the asked wire (switched tracks at a crossing)",
+  "neighbour_terminal": "ended one terminal away, on a wire that does not cross the asked one",
+  "lost_wire": "ended on an unrelated terminal",
+  "runner_up": "picked the item ranked next to the right one",
+  "wrong_item": "picked an item far from the right one in the ranking",
+  "used_bar_lengths": "computed the ratio from bar lengths on a truncated axis (fooled by the axis)",
+  "misread_value": "read a numeric value off the chart wrongly",
+  "path_off_by_one": "shortest path one edge too long or short",
+  "arithmetic": "sum or lookup wrong",
+  "wrong_yes_no": "yes/no flipped",
+  "other": "none of the above"
+ },
+ "models": {
+  "claude-code-blind": {
+   "answered": 980,
+   "wrong": 862,
+   "modes": {
+    "undercount": 231,
+    "wrong_item": 146,
+    "jumped_at_crossing": 94,
+    "wrong_yes_no": 47,
+    "wrong_minutes": 47,
+    "misread_value": 45,
+    "wrong_time": 43,
+    "overcount": 41,
+    "arithmetic": 41,
+    "wrong_hour": 33,
+    "off_by_one_over": 26,
+    "off_by_one_under": 24,
+    "neighbour_terminal": 13,
+    "path_off_by_one": 11,
+    "lost_wire": 10,
+    "hands_swapped": 6,
+    "other": 2,
+    "mirror_not_undone": 1,
+    "no_answer": 1
+   },
+   "crossing_test": {
+    "wrong_traces": 117,
+    "jumped_at_crossing": 94,
+    "expected_by_chance": 79.6,
+    "p_value": 0.00038181544856859007
+   },
+   "by_generator": {
+    "bar_chart": {
+     "wrong_item": 47,
+     "misread_value": 45,
+     "undercount": 22,
+     "wrong_yes_no": 9,
+     "off_by_one_under": 6,
+     "off_by_one_over": 1
+    },
+    "clock": {
+     "wrong_minutes": 47,
+     "wrong_time": 43,
+     "wrong_hour": 33,
+     "hands_swapped": 6,
+     "mirror_not_undone": 1,
+     "no_answer": 1
+    },
+    "crowd": {
+     "undercount": 135,
+     "off_by_one_under": 2,
+     "off_by_one_over": 1
+    },
+    "graph": {
+     "overcount": 25,
+     "wrong_item": 22,
+     "undercount": 18,
+     "wrong_yes_no": 12,
+     "path_off_by_one": 11,
+     "off_by_one_over": 9,
+     "off_by_one_under": 6,
+     "other": 2
+    },
+    "shapes": {
+     "undercount": 40,
+     "wrong_item": 17,
+     "wrong_yes_no": 17,
+     "overcount": 14,
+     "off_by_one_over": 14,
+     "off_by_one_under": 9
+    },
+    "table": {
+     "wrong_item": 60,
+     "arithmetic": 41,
+     "undercount": 16,
+     "wrong_yes_no": 9,
+     "overcount": 2,
+     "off_by_one_under": 1,
+     "off_by_one_over": 1
+    },
+    "wires": {
+     "jumped_at_crossing": 94,
+     "neighbour_terminal": 13,
+     "lost_wire": 10
+    }
+   },
+   "examples": {
+    "misread_value": [
+     {
+      "id": "bar_chart-00000",
+      "gold": 30,
+      "pred": 20.0
+     },
+     {
+      "id": "bar_chart-00035",
+      "gold": 18,
+      "pred": 10.0
+     },
+     {
+      "id": "bar_chart-00042",
+      "gold": 15.17,
+      "pred": 2.0
+     },
+     {
+      "id": "bar_chart-00084",
+      "gold": 95,
+      "pred": 10.0
+     },
+     {
+      "id": "bar_chart-00091",
+      "gold": 1.32,
+      "pred": 2.0
+     }
+    ],
+    "off_by_one_under": [
+     {
+      "id": "bar_chart-00007",
+      "gold": 3,
+      "pred": 2.0
+     },
+     {
+      "id": "bar_chart-00077",
+      "gold": 4,
+      "pred": 3.0
+     },
+     {
+      "id": "bar_chart-00266",
+      "gold": 3,
+      "pred": 2.0
+     },
+     {
+      "id": "bar_chart-00497",
+      "gold": 3,
+      "pred": 2.0
+     },
+     {
+      "id": "bar_chart-00560",
+      "gold": 3,
+      "pred": 2.0
+     }
+    ],
+    "wrong_yes_no": [
+     {
+      "id": "bar_chart-00014",
+      "gold": true,
+      "pred": false
+     },
+     {
+      "id": "bar_chart-00070",
+      "gold": false,
+      "pred": true
+     },
+     {
+      "id": "bar_chart-00245",
+      "gold": false,
+      "pred": true
+     },
+     {
+      "id": "bar_chart-00413",
+      "gold": true,
+      "pred": false
+     },
+     {
+      "id": "bar_chart-00441",
+      "gold": true,
+      "pred": false
+     }
+    ],
+    "wrong_item": [
+     {
+      "id": "bar_chart-00021",
+      "gold": "Surat",
+      "pred": "Blue"
+     },
+     {
+      "id": "bar_chart-00028",
+      "gold": "Mango",
+      "pred": "blue"
+     },
+     {
+      "id": "bar_chart-00049",
+      "gold": "Surat",
+      "pred": "blue"
+     },
+     {
+      "id": "bar_chart-00056",
+      "gold": "Plum",
+      "pred": "Blue"
+     },
+     {
+      "id": "bar_chart-00063",
+      "gold": "Owls",
+      "pred": "Other"
+     }
+    ],
+    "undercount": [
+     {
+      "id": "bar_chart-00126",
+      "gold": 7,
+      "pred": 3.0
+     },
+     {
+      "id": "bar_chart-00140",
+      "gold": 4,
+      "pred": 2.0
+     },
+     {
+      "id": "bar_chart-00175",
+      "gold": 6,
+      "pred": 3.0
+     },
+     {
+      "id": "bar_chart-00203",
+      "gold": 5,
+      "pred": 2.0
+     },
+     {
+      "id": "bar_chart-00231",
+      "gold": 9,
+      "pred": 3.0
+     }
+    ],
+    "off_by_one_over": [
+     {
+      "id": "bar_chart-00644",
+      "gold": 1,
+      "pred": 2.0
+     },
+     {
+      "id": "crowd-00887",
+      "gold": 6,
+      "pred": 7.0
+     },
+     {
+      "id": "graph-00045",
+      "gold": 2,
+      "pred": 3.0
+     },
+     {
+      "id": "graph-00157",
+      "gold": 2,
+      "pred": 3.0
+     },
+     {
+      "id": "graph-00325",
+      "gold": 2,
+      "pred": 3.0
+     }
+    ],
+    "wrong_hour": [
+     {
+      "id": "clock-00009",
+      "gold": 11,
+      "pred": 10.0
+     },
+     {
+      "id": "clock-00065",
+      "gold": 3,
+      "pred": 10.0
+     },
+     {
+      "id": "clock-00142",
+      "gold": "12:12",
+      "pred": "10:10"
+     },
+     {
+      "id": "clock-00156",
+      "gold": 3,
+      "pred": 10.0
+     },
+     {
+      "id": "clock-00170",
+      "gold": 3,
+      "pred": 10.0
+     }
+    ],
+    "wrong_time": [
+     {
+      "id": "clock-00016",
+      "gold": "7:55",
+      "pred": "10:10"
+     },
+     {
+      "id": "clock-00044",
+      "gold": "1:13",
+      "pred": "10:10"
+     },
+     {
+      "id": "clock-00072",
+      "gold": "9:52",
+      "pred": "10:10"
+     },
+     {
+      "id": "clock-00079",
+      "gold": "2:24",
+      "pred": "4:30"
+     },
+     {
+      "id": "clock-00093",
+      "gold": "9:25",
+      "pred": "10:10"
+     }
+    ],
+    "wrong_minutes": [
+     {
+      "id": "clock-00023",
+      "gold": "10:05",
+      "pred": "10:10"
+     },
+     {
+      "id": "clock-00030",
+      "gold": 8,
+      "pred": 30.0
+     },
+     {
+      "id": "clock-00037",
+      "gold": 46,
+      "pred": 10.0
+     },
+     {
+      "id": "clock-00058",
+      "gold": 30,
+      "pred": 0.0
+     },
+     {
+      "id": "clock-00086",
+      "gold": 22,
+      "pred": 10.0
+     }
+    ],
+    "hands_swapped": [
+     {
+      "id": "clock-00366",
+      "gold": 9,
+      "pred": 10.0
+     },
+     {
+      "id": "clock-00457",
+      "gold": 10,
+      "pred": 0.0
+     },
+     {
+      "id": "clock-00660",
+      "gold": 5,
+      "pred": 10.0
+     },
+     {
+      "id": "clock-00674",
+      "gold": "1:54",
+      "pred": "10:10"
+     },
+     {
+      "id": "clock-00695",
+      "gold": 0,
+      "pred": 10.0
+     }
+    ],
+    "mirror_not_undone": [
+     {
+      "id": "clock-00583",
+      "gold": "8:50",
+      "pred": "3:07"
+     }
+    ],
+    "no_answer": [
+     {
+      "id": "clock-00681",
+      "gold": "5:15",
+      "pred": "No image was attached, so I can't read the clock. Please attach the image and I'll work out the real time."
+     }
+    ],
+    "overcount": [
+     {
+      "id": "graph-00003",
+      "gold": 2,
+      "pred": 6.0
+     },
+     {
+      "id": "graph-00059",
+      "gold": 0,
+      "pred": 3.0
+     },
+     {
+      "id": "graph-00108",
+      "gold": 1,
+      "pred": 3.0
+     },
+     {
+      "id": "graph-00150",
+      "gold": 0,
+      "pred": 3.0
+     },
+     {
+      "id": "graph-00199",
+      "gold": 1,
+      "pred": 3.0
+     }
+    ],
+    "path_off_by_one": [
+     {
+      "id": "graph-00136",
+      "gold": 3,
+      "pred": 2.0
+     },
+     {
+      "id": "graph-00220",
+      "gold": 3,
+      "pred": 2.0
+     },
+     {
+      "id": "graph-00262",
+      "gold": 2,
+      "pred": 3.0
+     },
+     {
+      "id": "graph-00339",
+      "gold": 2,
+      "pred": 3.0
+     },
+     {
+      "id": "graph-00521",
+      "gold": 3,
+      "pred": 2.0
+     }
+    ],
+    "other": [
+     {
+      "id": "graph-00437",
+      "gold": 4,
+      "pred": 2.0
+     },
+     {
+      "id": "graph-00927",
+      "gold": 4,
+      "pred": 2.0
+     }
+    ],
+    "arithmetic": [
+     {
+      "id": "table-00004",
+      "gold": 19,
+      "pred": 25.0
+     },
+     {
+      "id": "table-00025",
+      "gold": 7113,
+      "pred": 0.0
+     },
+     {
+      "id": "table-00046",
+      "gold": 1535,
+      "pred": 0.0
+     },
+     {
+      "id": "table-00095",
+      "gold": 345,
+      "pred": 0.0
+     },
+     {
+      "id": "table-00102",
+      "gold": 37,
+      "pred": 4.0
+     }
+    ],
+    "jumped_at_crossing": [
+     {
+      "id": "wires-00006",
+      "gold": "B",
+      "pred": "A"
+     },
+     {
+      "id": "wires-00020",
+      "gold": "2",
+      "pred": "1"
+     },
+     {
+      "id": "wires-00027",
+      "gold": "A",
+      "pred": "E"
+     },
+     {
+      "id": "wires-00034",
+      "gold": "C",
+      "pred": "B"
+     },
+     {
+      "id": "wires-00055",
+      "gold": "B",
+      "pred": "A"
+     }
+    ],
+    "neighbour_terminal": [
+     {
+      "id": "wires-00013",
+      "gold": "1",
+      "pred": "2"
+     },
+     {
+      "id": "wires-00118",
+      "gold": "2",
+      "pred": "3"
+     },
+     {
+      "id": "wires-00272",
+      "gold": "E",
+      "pred": "D"
+     },
+     {
+      "id": "wires-00314",
+      "gold": "4",
+      "pred": "3"
+     },
+     {
+      "id": "wires-00405",
+      "gold": "1",
+      "pred": "2"
+     }
+    ],
+    "lost_wire": [
+     {
+      "id": "wires-00041",
+      "gold": "6",
+      "pred": "3"
+     },
+     {
+      "id": "wires-00048",
+      "gold": "5",
+      "pred": "3"
+     },
+     {
+      "id": "wires-00090",
+      "gold": "6",
+      "pred": "3"
+     },
+     {
+      "id": "wires-00370",
+      "gold": "E",
+      "pred": "C"
+     },
+     {
+      "id": "wires-00391",
+      "gold": "F",
+      "pred": "C"
+     }
+    ]
+   }
+  },
+  "claude-code-haiku-blind": {
+   "answered": 980,
+   "wrong": 864,
+   "modes": {
+    "undercount": 228,
+    "wrong_item": 104,
+    "jumped_at_crossing": 63,
+    "no_answer": 56,
+    "overcount": 52,
+    "wrong_yes_no": 47,
+    "wrong_minutes": 47,
+    "misread_value": 45,
+    "wrong_time": 42,
+    "arithmetic": 41,
+    "wrong_hour": 34,
+    "off_by_one_over": 31,
+    "lost_wire": 26,
+    "neighbour_terminal": 16,
+    "off_by_one_under": 12,
+    "path_off_by_one": 9,
+    "hands_swapped": 7,
+    "other": 3,
+    "mirror_not_undone": 1
+   },
+   "crossing_test": {
+    "wrong_traces": 105,
+    "jumped_at_crossing": 63,
+    "expected_by_chance": 64.0,
+    "p_value": 0.646235483532739
+   },
+   "by_generator": {
+    "bar_chart": {
+     "misread_value": 45,
+     "wrong_item": 28,
+     "undercount": 21,
+     "no_answer": 21,
+     "wrong_yes_no": 9,
+     "off_by_one_under": 2,
+     "overcount": 2,
+     "off_by_one_over": 2
+    },
+    "clock": {
+     "wrong_minutes": 47,
+     "wrong_time": 42,
+     "wrong_hour": 34,
+     "hands_swapped": 7,
+     "no_answer": 1,
+     "mirror_not_undone": 1
+    },
+    "crowd": {
+     "undercount": 138,
+     "off_by_one_under": 1
+    },
+    "graph": {
+     "undercount": 20,
+     "overcount": 19,
+     "wrong_item": 19,
+     "off_by_one_over": 16,
+     "wrong_yes_no": 9,
+     "path_off_by_one": 9,
+     "off_by_one_under": 6,
+     "no_answer": 5,
+     "other": 3
+    },
+    "shapes": {
+     "undercount": 33,
+     "overcount": 29,
+     "wrong_yes_no": 18,
+     "wrong_item": 16,
+     "off_by_one_over": 13,
+     "off_by_one_under": 2,
+     "no_answer": 1
+    },
+    "table": {
+     "arithmetic": 41,
+     "wrong_item": 41,
+     "no_answer": 19,
+     "undercount": 16,
+     "wrong_yes_no": 11,
+     "overcount": 2,
+     "off_by_one_under": 1
+    },
+    "wires": {
+     "jumped_at_crossing": 63,
+     "lost_wire": 26,
+     "neighbour_terminal": 16,
+     "no_answer": 9
+    }
+   },
+   "examples": {
+    "misread_value": [
+     {
+      "id": "bar_chart-00000",
+      "gold": 30,
+      "pred": 0.0
+     },
+     {
+      "id": "bar_chart-00035",
+      "gold": 18,
+      "pred": 0.0
+     },
+     {
+      "id": "bar_chart-00084",
+      "gold": 95,
+      "pred": 2.0
+     },
+     {
+      "id": "bar_chart-00091",
+      "gold": 1.32,
+      "pred": 2.0
+     },
+     {
+      "id": "bar_chart-00098",
+      "gold": 39,
+      "pred": 20.0
+     }
+    ],
+    "undercount": [
+     {
+      "id": "bar_chart-00007",
+      "gold": 3,
+      "pred": 0.0
+     },
+     {
+      "id": "bar_chart-00126",
+      "gold": 7,
+      "pred": 3.0
+     },
+     {
+      "id": "bar_chart-00175",
+      "gold": 6,
+      "pred": 2.0
+     },
+     {
+      "id": "bar_chart-00203",
+      "gold": 5,
+      "pred": 0.0
+     },
+     {
+      "id": "bar_chart-00231",
+      "gold": 9,
+      "pred": 3.0
+     }
+    ],
+    "wrong_yes_no": [
+     {
+      "id": "bar_chart-00014",
+      "gold": true,
+      "pred": false
+     },
+     {
+      "id": "bar_chart-00070",
+      "gold": false,
+      "pred": true
+     },
+     {
+      "id": "bar_chart-00245",
+      "gold": false,
+      "pred": true
+     },
+     {
+      "id": "bar_chart-00259",
+      "gold": false,
+      "pred": true
+     },
+     {
+      "id": "bar_chart-00413",
+      "gold": true,
+      "pred": false
+     }
+    ],
+    "no_answer": [
+     {
+      "id": "bar_chart-00021",
+      "gold": "Surat",
+      "pred": ""
+     },
+     {
+      "id": "bar_chart-00042",
+      "gold": 15.17,
+      "pred": null
+     },
+     {
+      "id": "bar_chart-00056",
+      "gold": "Plum",
+      "pred": ""
+     },
+     {
+      "id": "bar_chart-00063",
+      "gold": "Owls",
+      "pred": null
+     },
+     {
+      "id": "bar_chart-00105",
+      "gold": "Tigers",
+      "pred": ""
+     }
+    ],
+    "wrong_item": [
+     {
+      "id": "bar_chart-00028",
+      "gold": "Mango",
+      "pred": "blue"
+     },
+     {
+      "id": "bar_chart-00049",
+      "gold": "Surat",
+      "pred": "unknown"
+     },
+     {
+      "id": "bar_chart-00147",
+      "gold": "Quince",
+      "pred": "unknown"
+     },
+     {
+      "id": "bar_chart-00161",
+      "gold": "Vector",
+      "pred": "blue"
+     },
+     {
+      "id": "bar_chart-00210",
+      "gold": "Lychee",
+      "pred": "Blue"
+     }
+    ],
+    "off_by_one_under": [
+     {
+      "id": "bar_chart-00077",
+      "gold": 4,
+      "pred": 3.0
+     },
+     {
+      "id": "bar_chart-00140",
+      "gold": 4,
+      "pred": 3.0
+     },
+     {
+      "id": "crowd-00404",
+      "gold": 11,
+      "pred": 10.0
+     },
+     {
+      "id": "graph-00101",
+      "gold": 4,
+      "pred": 3.0
+     },
+     {
+      "id": "graph-00178",
+      "gold": 8,
+      "pred": 7.0
+     }
+    ],
+    "overcount": [
+     {
+      "id": "bar_chart-00112",
+      "gold": 1,
+      "pred": 3.0
+     },
+     {
+      "id": "bar_chart-00644",
+      "gold": 1,
+      "pred": 3.0
+     },
+     {
+      "id": "graph-00003",
+      "gold": 2,
+      "pred": 5.0
+     },
+     {
+      "id": "graph-00059",
+      "gold": 0,
+      "pred": 2.0
+     },
+     {
+      "id": "graph-00108",
+      "gold": 1,
+      "pred": 3.0
+     }
+    ],
+    "off_by_one_over": [
+     {
+      "id": "bar_chart-00756",
+      "gold": 2,
+      "pred": 3.0
+     },
+     {
+      "id": "bar_chart-00952",
+      "gold": 2,
+      "pred": 3.0
+     },
+     {
+      "id": "graph-00045",
+      "gold": 2,
+      "pred": 3.0
+     },
+     {
+      "id": "graph-00157",
+      "gold": 2,
+      "pred": 3.0
+     },
+     {
+      "id": "graph-00199",
+      "gold": 1,
+      "pred": 2.0
+     }
+    ],
+    "wrong_minutes": [
+     {
+      "id": "clock-00002",
+      "gold": 0,
+      "pred": 10.0
+     },
+     {
+      "id": "clock-00023",
+      "gold": "10:05",
+      "pred": "10:10"
+     },
+     {
+      "id": "clock-00030",
+      "gold": 8,
+      "pred": 15.0
+     },
+     {
+      "id": "clock-00037",
+      "gold": 46,
+      "pred": 15.0
+     },
+     {
+      "id": "clock-00058",
+      "gold": 30,
+      "pred": 15.0
+     }
+    ],
+    "wrong_hour": [
+     {
+      "id": "clock-00009",
+      "gold": 11,
+      "pred": 10.0
+     },
+     {
+      "id": "clock-00051",
+      "gold": 10,
+      "pred": 3.0
+     },
+     {
+      "id": "clock-00065",
+      "gold": 3,
+      "pred": 10.0
+     },
+     {
+      "id": "clock-00142",
+      "gold": "12:12",
+      "pred": "10:10"
+     },
+     {
+      "id": "clock-00149",
+      "gold": 10,
+      "pred": 3.0
+     }
+    ],
+    "wrong_time": [
+     {
+      "id": "clock-00016",
+      "gold": "7:55",
+      "pred": "10:10"
+     },
+     {
+      "id": "clock-00044",
+      "gold": "1:13",
+      "pred": "10:10"
+     },
+     {
+      "id": "clock-00072",
+      "gold": "9:52",
+      "pred": "10:10"
+     },
+     {
+      "id": "clock-00079",
+      "gold": "2:24",
+      "pred": "10:10"
+     },
+     {
+      "id": "clock-00093",
+      "gold": "9:25",
+      "pred": "10:10"
+     }
+    ],
+    "hands_swapped": [
+     {
+      "id": "clock-00366",
+      "gold": 9,
+      "pred": 10.0
+     },
+     {
+      "id": "clock-00394",
+      "gold": 0,
+      "pred": 10.0
+     },
+     {
+      "id": "clock-00457",
+      "gold": 10,
+      "pred": 0.0
+     },
+     {
+      "id": "clock-00660",
+      "gold": 5,
+      "pred": 10.0
+     },
+     {
+      "id": "clock-00674",
+      "gold": "1:54",
+      "pred": "10:10"
+     }
+    ],
+    "mirror_not_undone": [
+     {
+      "id": "clock-00863",
+      "gold": 39,
+      "pred": 20.0
+     }
+    ],
+    "path_off_by_one": [
+     {
+      "id": "graph-00220",
+      "gold": 3,
+      "pred": 2.0
+     },
+     {
+      "id": "graph-00339",
+      "gold": 2,
+      "pred": 3.0
+     },
+     {
+      "id": "graph-00479",
+      "gold": 3,
+      "pred": 2.0
+     },
+     {
+      "id": "graph-00521",
+      "gold": 3,
+      "pred": 2.0
+     },
+     {
+      "id": "graph-00570",
+      "gold": 2,
+      "pred": 3.0
+     }
+    ],
+    "other": [
+     {
+      "id": "graph-00437",
+      "gold": 4,
+      "pred": 2.0
+     },
+     {
+      "id": "graph-00808",
+      "gold": 4,
+      "pred": 2.0
+     },
+     {
+      "id": "graph-00927",
+      "gold": 4,
+      "pred": 2.0
+     }
+    ],
+    "arithmetic": [
+     {
+      "id": "table-00004",
+      "gold": 19,
+      "pred": 50.0
+     },
+     {
+      "id": "table-00025",
+      "gold": 7113,
+      "pred": 12.0
+     },
+     {
+      "id": "table-00046",
+      "gold": 1535,
+      "pred": 50.0
+     },
+     {
+      "id": "table-00095",
+      "gold": 345,
+      "pred": 0.0
+     },
+     {
+      "id": "table-00102",
+      "gold": 37,
+      "pred": 3.0
+     }
+    ],
+    "jumped_at_crossing": [
+     {
+      "id": "wires-00006",
+      "gold": "B",
+      "pred": "A"
+     },
+     {
+      "id": "wires-00013",
+      "gold": "1",
+      "pred": "3"
+     },
+     {
+      "id": "wires-00020",
+      "gold": "2",
+      "pred": "1"
+     },
+     {
+      "id": "wires-00034",
+      "gold": "C",
+      "pred": "A"
+     },
+     {
+      "id": "wires-00041",
+      "gold": "6",
+      "pred": "4"
+     }
+    ],
+    "neighbour_terminal": [
+     {
+      "id": "wires-00048",
+      "gold": "5",
+      "pred": "4"
+     },
+     {
+      "id": "wires-00104",
+      "gold": "B",
+      "pred": "A"
+     },
+     {
+      "id": "wires-00160",
+      "gold": "2",
+      "pred": "3"
+     },
+     {
+      "id": "wires-00181",
+      "gold": "2",
+      "pred": "3"
+     },
+     {
+      "id": "wires-00216",
+      "gold": "2",
+      "pred": "1"
+     }
+    ],
+    "lost_wire": [
+     {
+      "id": "wires-00062",
+      "gold": "1",
+      "pred": "3"
+     },
+     {
+      "id": "wires-00097",
+      "gold": "E",
+      "pred": "A"
+     },
+     {
+      "id": "wires-00111",
+      "gold": "1",
+      "pred": "3"
+     },
+     {
+      "id": "wires-00125",
+      "gold": "E",
+      "pred": "A"
+     },
+     {
+      "id": "wires-00146",
+      "gold": "8",
+      "pred": "3"
+     }
+    ]
+   }
+  },
+  "claude-code-haiku": {
+   "answered": 980,
+   "wrong": 49,
+   "modes": {
+    "jumped_at_crossing": 14,
+    "overcount": 5,
+    "off_by_one_under": 5,
+    "undercount": 5,
+    "runner_up": 4,
+    "hands_swapped": 4,
+    "wrong_item": 3,
+    "wrong_hour": 2,
+    "off_by_one_over": 2,
+    "misread_value": 1,
+    "wrong_time": 1,
+    "path_off_by_one": 1,
+    "arithmetic": 1,
+    "wrong_yes_no": 1
+   },
+   "crossing_test": {
+    "wrong_traces": 14,
+    "jumped_at_crossing": 14,
+    "expected_by_chance": 10.7,
+    "p_value": 0.010249635568513119
+   },
+   "by_generator": {
+    "bar_chart": {
+     "runner_up": 2,
+     "misread_value": 1,
+     "overcount": 1
+    },
+    "clock": {
+     "hands_swapped": 4,
+     "wrong_hour": 2,
+     "wrong_time": 1
+    },
+    "crowd": {
+     "undercount": 4,
+     "off_by_one_under": 2,
+     "off_by_one_over": 1
+    },
+    "graph": {
+     "off_by_one_under": 2,
+     "undercount": 1,
+     "path_off_by_one": 1
+    },
+    "shapes": {
+     "overcount": 4,
+     "off_by_one_under": 1,
+     "off_by_one_over": 1
+    },
+    "table": {
+     "wrong_item": 3,
+     "runner_up": 2,
+     "arithmetic": 1,
+     "wrong_yes_no": 1
+    },
+    "wires": {
+     "jumped_at_crossing": 14
+    }
+   },
+   "examples": {
+    "runner_up": [
+     {
+      "id": "bar_chart-00056",
+      "gold": "Plum",
+      "pred": "Grape"
+     },
+     {
+      "id": "bar_chart-00063",
+      "gold": "Owls",
+      "pred": "Pumas"
+     },
+     {
+      "id": "table-00249",
+      "gold": "Aditi",
+      "pred": "Aarav"
+     },
+     {
+      "id": "table-00263",
+      "gold": "Chennai",
+      "pred": "Tirupati"
+     }
+    ],
+    "misread_value": [
+     {
+      "id": "bar_chart-00091",
+      "gold": 1.32,
+      "pred": 1.0
+     }
+    ],
+    "overcount": [
+     {
+      "id": "bar_chart-00679",
+      "gold": 10,
+      "pred": 12.0
+     },
+     {
+      "id": "shapes-00029",
+      "gold": 1,
+      "pred": 4.0
+     },
+     {
+      "id": "shapes-00106",
+      "gold": 0,
+      "pred": 3.0
+     },
+     {
+      "id": "shapes-00372",
+      "gold": 0,
+      "pred": 3.0
+     },
+     {
+      "id": "shapes-00526",
+      "gold": 31,
+      "pred": 37.0
+     }
+    ],
+    "hands_swapped": [
+     {
+      "id": "clock-00065",
+      "gold": 3,
+      "pred": 8.0
+     },
+     {
+      "id": "clock-00128",
+      "gold": "3:57",
+      "pred": "11:20"
+     },
+     {
+      "id": "clock-00205",
+      "gold": 45,
+      "pred": 59.0
+     },
+     {
+      "id": "clock-00940",
+      "gold": 45,
+      "pred": 9.0
+     }
+    ],
+    "wrong_hour": [
+     {
+      "id": "clock-00317",
+      "gold": "2:46",
+      "pred": "2:44"
+     },
+     {
+      "id": "clock-00758",
+      "gold": "11:00",
+      "pred": "12:01"
+     }
+    ],
+    "wrong_time": [
+     {
+      "id": "clock-00975",
+      "gold": "5:45",
+      "pred": "4:29"
+     }
+    ],
+    "off_by_one_under": [
+     {
+      "id": "crowd-00131",
+      "gold": 13,
+      "pred": 12.0
+     },
+     {
+      "id": "crowd-00257",
+      "gold": 19,
+      "pred": 18.0
+     },
+     {
+      "id": "graph-00038",
+      "gold": 22,
+      "pred": 21.0
+     },
+     {
+      "id": "graph-00388",
+      "gold": 32,
+      "pred": 31.0
+     },
+     {
+      "id": "shapes-00603",
+      "gold": 9,
+      "pred": 8.0
+     }
+    ],
+    "undercount": [
+     {
+      "id": "crowd-00467",
+      "gold": 11,
+      "pred": 9.0
+     },
+     {
+      "id": "crowd-00488",
+      "gold": 32,
+      "pred": 22.0
+     },
+     {
+      "id": "crowd-00670",
+      "gold": 20,
+      "pred": 15.0
+     },
+     {
+      "id": "crowd-00929",
+      "gold": 48,
+      "pred": 37.0
+     },
+     {
+      "id": "graph-00633",
+      "gold": 23,
+      "pred": 21.0
+     }
+    ],
+    "off_by_one_over": [
+     {
+      "id": "crowd-00537",
+      "gold": 129,
+      "pred": 130.0
+     },
+     {
+      "id": "shapes-00890",
+      "gold": 0,
+      "pred": 1.0
+     }
+    ],
+    "path_off_by_one": [
+     {
+      "id": "graph-00878",
+      "gold": 2,
+      "pred": 1.0
+     }
+    ],
+    "arithmetic": [
+     {
+      "id": "table-00025",
+      "gold": 7113,
+      "pred": 4949.0
+     }
+    ],
+    "wrong_yes_no": [
+     {
+      "id": "table-00109",
+      "gold": true,
+      "pred": false
+     }
+    ],
+    "wrong_item": [
+     {
+      "id": "table-00410",
+      "gold": "Amritsar",
+      "pred": "Bhopal"
+     },
+     {
+      "id": "table-00550",
+      "gold": "Drone",
+      "pred": "Drive"
+     },
+     {
+      "id": "table-00655",
+      "gold": "Drone",
+      "pred": "Drive"
+     }
+    ],
+    "jumped_at_crossing": [
+     {
+      "id": "wires-00083",
+      "gold": "1",
+      "pred": "2"
+     },
+     {
+      "id": "wires-00195",
+      "gold": "G",
+      "pred": "H"
+     },
+     {
+      "id": "wires-00202",
+      "gold": "1",
+      "pred": "2"
+     },
+     {
+      "id": "wires-00300",
+      "gold": "A",
+      "pred": "B"
+     },
+     {
+      "id": "wires-00475",
+      "gold": "C",
+      "pred": "B"
+     }
+    ]
+   }
+  },
+  "claude-code-sonnet": {
+   "answered": 272,
+   "wrong": 14,
+   "modes": {
+    "off_by_one_over": 6,
+    "jumped_at_crossing": 4,
+    "off_by_one_under": 2,
+    "mirror_not_undone": 1,
+    "wrong_yes_no": 1
+   },
+   "crossing_test": {
+    "wrong_traces": 4,
+    "jumped_at_crossing": 4,
+    "expected_by_chance": 3.1,
+    "p_value": 0.3498542274052478
+   },
+   "by_generator": {
+    "bar_chart": {
+     "off_by_one_over": 1
+    },
+    "clock": {
+     "mirror_not_undone": 1
+    },
+    "crowd": {
+     "off_by_one_over": 1,
+     "off_by_one_under": 1
+    },
+    "graph": {
+     "off_by_one_over": 1
+    },
+    "shapes": {
+     "off_by_one_over": 2,
+     "off_by_one_under": 1,
+     "wrong_yes_no": 1
+    },
+    "table": {
+     "off_by_one_over": 1
+    },
+    "wires": {
+     "jumped_at_crossing": 4
+    }
+   },
+   "examples": {
+    "off_by_one_over": [
+     {
+      "id": "bar_chart-00112",
+      "gold": 1,
+      "pred": 2.0
+     },
+     {
+      "id": "crowd-00012",
+      "gold": 11,
+      "pred": 12.0
+     },
+     {
+      "id": "graph-00157",
+      "gold": 2,
+      "pred": 3.0
+     },
+     {
+      "id": "shapes-00029",
+      "gold": 1,
+      "pred": 2.0
+     },
+     {
+      "id": "shapes-00813",
+      "gold": 1,
+      "pred": 2.0
+     }
+    ],
+    "mirror_not_undone": [
+     {
+      "id": "clock-00184",
+      "gold": 39,
+      "pred": 21.0
+     }
+    ],
+    "off_by_one_under": [
+     {
+      "id": "crowd-00929",
+      "gold": 48,
+      "pred": 47.0
+     },
+     {
+      "id": "shapes-00008",
+      "gold": 6,
+      "pred": 5.0
+     }
+    ],
+    "wrong_yes_no": [
+     {
+      "id": "shapes-00099",
+      "gold": true,
+      "pred": false
+     }
+    ],
+    "jumped_at_crossing": [
+     {
+      "id": "wires-00342",
+      "gold": "8",
+      "pred": "7"
+     },
+     {
+      "id": "wires-00391",
+      "gold": "F",
+      "pred": "H"
+     },
+     {
+      "id": "wires-00734",
+      "gold": "3",
+      "pred": "8"
+     },
+     {
+      "id": "wires-00881",
+      "gold": "7",
+      "pred": "6"
+     }
+    ]
+   }
+  },
+  "claude-code": {
+   "answered": 980,
+   "wrong": 5,
+   "modes": {
+    "jumped_at_crossing": 3,
+    "off_by_one_over": 2
+   },
+   "crossing_test": {
+    "wrong_traces": 3,
+    "jumped_at_crossing": 3,
+    "expected_by_chance": 2.7,
+    "p_value": 0.7142857142857143
+   },
+   "by_generator": {
+    "crowd": {
+     "off_by_one_over": 2
+    },
+    "wires": {
+     "jumped_at_crossing": 3
+    }
+   },
+   "examples": {
+    "off_by_one_over": [
+     {
+      "id": "crowd-00642",
+      "gold": 10,
+      "pred": 11.0
+     },
+     {
+      "id": "crowd-00936",
+      "gold": 9,
+      "pred": 10.0
+     }
+    ],
+    "jumped_at_crossing": [
+     {
+      "id": "wires-00734",
+      "gold": "3",
+      "pred": "8"
+     },
+     {
+      "id": "wires-00923",
+      "gold": "1",
+      "pred": "5"
+     },
+     {
+      "id": "wires-00979",
+      "gold": "1",
+      "pred": "4"
+     }
+    ]
+   }
+  }
+ }
+}

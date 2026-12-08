@@ -29,6 +29,9 @@ def test_extract(raw, expected):
     (T("12:00", "time"), '{"answer": "0:00"}', True),
     (T("3:07", "time", 1), '{"answer": "3:08"}', True),
     (T("3:07", "time"), '{"answer": "3:08"}', False),
+    (T("11:58", "time", 4), '{"answer": "12:02"}', True),  # 4 minutes apart across 12 o'clock
+    (T(False, "bool"), '{"answer": "No, it is not"}', True),
+    (T(True, "bool"), '{"answer": "No, it is not"}', False),
     (T("Kiwi", "enum", choices=["Kiwi", "Mango"]), '{"answer": "kiwi."}', True),
     (T("Kiwi", "enum", choices=["Kiwi", "Mango"]), '{"answer": "The Kiwi bar"}', True),
     (T("Kiwi", "enum", choices=["Kiwi", "Mango"]), '{"answer": "Kiwi or Mango"}', False),
@@ -55,6 +58,8 @@ def test_prompt_styles_and_reasoned_reply_grading():
     assert "nothing else" in build_prompt(task) and "running tally" in build_prompt(task, "reason")
     reply = 'Left strip: 3. Middle: 2. Right: 2. Total 7.\n{"answer": 7}'
     assert grade(task, reply)[0]
+    # a reasoned reply can quote an early guess: the final answer is the last one
+    assert grade(task, 'First guess {"answer": 5}, but recounting each strip gives {"answer": 7}')[0]
     assert parse_model_spec("claude-code:haiku+reason") == ("claude-code", "haiku", "reason")
     assert parse_model_spec("oracle") == ("oracle", None, "direct")
     assert make_model("oracle", None, None, "reason").key == "oracle-reason"

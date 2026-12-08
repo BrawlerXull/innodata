@@ -42,7 +42,7 @@ vtf validate --data data/live
 
 ### 2:10–2:40 · Failures are audited, not just counted
 
-**Show:** the Key findings table in the README, last row.
+**Show:** the "What we found" section in the README, last bullet.
 
 **Say:** "When a model 'fails', we check *why*. Six failures were really ambiguity in our own data. For example, a clock where swapping the near-identical hands gives another valid time. Each became a filter and a regression test. A wrong answer is either a model weakness or a dataset bug, and both are worth finding."
 

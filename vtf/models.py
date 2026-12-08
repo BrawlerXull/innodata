@@ -82,15 +82,16 @@ class Claude(Model):
         kwargs = {}
         if self.effort:
             kwargs["output_config"] = {"effort": self.effort}
+        content = [{"type": "text", "text": prompt}]
+        if image_path:
+            content.insert(0, {"type": "image", "source": {"type": "base64", "media_type": "image/png",
+                                                           "data": _b64(image_path)}})
         resp = self.client.beta.messages.create(
             model=self.model_id,
             max_tokens=16000,
             betas=["server-side-fallback-2026-07-01"],
             fallbacks="default",
-            messages=[{"role": "user", "content": [
-                {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": _b64(image_path)}},
-                {"type": "text", "text": prompt},
-            ]}],
+            messages=[{"role": "user", "content": content}],
             **kwargs,
         )
         if resp.stop_reason == "refusal":
@@ -110,10 +111,10 @@ class OpenAIChat(Model):
         self.client = OpenAI()
 
     def answer(self, image_path, prompt, task):
-        resp = self.client.chat.completions.create(model=self.model_id, messages=[{"role": "user", "content": [
-            {"type": "text", "text": prompt},
-            {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{_b64(image_path)}"}},
-        ]}])
+        content = [{"type": "text", "text": prompt}]
+        if image_path:
+            content.append({"type": "image_url", "image_url": {"url": f"data:image/png;base64,{_b64(image_path)}"}})
+        resp = self.client.chat.completions.create(model=self.model_id, messages=[{"role": "user", "content": content}])
         return resp.choices[0].message.content or ""
 
 
@@ -131,10 +132,11 @@ class Gemini(Model):
     def answer(self, image_path, prompt, task):
         from google.genai import types
 
-        with open(image_path, "rb") as f:
-            img = f.read()
-        resp = self.client.models.generate_content(
-            model=self.model_id, contents=[types.Part.from_bytes(data=img, mime_type="image/png"), prompt])
+        contents = [prompt]
+        if image_path:
+            with open(image_path, "rb") as f:
+                contents.insert(0, types.Part.from_bytes(data=f.read(), mime_type="image/png"))
+        resp = self.client.models.generate_content(model=self.model_id, contents=contents)
         return resp.text or ""
 
 
@@ -149,7 +151,7 @@ class Ollama(Model):
         self.host = os.environ.get("OLLAMA_HOST", "http://localhost:11434")
 
     def answer(self, image_path, prompt, task):
-        body = json.dumps({"model": self.model_id, "prompt": prompt, "images": [_b64(image_path)],
+        body = json.dumps({"model": self.model_id, "prompt": prompt, "images": [_b64(image_path)] if image_path else [],
                            "stream": False, "options": {"temperature": 0}}).encode()
         req = urllib.request.Request(f"{self.host}/api/generate", data=body,
                                      headers={"Content-Type": "application/json"})
@@ -177,9 +179,12 @@ class ClaudeCode(Model):
         if not shutil.which("claude"):
             raise RuntimeError("`claude` CLI not found on PATH")
         with tempfile.TemporaryDirectory(prefix="vtf-cc-") as d:
-            shutil.copy(image_path, os.path.join(d, "image.png"))
-            full = ("Use the Read tool to view the image file image.png in the current directory, "
-                    "then answer. Do not use any other files.\n\n" + prompt)
+            if image_path:
+                shutil.copy(image_path, os.path.join(d, "image.png"))
+                full = ("Use the Read tool to view the image file image.png in the current directory, "
+                        "then answer. Do not use any other files.\n\n" + prompt)
+            else:  # blind control: an empty folder, so there is nothing to read
+                full = prompt
             # Only the Read tool exists for this call: no other built-in tools, no MCP servers (the user's
             # connectors would otherwise be inherited), no skills or slash commands.
             cmd = ["claude", "-p", full, "--tools", "Read", "--allowedTools", "Read", "--disallowedTools", self.DENY,
@@ -220,15 +225,42 @@ class ClaudeCode(Model):
         return out.get("result", ""), meta
 
 
+BLIND_NOTE = ("\n\nNo image is attached to this message. Answer anyway with your best guess, "
+              "in exactly the format asked for above.")
+
+
+class Blind(Model):
+    """Blind control: the same model and question with the image withheld.
+
+    It measures how much of a model's score comes from the image at all. A task family that a model answers
+    well blind is leaking its answer through the question text or through priors (e.g. "is 30 > 20?").
+    """
+
+    def __init__(self, inner: Model):
+        self.inner = inner
+        self.name, self.model_id, self.effort = inner.name, inner.model_id, inner.effort
+
+    @property
+    def key(self) -> str:
+        self.inner.prompt_style = self.prompt_style
+        return self.inner.key + "-blind"
+
+    def answer(self, image_path, prompt, task):
+        return self.inner.answer(None, prompt + BLIND_NOTE, task)
+
+
 MODELS = {m.name: m for m in (Oracle, RandomGuess, Claude, ClaudeCode, OpenAIChat, Gemini, Ollama)}
 
 
 def make_model(name: str, model_id: str | None = None, effort: str | None = None,
-               prompt_style: str = "direct") -> Model:
+               prompt_style: str = "direct", blind: bool = False) -> Model:
     if name not in MODELS:
         raise SystemExit(f"unknown model {name!r}; choose from {sorted(MODELS)}")
     m = MODELS[name](model_id, effort)
     m.prompt_style = prompt_style
+    if blind:
+        m = Blind(m)
+        m.prompt_style = prompt_style
     return m
 
 

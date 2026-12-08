@@ -45,11 +45,11 @@ def _model_info(key: str, rows: list[dict]) -> dict:
 
 
 def _models(out: Path) -> tuple[list[dict], dict[str, list[dict]]]:
-    from vtf.report import BASELINES
+    from vtf.report import is_control
 
     rows = {}
     for f in sorted((out / "results").glob("*.jsonl")):
-        if f.stem.split("-")[0] in BASELINES or f.stem.endswith("-reason"):
+        if is_control(f.stem) or f.stem.endswith("-reason"):
             continue
         rs = read_results(f)
         if rs:
@@ -171,6 +171,7 @@ def build_data(out: Path, models: list[dict], rows: dict) -> list[dict]:
                 p[m["key"]] = {"pred": r["pred"], "correct": r["correct"], "raw": (r.get("raw") or "")[:600]}
         slim.append({"id": t["id"], "generator": t["generator"], "difficulty": t["difficulty"], "qtype": t["qtype"],
                      "family": family(t), "question": t["question"], "answer": t["answer"], "tolerance": t.get("tolerance"),
+                     "answer_type": t["answer_type"], "choices": t.get("choices"),
                      "image": t["image"], "derived": v.get("derived"), "method": v.get("method", ""), "detail": v.get("detail", ""),
                      "preds": p})
     (out / "data").mkdir(exist_ok=True)
@@ -427,6 +428,76 @@ def write_explore(out: Path, tasks: list[dict]) -> None:
     (out / "explore.html").write_text(page)
 
 
+def write_play(out: Path, tasks: list[dict]) -> None:
+    """The playground: run any vision model on these tasks from the browser (assets/play.js, assets/grade.js)."""
+    def chip(name, value, label, checked=False, kind="radio", count=None):
+        c = f' <span class="c" id="c-{value}">{count}</span>' if count is not None else ""
+        return (f'<label class="chip"><input type="{kind}" name="{name}" value="{value}"{" checked" if checked else ""}>'
+                f"<span>{label}{c}</span></label>")
+
+    providers = "".join(chip("provider", v, lab, v == "oracle") for v, lab in (
+        ("oracle", "Oracle"), ("random", "Random"), ("anthropic", "Anthropic"), ("openai", "OpenAI"),
+        ("gemini", "Gemini"), ("compat", "OpenAI-compatible")))
+    sizes = "".join(chip("size", v, lab, v == "49", count="") for v, lab in (
+        ("hard", "Hardest level"), ("49", "One per cell"), ("98", "Two per cell"), ("all", "All samples")))
+    page = _head("Test your model · Visual Task Factory",
+                 "Run any vision model on the verified tasks from your browser and compare it with Claude on the same tasks.")
+    page += _nav("play.html")
+    page += f"""<main id="main"><div class="wrap">
+<header class="ex-head"><h1>Test your own model</h1>
+<p class="lede" style="margin:0">Run any vision model on the same verified tasks, straight from this page, and compare it with Opus, Sonnet
+and Haiku on exactly those tasks. Replies are graded by the pipeline's own rules (a port of <code>vtf/grading.py</code> that CI checks
+against the Python grader on every stored reply). Start with <b>Oracle</b>: it needs no key and must score 100%.</p></header>
+<div class="ex play">
+  <aside class="filters" aria-label="Run settings">
+    <fieldset><legend>Model</legend><div class="chips">{providers}</div>
+      <p class="hint" id="pnote"></p></fieldset>
+    <div class="inputs">
+      <label id="row-model" hidden><span>Model id</span><input id="model" list="models" autocomplete="off" spellcheck="false"></label>
+      <datalist id="models"></datalist>
+      <label id="row-base" hidden><span>Base URL</span><input id="base" value="http://localhost:11434/v1" spellcheck="false"></label>
+      <label id="row-key" hidden><span>API key</span><input id="key" type="password" autocomplete="off" spellcheck="false">
+        <span class="check"><input type="checkbox" id="remember"> keep for this tab only</span></label>
+    </div>
+    <fieldset><legend>Tasks</legend><div class="chips">{sizes}</div>
+      <p class="hint">"One per cell" is one task per generator and level. "All samples" over-represents tasks some model got wrong.</p></fieldset>
+    <fieldset><legend>Generators</legend><div class="chips" id="f-gens"></div></fieldset>
+    <fieldset><legend>Control</legend><div class="chips">{chip("blind", "on", "Blind: withhold the image", kind="checkbox").replace('name="blind"', 'id="blind"')}</div>
+      <p class="hint">Same question, no image. Shows how much the question text alone gives away.</p></fieldset>
+    <div class="actions">
+      <button class="btn btn-primary" id="run" type="button" disabled>Run</button>
+      <button class="btn btn-quiet" id="stop" type="button" disabled>Stop</button>
+    </div>
+    <p class="hint">Your key goes from this page straight to the provider you chose. This is a static site with no server, so nothing
+    is sent anywhere else, and the key is not stored unless you tick "keep for this tab".</p>
+  </aside>
+  <div>
+    <div class="ex-status"><span id="status" class="play-status" role="status" aria-live="polite">Loading tasks…</span></div>
+    <div class="meter" id="meter"><span></span></div>
+    <section id="results" hidden>
+      <dl class="fields fields-grid">
+        <div class="field"><dt>Accuracy</dt><dd id="f-acc">–</dd></div>
+        <div class="field"><dt>Answered</dt><dd id="f-n">–</dd></div>
+        <div class="field"><dt>Errors</dt><dd id="f-err">–</dd></div>
+        <div class="field"><dt>Mean latency</dt><dd id="f-lat">–</dd></div>
+      </dl>
+      <h2 class="play-h">Compared on the same tasks</h2>
+      <div class="tbl-wrap"><table class="tbl" id="cmp"><thead><tr><th>Model</th><th>Accuracy, 95% interval</th></tr></thead><tbody></tbody></table></div>
+      <h2 class="play-h">By generator</h2>
+      <div class="tbl-wrap"><table class="tbl" id="bygen"><thead><tr></tr></thead><tbody></tbody></table></div>
+      <div class="play-row"><h2 class="play-h">Every task</h2><button class="btn btn-quiet" id="dl" type="button" disabled>Download results (JSONL)</button></div>
+      <div class="cards" id="cards"></div>
+    </section>
+  </div>
+</div></div></main>
+<noscript><p class="wrap">The playground needs JavaScript. To evaluate a model from the command line, see the README: <code>vtf eval</code>.</p></noscript>
+<footer class="foot"><div class="wrap">{len(tasks)} sample tasks from the reference run · <a href="data/tasks.json">tasks.json</a> · command line: <code>vtf eval --model …</code></div></footer>
+<script src="assets/grade.js"></script>
+<script src="assets/play.js" defer></script>
+</body></html>"""
+    (out / "play.html").write_text(page)
+
+
 def write_site(out: Path) -> Path:
     out = Path(out)
     install_assets(out)
@@ -434,6 +505,7 @@ def write_site(out: Path) -> Path:
     tasks = build_data(out, models, rows)
     write_index(out, models, rows, tasks)
     write_explore(out, tasks)
+    write_play(out, tasks)
     return out / "index.html"
 
 

@@ -1,6 +1,8 @@
 .venv
-data
-samples
+/data
 .pytest_cache
 __pycache__
 .git
+demo
+docs/*.pdf
+samples/.vercel

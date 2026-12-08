@@ -108,6 +108,7 @@ def generate(out: str, n: int, seed: int, generators: list[str] | None = None, q
         if f.name not in keep:
             f.unlink()
     write_jsonl(out_p / "tasks.jsonl", tasks)
+    write_jsonl(out_p / "public_tasks.jsonl", [public_view(t) for t in tasks])
     write_jsonl(out_p / "rejected.jsonl", rejected)
 
     by_stage = Counter(r["stage"] for r in rejected)
@@ -127,6 +128,15 @@ def generate(out: str, n: int, seed: int, generators: list[str] | None = None, q
     if not quiet:
         print(f"wrote {len(tasks)} tasks to {out_p} ({len(rejected)} rejected candidates: {dict(by_stage)})")
     return manifest
+
+
+PUBLIC_FIELDS = ("id", "generator", "difficulty", "qtype", "question", "answer_type", "choices", "tolerance",
+                 "skills", "image", "image_sha256")
+
+
+def public_view(task: dict) -> dict:
+    """What a model under test may see: the question and image, never the answer or the scene parameters."""
+    return {k: task[k] for k in PUBLIC_FIELDS if k in task}
 
 
 def ensure_dir(path: str) -> None:

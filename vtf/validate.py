@@ -12,7 +12,7 @@ from vtf.generators import QA, REGISTRY
 from vtf.util import read_jsonl, sha256_file
 
 
-def validate(data_dir: str, regen: int = 50) -> dict:
+def validate(data_dir: str, regen: int = 50, out: str | None = None) -> dict:
     data = Path(data_dir)
     tasks = read_jsonl(data / "tasks.jsonl")
 
@@ -54,7 +54,7 @@ def validate(data_dir: str, regen: int = 50) -> dict:
         "rejected_by_stage": dict(Counter(r["stage"] for r in rejected)),
         "rejected_by_generator": dict(Counter(r["generator"] for r in rejected)),
     }
-    (data / "validation.json").write_text(json.dumps(report, indent=2))
+    Path(out or data / "validation.json").write_text(json.dumps(report, indent=2))
     print(json.dumps({k: v for k, v in report.items() if not isinstance(v, list)} |
                      {k: len(v) for k, v in report.items() if isinstance(v, list)}, indent=2))
     return report

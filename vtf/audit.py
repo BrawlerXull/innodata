@@ -41,11 +41,11 @@ def find_suspects(data: Path) -> list[dict]:
 
     Every dataset ambiguity found so far showed this signature, so suspects are audited first.
     """
-    from vtf.report import BASELINES
+    from vtf.report import is_control
 
     preds: dict[str, dict[str, tuple]] = {}
     for f in sorted((data / "results").glob("*.jsonl")):
-        if f.stem.split("-")[0] in BASELINES or f.stem.endswith("-reason"):
+        if is_control(f.stem) or f.stem.endswith("-reason"):
             continue
         for r in read_results(f):
             preds.setdefault(r["id"], {})[f.stem] = (r["correct"], json.dumps(r["pred"]))

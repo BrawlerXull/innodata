@@ -20,6 +20,7 @@ def main(argv=None):
     v = sub.add_parser("validate", help="re-verify every task from pixels and check determinism")
     v.add_argument("--data", required=True)
     v.add_argument("--regen", type=int, default=50, help="how many slots to regenerate for the determinism check")
+    v.add_argument("--out", help="where to write the report (default: <data>/validation.json)")
 
     e = sub.add_parser("eval", help="evaluate a model on a dataset")
     e.add_argument("--data", required=True)
@@ -28,6 +29,9 @@ def main(argv=None):
     e.add_argument("--effort", help="Claude effort level: low | medium | high | xhigh | max")
     e.add_argument("--prompt-style", default="direct", choices=["direct", "reason"],
                    help="direct = answer only (default); reason = step by step, then the answer")
+    e.add_argument("--blind", action="store_true",
+                   help="blind control: withhold the image, so the score shows what the question text alone gives away")
+    e.add_argument("--max-calls", type=int, help="spending cap: at most this many new (uncached) model calls")
     e.add_argument("--limit", type=int)
     e.add_argument("--workers", type=int, default=4)
     e.add_argument("--generators")
@@ -84,8 +88,16 @@ def main(argv=None):
     dg = sub.add_parser("docs", help="regenerate the results tables in README.md / docs/TECHNICAL.md from the data")
     dg.add_argument("--data", default="data/demo")
 
+    rs = sub.add_parser("rescore", help="re-grade stored model replies with the current grader (no model calls)")
+    rs.add_argument("--data", required=True)
+
+    dx = sub.add_parser("diagnose", help="attribute every wrong answer to a failure mode, by code")
+    dx.add_argument("--data", required=True)
+    dx.add_argument("--json", help="also write the breakdown to this file")
+
     d = sub.add_parser("demo", help="offline end-to-end run: generate, validate, baseline evals, report")
     d.add_argument("--out", default="data/demo")
+    d.add_argument("--quick", action="store_true", help="98 tasks (2 per generator x level) instead of 980: ~15 s")
     d.add_argument("--n", type=int, default=980)
     d.add_argument("--seed", type=int, default=7)
 
@@ -97,14 +109,14 @@ def main(argv=None):
         generate(a.out, a.n, a.seed, gens, levels=a.levels)
     elif a.cmd == "validate":
         from vtf.validate import validate
-        validate(a.data, a.regen)
+        validate(a.data, a.regen, a.out)
     elif a.cmd == "eval":
         from vtf.evaluate import run_eval
         from vtf.models import make_model
         diffs = [int(x) for x in a.difficulties.split(",")] if a.difficulties else None
         qts = a.qtypes.split(",") if a.qtypes else None
-        model = make_model(a.model, a.model_id, a.effort, a.prompt_style)
-        run_eval(a.data, model, a.limit, a.workers, gens, diffs, qts, a.per_qtype, a.per_cell)
+        model = make_model(a.model, a.model_id, a.effort, a.prompt_style, blind=a.blind)
+        run_eval(a.data, model, a.limit, a.workers, gens, diffs, qts, a.per_qtype, a.per_cell, a.max_calls)
     elif a.cmd == "report":
         from vtf.report import build_report
         build_report(a.data)
@@ -133,17 +145,47 @@ def main(argv=None):
     elif a.cmd == "docs":
         from vtf.docsgen import update_docs
         update_docs(a.data)
+    elif a.cmd == "rescore":
+        from vtf.evaluate import rescore
+        rescore(a.data)
+    elif a.cmd == "diagnose":
+        from vtf.diagnose import diagnose
+        diagnose(a.data, a.json)
     elif a.cmd == "demo":
-        from vtf.evaluate import run_eval
-        from vtf.factory import generate
-        from vtf.models import make_model
-        from vtf.report import build_report
-        from vtf.validate import validate
-        generate(a.out, a.n, a.seed)
-        validate(a.out, 50)
-        for m in ("oracle", "random"):
-            run_eval(a.out, make_model(m))
-        build_report(a.out)
+        run_demo(a.out, 98 if a.quick else a.n, a.seed)
+
+
+def run_demo(out: str, n: int, seed: int) -> dict:
+    """generate -> validate -> oracle and random baselines -> report, then a one-screen summary."""
+    import time
+
+    from vtf.evaluate import run_eval
+    from vtf.factory import generate
+    from vtf.models import make_model
+    from vtf.report import build_report
+    from vtf.validate import validate
+
+    t0 = time.time()
+    generate(out, n, seed)
+    v = validate(out, min(50, n))
+    acc = {m: run_eval(out, make_model(m))["accuracy"] for m in ("oracle", "random")}
+    build_report(out)
+    ok = v["reverification_pass_rate"] == 1.0 and not v["determinism_failures"] and not v["image_hash_mismatches"]
+    lines = [
+        f"tasks generated          {v['tasks']}  ({v['rejected_candidates']} ambiguous or unverifiable candidates rejected)",
+        f"re-verified from pixels  {v['tasks'] - len(v['reverification_failures'])}/{v['tasks']}",
+        f"determinism              {v['determinism_checked'] - len(v['determinism_failures'])}/{v['determinism_checked']}"
+        " regenerated images byte-identical",
+        f"oracle / random          {acc['oracle']}  /  {acc['random']}",
+        f"report                   {out}/report/index.html",
+        f"time                     {time.time() - t0:.0f} s",
+        "RESULT                   " + ("PASS" if ok else "FAIL"),
+    ]
+    w = max(map(len, lines)) + 4
+    print("\n+" + "-" * w + "+\n" + "\n".join(f"|  {s:<{w - 2}}|" for s in lines) + "\n+" + "-" * w + "+")
+    if not ok:
+        raise SystemExit(1)
+    return v
 
 
 if __name__ == "__main__":

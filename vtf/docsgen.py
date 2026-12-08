@@ -10,7 +10,7 @@ import re
 from itertools import combinations
 from pathlib import Path
 
-from vtf.report import BASELINES
+from vtf.report import is_control
 from vtf.stats import FAMILIES, family, mcnemar_exact, wilson
 from vtf.util import read_jsonl, read_results
 
@@ -38,7 +38,7 @@ def _model_name(rows: list[dict], key: str) -> str:
 
 def load_results(data: Path) -> dict[str, list[dict]]:
     return {p.stem: read_results(p) for p in sorted((data / "results").glob("*.jsonl"))
-            if p.stem.split("-")[0] not in BASELINES and not p.stem.endswith("-reason")}
+            if not is_control(p.stem) and not p.stem.endswith("-reason")}
 
 
 def families_table(data: Path) -> str:
@@ -195,8 +195,84 @@ def validation_table(data: Path) -> str:
     return "| Check | Result |\n|---|---|\n" + "\n".join(f"| {a} | {b} |" for a, b in rows)
 
 
+ANSWER_KINDS = [("bool", "Yes / no"), ("enum", "Pick a label"), ("int", "Count or integer"), ("float", "Read a value"),
+                ("time", "Clock time")]
+
+
+def leaderboard_table(data: Path) -> str:
+    """Every model and control on the main set, best first: real models, then controls (blind, random, oracle)."""
+    tasks = {t["id"]: t for t in read_jsonl(data / "tasks.jsonl")}
+    rows = []
+    for p in sorted((data / "results").glob("*.jsonl")):
+        if p.stem.endswith("-reason"):
+            continue
+        rs = [r for r in read_results(p) if r["id"] in tasks]
+        if not rs:
+            continue
+        k, n = sum(r["correct"] for r in rs), len(rs)
+        name = _model_name(rs, p.stem) if not p.stem.startswith(("oracle", "random")) else p.stem
+        if p.stem.endswith("-blind"):
+            kind, name = "control: same model, image withheld", name + ", no image"
+        elif p.stem == "oracle":
+            kind, name = "control: the verified answer, through the grader", "Oracle"
+        elif p.stem == "random":
+            kind, name = "control: guesses from the answer type only", "Random guesser"
+        else:
+            kind = "model (Claude Code)"
+        rows.append((is_control(p.stem), -k / n, name, kind, acc_cell(k, n, not is_control(p.stem))))
+    rows.sort()
+    return ("| Model | What it is | Accuracy [95% CI] (n) |\n|---|---|---|\n"
+            + "\n".join(f"| {name} | {kind} | {cell} |" for _, _, name, kind, cell in rows))
+
+
+def controls_table(data: Path) -> str:
+    """Accuracy by answer kind for the blind controls next to the random guesser: what the text alone gives away."""
+    tasks = {t["id"]: t for t in read_jsonl(data / "tasks.jsonl")}
+    keys = [p.stem for p in sorted((data / "results").glob("*-blind.jsonl"))] + ["random"]
+    res = {k: [r for r in read_results(data / "results" / f"{k}.jsonl") if r["id"] in tasks and r.get("error") is None]
+           for k in keys if (data / "results" / f"{k}.jsonl").exists()}
+    if not any(k.endswith("-blind") for k in res):
+        return "_No blind control has been run yet: `vtf eval --blind ...`._"
+    names = {k: (_model_name(res[k], k) + ", no image") if k.endswith("-blind") else "Random guesser" for k in res}
+    head = "| Answer kind | " + " | ".join(names[k] for k in res) + " |\n" + "|---" * (len(res) + 1) + "|"
+    lines = [head]
+    for at, label in ANSWER_KINDS:
+        cells = []
+        for k in res:
+            rs = [r for r in res[k] if tasks[r["id"]]["answer_type"] == at]
+            cells.append(acc_cell(sum(r["correct"] for r in rs), len(rs)))
+        lines.append(f"| {label} | " + " | ".join(cells) + " |")
+    lines.append("| **All** | " + " | ".join(acc_cell(sum(r["correct"] for r in res[k]), len(res[k]), True) for k in res) + " |")
+    return "\n".join(lines)
+
+
+def failure_modes_table(data: Path) -> str:
+    from vtf.diagnose import MODES, diagnose
+
+    d = diagnose(str(data), quiet=True)
+    keys = sorted(d, key=lambda k: d[k]["wrong"] / max(1, d[k]["answered"]))
+    keys = [k for k in keys if not k.endswith("-blind") and not k.endswith("-reason")]
+    names = {k: _model_name(read_results(data / "results" / f"{k}.jsonl"), k) for k in keys}
+    modes = sorted({m for k in keys for m in d[k]["modes"]}, key=lambda m: (-sum(d[k]["modes"].get(m, 0) for k in keys), m))
+    lines = ["| Failure mode (assigned by code) | " + " | ".join(names[k] for k in keys) + " |",
+             "|---" * (len(keys) + 1) + "|"]
+    for m in modes:
+        lines.append(f"| `{m}`: {MODES[m]} | " + " | ".join(str(d[k]["modes"].get(m, 0) or "·") for k in keys) + " |")
+    lines.append("| **Wrong answers** | " + " | ".join(f"**{d[k]['wrong']}** of {d[k]['answered']}" for k in keys) + " |")
+    notes = []
+    for k in keys:
+        c = d[k].get("crossing_test")
+        if c and c["wrong_traces"] >= 5:
+            notes.append(f"- {names[k]}: {c['jumped_at_crossing']} of {c['wrong_traces']} wrong wire traces ended on a wire that "
+                         f"crosses the asked one, against {c['expected_by_chance']} expected if the wrong terminal were random "
+                         f"(exact p = {c['p_value']:.2g}).")
+    return "\n".join(lines) + ("\n\n" + "\n".join(notes) if notes else "")
+
+
 def render_sections(data: Path) -> dict[str, str]:
-    out = {"results-families": families_table(data), "results-paired": paired_table(data)}
+    out = {"results-families": families_table(data), "results-paired": paired_table(data),
+           "results-leaderboard": leaderboard_table(data), "results-controls": controls_table(data),
+           "results-failure-modes": failure_modes_table(data)}
     if (data / "validation.json").exists() and (data / "manifest.json").exists():  # only after `vtf validate`
         out["results-validation"] = validation_table(data)
     sweeps = data.parent / "sweeps"
@@ -220,8 +296,9 @@ def update_docs(data_dir: str, files=("README.md", "docs/TECHNICAL.md")) -> list
         text = p.read_text()
         new = text
         for name, body in sections.items():
-            pat = re.compile(rf"(<!-- BEGIN:{re.escape(name)} -->\n).*?(\n<!-- END:{re.escape(name)} -->)", re.S)
-            new = pat.sub(lambda m, body=body: m.group(1) + body + m.group(2), new)
+            # the body between the markers may be empty (a freshly added section) or any number of lines
+            pat = re.compile(rf"(<!-- BEGIN:{re.escape(name)} -->\n)(?:.*?\n)?(<!-- END:{re.escape(name)} -->)", re.S)
+            new = pat.sub(lambda m, body=body: m.group(1) + body + "\n" + m.group(2), new)
         if new != text:
             p.write_text(new)
             touched.append(f)

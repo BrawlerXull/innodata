@@ -30,7 +30,7 @@ def install_assets(root: str | Path) -> Path:
     """Copy the stylesheet, script and fonts to <root>/assets, shared by the site, the report and the audit page."""
     dst = Path(root) / "assets"
     (dst / "fonts").mkdir(parents=True, exist_ok=True)
-    for f in ("site.css", "explore.js"):
+    for f in ("site.css", "explore.js", "grade.js", "play.js"):
         shutil.copy2(ASSETS / f, dst / f)
     for f in (ASSETS / "fonts").glob("*.woff2"):
         shutil.copy2(f, dst / "fonts" / f.name)
@@ -60,8 +60,8 @@ def nav_html(prefix: str, current: str) -> str:
     """The site's top bar. `prefix` is the path from the page to the site root ('' or '../')."""
     from vtf.site import LOGO, REPO
 
-    items = [("index.html", "Certificate"), ("explore.html", "Explore tasks"), ("report/", "Full report"),
-             ("audit/", "Label audit")]
+    items = [("index.html", "Certificate"), ("explore.html", "Explore tasks"), ("play.html", "Test your model"),
+             ("report/", "Full report"), ("audit/", "Label audit")]
     links = "".join(f'<a href="{prefix}{h}"{" aria-current=page" if h == current else ""}>{t}</a>' for h, t in items)
     links += f'<a href="{REPO}">Source</a>'
     return (f'<a class="skip" href="#main">Skip to content</a><header class="bar"><div class="wrap">'

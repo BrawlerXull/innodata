@@ -4,27 +4,78 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+  packages: write
+
+env:
+  MPLBACKEND: Agg
+
 jobs:
   test:
+    name: lint, tests, quick run, sample re-validation
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install
-        run: pip install -e ".[dev]" ruff
+          cache: pip
+      - uses: actions/setup-node@v4  # the JS grader parity test runs under Node
+        with:
+          node-version: "20"
+      - name: Install (pinned versions of the reference run)
+        run: pip install -r requirements-lock.txt && pip install -e ".[dev]" ruff
       - name: Lint
         run: ruff check vtf tests scripts
-      - name: Unit and pipeline tests
-        run: pytest -q
-      - name: Smoke run (generate, validate, baselines, report)
+      - name: Tests (unit, guards, JS/Python grader parity)
+        run: pytest -q --ignore tests/test_playground.py
+      - name: Quick end-to-end run (generate, validate, oracle + random, report)
+        run: vtf demo --quick --out out/demo
+      - name: Re-verify the shipped sample from disk (pixels, hashes, byte-identical regeneration)
         run: |
-          vtf demo --out /tmp/vtf-smoke --n 70
-          python -c "import json; v=json.load(open('/tmp/vtf-smoke/validation.json')); assert v['reverification_pass_rate']==1.0 and not v['determinism_failures'], v"
+          vtf validate --data samples --out out/samples-validation.json
+          python -c "import json; v=json.load(open('out/samples-validation.json')); assert v['reverification_pass_rate']==1.0 and not v['determinism_failures'] and not v['image_hash_mismatches'], v"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quick-run-report
+          path: out/
+
+  mutation:
+    name: mutation testing (every seeded defect must be caught)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-lock.txt && pip install -e ".[dev]"
+      - name: Source mutants
+        run: python scripts/mutate.py --jobs 4 --min-kill-rate 1.0 --md out/mutants.md --json out/mutants.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mutation
+          path: out/
+
+  playground:
+    name: browser playground end to end (headless Chromium)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: |
+          pip install -r requirements-lock.txt && pip install -e ".[dev]" playwright
+          python -m playwright install --with-deps chromium
+      - run: pytest -q tests/test_playground.py
 
   docker:
-    # Judges run submissions in Docker: build the image, run the tests and a smoke run inside it.
+    name: Docker image (build, test, run; published to GHCR from main)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -32,9 +83,17 @@ jobs:
         run: docker build -t vtf .
       - name: Tests inside the image
         run: docker run --rm --entrypoint pytest vtf -q
-      - name: Smoke run inside the image (generate, validate, baselines, report)
+      - name: Default command inside the image (quick end-to-end run)
         run: |
-          mkdir -p out
-          docker run --rm -v "$PWD/out:/app/data" vtf demo --out data/smoke --n 70
-          python3 -c "import json; v=json.load(open('out/smoke/validation.json')); assert v['reverification_pass_rate']==1.0 and not v['determinism_failures'], v"
-          ls out/smoke/report/index.html
+          mkdir -p out && docker run --rm -v "$PWD/out:/app/data" vtf
+          python3 -c "import json; v=json.load(open('out/demo/validation.json')); assert v['reverification_pass_rate']==1.0 and not v['determinism_failures'], v"
+          test -f out/demo/report/index.html
+      - name: Re-verify the shipped sample inside the image
+        run: docker run --rm vtf validate --data samples --out /tmp/v.json
+      - name: Publish to GitHub Container Registry
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          IMG=ghcr.io/$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
+          docker tag vtf "$IMG:latest" && docker tag vtf "$IMG:${GITHUB_SHA::7}"
+          docker push "$IMG:latest" && docker push "$IMG:${GITHUB_SHA::7}"

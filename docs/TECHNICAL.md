@@ -56,14 +56,17 @@ Auditing each model failure is therefore part of the pipeline: **a wrong answer 
 
 ## 5. Reproducibility
 
-Each slot's seed is `sha256(seed, generator, slot, attempt)`. Fonts come bundled with matplotlib, and PNGs are written without metadata. `validate` regenerates a sample of slots and compares image bytes and parameters, with 0 failures. `manifest.json` stores the SHA-256 of every image and of `tasks.jsonl`.
+Each slot's seed is `sha256(seed, generator, slot, attempt)`. Fonts come bundled with matplotlib, and PNGs are written without metadata. `validate` regenerates a sample of slots and compares image bytes and parameters, with 0 failures. `manifest.json` stores the SHA-256 of every image and of `tasks.jsonl`, and the library versions that produced them. [`requirements-lock.txt`](../requirements-lock.txt) pins those versions; the Docker image and CI install them, and CI re-verifies the shipped sample on every push (`vtf validate --data samples`: 317/317 from pixels, 50/50 regenerated images byte-identical).
 
 ## 6. Evaluation method
 
 - **Grading is rule-based:** integers, numbers with a tolerance, booleans, enums (whole-word match against the known choices), and 12-hour times with circular tolerance. It tolerates malformed JSON. An oracle run through the grader must score 100%.
 - **Models:** Claude via the local **Claude Code CLI**, which uses the Claude Code plan rather than API keys. The Claude API, OpenAI, Gemini and Ollama adapters are included too.
 - **Isolation:** each image is copied alone into an empty temp folder. `Read` is the only tool that exists for the call (`--tools Read`), no MCP servers are loaded (`--strict-mcp-config`), and skills and slash commands are disabled. Every tool call is logged and audited, and any read other than the image counts as an error. The audit earned its keep: in the full Opus run, two calls tried to load tools from the user's own MCP connectors (Figma, Claude Docs), which the CLI inherits by default. Both were rejected, and the flags above now prevent it. Neither attempt could have exposed answers.
+- **Controls:** an oracle (the verified answer through the grader, must score 100%), a random guesser that sees only the answer type, and a **blind control** (`vtf eval --blind`): the same model and question with the image withheld, and a note asking for a best guess. The blind control measures how much of a score the question text alone explains. Opus and Haiku both score 12% blind on all 980 tasks, below the random guesser's 15%; yes/no questions sit at 51%, so boolean balancing leaves nothing to exploit.
+- **Failure-mode attribution** (`vtf diagnose`, [`vtf/diagnose.py`](../vtf/diagnose.py)): every wrong answer is given one cause computed from the scene, not from the reply's wording. "Hands swapped" means the reply equals the time read with the hands exchanged; "mirror not undone" that it equals the reflected reading; "runner-up" that the reply is the next item in the true ranking; "switched at a crossing" that the reply's terminal belongs to a wire that crosses the asked wire in the scene geometry. Because many wires cross, the last one is tested against chance: for each wrong trace, the share of other wires that cross the asked one is the probability a random wrong terminal would be classed this way, and an exact Poisson-binomial tail gives the p-value.
 - **Statistics:** 95% Wilson intervals for every accuracy, and exact McNemar tests for paired model comparisons on shared tasks.
+- **Same grader in the browser:** the playground (`samples/play.html`) grades with `vtf/site_assets/grade.js`, a port of `vtf/grading.py`. `tests/test_grade_parity.py` runs it under Node on every stored reply (over a thousand, including malformed ones) and requires identical verdicts and prompts.
 
 ## 7. Results
 
@@ -111,6 +114,44 @@ Accuracy is shown with 95% Wilson intervals.
 | Claude Opus 5.5 vs Claude Sonnet 5.5 | 272 | 13 | 0 | 0.00024 |
 | Claude Sonnet 5.5 vs Claude Haiku 5.5 | 272 | 17 | 11 | 0.34 |
 <!-- END:results-paired -->
+
+**Blind control** (same model, image withheld) next to the random guesser, by answer kind:
+
+<!-- BEGIN:results-controls -->
+| Answer kind | Claude Opus 5.5, no image | Claude Haiku 5.5, no image | Random guesser |
+|---|---|---|---|
+| Yes / no | 51% [41–60] (n=95) | 51% [41–60] (n=95) | 51% [41–60] (n=95) |
+| Pick a label | 8% [6–12] (n=287) | 10% [7–14] (n=287) | 21% [17–26] (n=287) |
+| Count or integer | 9% [7–12] (n=499) | 8% [6–11] (n=499) | 7% [5–9] (n=499) |
+| Read a value | 4% [1–14] (n=47) | 0% [0–8] (n=47) | 9% [3–20] (n=47) |
+| Clock time | 0% [0–7] (n=52) | 0% [0–7] (n=52) | 0% [0–7] (n=52) |
+| **All** | **12% [10–14] (n=980)** | **12% [10–14] (n=980)** | **15% [13–17] (n=980)** |
+<!-- END:results-controls -->
+
+**Failure modes, assigned by code** (`vtf diagnose`):
+
+<!-- BEGIN:results-failure-modes -->
+| Failure mode (assigned by code) | Claude Opus 5.5 | Claude Haiku 5.5 | Claude Sonnet 5.5 |
+|---|---|---|---|
+| `jumped_at_crossing`: ended on a wire that crosses the asked wire (switched tracks at a crossing) | 3 | 14 | 4 |
+| `off_by_one_over`: count one too high | 2 | 2 | 6 |
+| `off_by_one_under`: count one too low | · | 5 | 2 |
+| `overcount`: count more than one too high | · | 5 | · |
+| `undercount`: count more than one too low | · | 5 | · |
+| `hands_swapped`: read the hour hand as the minute hand and vice versa | · | 4 | · |
+| `runner_up`: picked the item ranked next to the right one | · | 4 | · |
+| `wrong_item`: picked an item far from the right one in the ranking | · | 3 | · |
+| `wrong_hour`: minutes right, hour wrong | · | 2 | · |
+| `wrong_yes_no`: yes/no flipped | · | 1 | 1 |
+| `arithmetic`: sum or lookup wrong | · | 1 | · |
+| `mirror_not_undone`: read the reflected clock as if it were a normal one | · | · | 1 |
+| `misread_value`: read a numeric value off the chart wrongly | · | 1 | · |
+| `path_off_by_one`: shortest path one edge too long or short | · | 1 | · |
+| `wrong_time`: hour and minutes both wrong | · | 1 | · |
+| **Wrong answers** | **5** of 980 | **49** of 980 | **14** of 272 |
+
+- Claude Haiku 5.5: 14 of 14 wrong wire traces ended on a wire that crosses the asked one, against 10.7 expected if the wrong terminal were random (exact p = 0.01).
+<!-- END:results-failure-modes -->
 
 **What the results show:**
 
@@ -264,6 +305,7 @@ No dataset, benchmark or pretrained model is reused. Every image and label is ge
 
 **Tools used to build and present the project** (declared as the participant guide asks):
 - Claude Code (Claude Opus) as an AI coding assistant during development.
+- Node.js (grader parity test) and Playwright with headless Chromium (playground end-to-end test) in CI.
 - Deepgram text-to-speech (Flux, voice `flux-naveen-en`) for the demo video narration; Playwright and ffmpeg to record and encode it (`demo/`).
 - Vercel to host the static results site (`samples/`).
 
@@ -273,11 +315,13 @@ No dataset, benchmark or pretrained model is reused. Every image and label is ge
 |---|---|
 | Pixel re-verification of all 980 tasks, image hashes, determinism check, rejection counts | [`samples/validation.json`](../samples/validation.json), log in [`docs/evidence/validate.txt`](evidence/validate.txt) |
 | Every rejected candidate with its stage and reason | [`samples/rejected.jsonl`](../samples/rejected.jsonl) |
-| Test log: 65 tests, including determinism, re-verification, grading and every ambiguity filter | [`docs/evidence/pytest.txt`](evidence/pytest.txt) |
-| **Mutation testing**: wrong labels, wrong images and a broken verifier, introduced on purpose | [`docs/evidence/mutation.txt`](evidence/mutation.txt), produced by [`scripts/mutation_report.py`](../scripts/mutation_report.py); the wrong-label check also runs on every push as `test_verifier_catches_wrong_answers` |
+| Test log: 94 tests, including determinism, re-verification, grading, every verifier check and ambiguity filter, JS/Python grader parity and the playground end to end | [`docs/evidence/pytest.txt`](evidence/pytest.txt) |
+| **Source mutation testing**: 31 single-line defects seeded one at a time into verifiers, ambiguity filters, grader, statistics and pipeline; all 31 killed, and CI fails if any survives | [`docs/evidence/mutants.md`](evidence/mutants.md), produced by [`scripts/mutate.py`](../scripts/mutate.py) |
+| **Data mutation testing**: wrong labels, wrong images and a broken verifier, introduced on purpose | [`docs/evidence/mutation.txt`](evidence/mutation.txt), produced by [`scripts/mutation_report.py`](../scripts/mutation_report.py); the wrong-label check also runs on every push as `test_verifier_catches_wrong_answers` |
 | Failure cases | report galleries ([`samples/report/`](../samples/report/index.html)), per-task replies in [`samples/results/`](../samples/results/) |
 | Documented manual fixes | section 3: dataset ambiguities found by auditing model failures, each turned into a rule and a regression test |
-| Execution in Docker | CI job `docker` builds the image and runs the tests and a 70-task smoke run inside it ([`.github/workflows/tests.yml`](../.github/workflows/tests.yml)) |
+| Execution in Docker | CI job `docker` builds the image, runs the tests, the default quick run and the sample re-validation inside it, and publishes it to `ghcr.io/brawlerxull/innodata` from `main` ([`.github/workflows/tests.yml`](../.github/workflows/tests.yml)) |
+| Blind control and failure modes | full-run blind results in the README leaderboard; every wrong answer with its cause in [`samples/failure_modes.json`](../samples/failure_modes.json) |
 | Human label audit | [`samples/audit/`](../samples/audit/index.html) page; summarise with `vtf audit-summary` |
 
 **Mutation results** (8 scenes × 7 levels per generator, 1,707 issued tasks): 1,702 of 1,707 wrong labels were caught (99.7%). The 5 misses are the bar-chart case in section 8. A verifier that accepts everything catches none, which is how the CI test would fail. Swapping in another scene's image is caught 79% of the time overall. Some swaps legitimately keep the same answer (yes/no questions, equal counts), and the table verifier never notices because it reads the drawn strings (section 8).

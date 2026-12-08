@@ -7,7 +7,7 @@ import shutil
 from collections import defaultdict
 from pathlib import Path
 
-from vtf.report import BASELINES
+from vtf.report import is_control
 from vtf.util import read_jsonl, read_results, write_jsonl
 
 
@@ -20,7 +20,7 @@ def make_gallery(data: Path, tasks: list[dict], results: dict, path: Path, cols:
     from vtf.stats import family
     from vtf.util import font
 
-    real = {k: {r["id"]: r for r in v} for k, v in results.items() if k.split("-")[0] not in BASELINES}
+    real = {k: {r["id"]: r for r in v} for k, v in results.items() if not is_control(k)}
     picks, seen = [], set()
     evaluated = {i for m in real.values() for i in m}
     wrong = {i for m in real.values() for i, r in m.items() if not r["correct"]}
@@ -72,7 +72,7 @@ def export_samples(data_dir: str, out_dir: str, per_cell: int = 2) -> Path:
         keep.update(sorted(ids)[:per_cell])
 
     results = {p.stem: read_results(p) for p in sorted((data / "results").glob("*.jsonl"))}
-    real = {k: v for k, v in results.items() if k.split("-")[0] not in BASELINES}
+    real = {k: v for k, v in results.items() if not is_control(k)}
     if real:  # tasks every real model answered (the paired-comparison set), plus every task any model got wrong
         shared = set.intersection(*({r["id"] for r in rows} for rows in real.values()))
         keep.update(shared)
@@ -82,12 +82,15 @@ def export_samples(data_dir: str, out_dir: str, per_cell: int = 2) -> Path:
 
     sub = [t for t in tasks if t["id"] in keep]
     write_jsonl(out / "tasks.jsonl", sub)
+    from vtf.factory import public_view
+
+    write_jsonl(out / "public_tasks.jsonl", [public_view(t) for t in sub])
     for t in sub:
         shutil.copy2(data / t["image"], out / t["image"])
 
     (out / "results").mkdir()
     for key, rows in results.items():
-        if key.split("-")[0] in BASELINES:
+        if is_control(key):
             rows = [r for r in rows if r["id"] in keep]
         write_jsonl(out / "results" / f"{key}.jsonl", rows)
 
@@ -104,6 +107,9 @@ def export_samples(data_dir: str, out_dir: str, per_cell: int = 2) -> Path:
                 if (sw / f).exists():
                     shutil.copy2(sw / f, out / "sweeps" / sw.name / f)
 
+    from vtf.diagnose import diagnose
+
+    diagnose(str(data), str(out / "failure_modes.json"), quiet=True)  # full run: every wrong answer, attributed
     make_gallery(data, sub, results, out / "gallery.png")
     from vtf.audit import build_audit
 
@@ -127,9 +133,12 @@ python -m vtf demo --out data/demo --n {manifest['config']['n']} --seed {manifes
 | Path | Contents |
 |---|---|
 | `index.html`, `explore.html` | Results site: certificate-style summary and a task explorer with every model's answer (`assets/`, `data/tasks.json`); serve this folder as a static site (`vercel deploy samples`) |
+| `play.html` | Playground: run any vision model (Anthropic, OpenAI, Gemini, any OpenAI-compatible endpoint, or the no-key oracle and random baselines) on these tasks from the browser, graded by `assets/grade.js` (a port of `vtf/grading.py`, checked against it in CI) and compared with the reference models on the same tasks |
+| `public_tasks.jsonl` | The same tasks as a model sees them: question, answer type, choices and image, without the answer or scene parameters |
+| `failure_modes.json` | Every wrong answer in the full run with one cause assigned by code (`vtf diagnose`), plus the wire-crossing chance test |
 | `report/index.html` | HTML report for the **full run**: model results, accuracy by difficulty, validation evidence, variation metrics, failure galleries |
 | `tasks.jsonl` + `images/` | {len(sub)} tasks: {per_cell} per generator per level, every task all models answered, every task any model got wrong, and every image the report shows ({', '.join(f'{g} {n}' for g, n in sorted(by_gen.items()))}) |
-| `results/*.jsonl` | Per-task model results: gold answer, raw reply, parsed answer, correct, tool-call audit. Baselines are trimmed to the sampled tasks |
+| `results/*.jsonl` | Per-task model results: gold answer, raw reply, parsed answer, correct, tool-call audit. Controls (oracle, random, and `*-blind`: the same model with the image withheld) are trimmed to the sampled tasks |
 | `validation.json` | Full-run validation: pixel re-verification, image hashes, determinism check, rejection counts |
 | `manifest.json` | Full-run manifest: config, environment, SHA-256 of `tasks.jsonl` and of every image |
 | `rejected.jsonl` | Every rejected candidate in the full run, with its stage and reason |

@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Test your model · Visual Task Factory</title><meta name="description" content="Run any vision model on the verified tasks from your browser and compare it with Claude on the same tasks."><meta name="theme-color" content="#f1f4f8"><link rel="preload" href="assets/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/site.css"><link rel="icon" href="assets/icon.svg" type="image/svg+xml"></head><body><a class="skip" href="#main">Skip to content</a><header class="bar"><div class="wrap"><a class="mark" href="index.html"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="13" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="1.5 2"/><path d="M8.5 13.3l3 2.9 6-6.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Visual Task Factory</a><nav class="nav" aria-label="Site"><a href="index.html">Certificate</a><a href="explore.html">Explore tasks</a><a href="play.html" aria-current=page>Test your model</a><a href="report/">Full report</a><a href="audit/">Label audit</a><a href="https://github.com/BrawlerXull/innodata">Source</a></nav></div></header><main id="main"><div class="wrap">
+<header class="ex-head"><h1>Test your own model</h1>
+<p class="lede" style="margin:0">Run any vision model on the same verified tasks, straight from this page, and compare it with Opus, Sonnet
+and Haiku on exactly those tasks. Replies are graded by the pipeline's own rules (a port of <code>vtf/grading.py</code> that CI checks
+against the Python grader on every stored reply). Start with <b>Oracle</b>: it needs no key and must score 100%.</p></header>
+<div class="ex play">
+  <aside class="filters" aria-label="Run settings">
+    <fieldset><legend>Model</legend><div class="chips"><label class="chip"><input type="radio" name="provider" value="oracle" checked><span>Oracle</span></label><label class="chip"><input type="radio" name="provider" value="random"><span>Random</span></label><label class="chip"><input type="radio" name="provider" value="anthropic"><span>Anthropic</span></label><label class="chip"><input type="radio" name="provider" value="openai"><span>OpenAI</span></label><label class="chip"><input type="radio" name="provider" value="gemini"><span>Gemini</span></label><label class="chip"><input type="radio" name="provider" value="compat"><span>OpenAI-compatible</span></label></div>
+      <p class="hint" id="pnote"></p></fieldset>
+    <div class="inputs">
+      <label id="row-model" hidden><span>Model id</span><input id="model" list="models" autocomplete="off" spellcheck="false"></label>
+      <datalist id="models"></datalist>
+      <label id="row-base" hidden><span>Base URL</span><input id="base" value="http://localhost:11434/v1" spellcheck="false"></label>
+      <label id="row-key" hidden><span>API key</span><input id="key" type="password" autocomplete="off" spellcheck="false">
+        <span class="check"><input type="checkbox" id="remember"> keep for this tab only</span></label>
+    </div>
+    <fieldset><legend>Tasks</legend><div class="chips"><label class="chip"><input type="radio" name="size" value="hard"><span>Hardest level <span class="c" id="c-hard"></span></span></label><label class="chip"><input type="radio" name="size" value="49" checked><span>One per cell <span class="c" id="c-49"></span></span></label><label class="chip"><input type="radio" name="size" value="98"><span>Two per cell <span class="c" id="c-98"></span></span></label><label class="chip"><input type="radio" name="size" value="all"><span>All samples <span class="c" id="c-all"></span></span></label></div>
+      <p class="hint">"One per cell" is one task per generator and level. "All samples" over-represents tasks some model got wrong.</p></fieldset>
+    <fieldset><legend>Generators</legend><div class="chips" id="f-gens"></div></fieldset>
+    <fieldset><legend>Control</legend><div class="chips"><label class="chip"><input type="checkbox" id="blind" value="on"><span>Blind: withhold the image</span></label></div>
+      <p class="hint">Same question, no image. Shows how much the question text alone gives away.</p></fieldset>
+    <div class="actions">
+      <button class="btn btn-primary" id="run" type="button" disabled>Run</button>
+      <button class="btn btn-quiet" id="stop" type="button" disabled>Stop</button>
+    </div>
+    <p class="hint">Your key goes from this page straight to the provider you chose. This is a static site with no server, so nothing
+    is sent anywhere else, and the key is not stored unless you tick "keep for this tab".</p>
+  </aside>
+  <div>
+    <div class="ex-status"><span id="status" class="play-status" role="status" aria-live="polite">Loading tasks…</span></div>
+    <div class="meter" id="meter"><span></span></div>
+    <section id="results" hidden>
+      <dl class="fields fields-grid">
+        <div class="field"><dt>Accuracy</dt><dd id="f-acc">–</dd></div>
+        <div class="field"><dt>Answered</dt><dd id="f-n">–</dd></div>
+        <div class="field"><dt>Errors</dt><dd id="f-err">–</dd></div>
+        <div class="field"><dt>Mean latency</dt><dd id="f-lat">–</dd></div>
+      </dl>
+      <h2 class="play-h">Compared on the same tasks</h2>
+      <div class="tbl-wrap"><table class="tbl" id="cmp"><thead><tr><th>Model</th><th>Accuracy, 95% interval</th></tr></thead><tbody></tbody></table></div>
+      <h2 class="play-h">By generator</h2>
+      <div class="tbl-wrap"><table class="tbl" id="bygen"><thead><tr></tr></thead><tbody></tbody></table></div>
+      <div class="play-row"><h2 class="play-h">Every task</h2><button class="btn btn-quiet" id="dl" type="button" disabled>Download results (JSONL)</button></div>
+      <div class="cards" id="cards"></div>
+    </section>
+  </div>
+</div></div></main>
+<noscript><p class="wrap">The playground needs JavaScript. To evaluate a model from the command line, see the README: <code>vtf eval</code>.</p></noscript>
+<footer class="foot"><div class="wrap">317 sample tasks from the reference run · <a href="data/tasks.json">tasks.json</a> · command line: <code>vtf eval --model …</code></div></footer>
+<script src="assets/grade.js"></script>
+<script src="assets/play.js" defer></script>
+</body></html>

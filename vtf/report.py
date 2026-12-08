@@ -19,6 +19,11 @@ from vtf.util import dhash, hamming, read_jsonl, read_results  # noqa: E402
 BASELINES = ("oracle", "random")
 
 
+def is_control(key: str) -> bool:
+    """Baselines and blind (image-withheld) runs are controls, not models: kept out of model comparisons."""
+    return key.split("-")[0] in BASELINES or key.endswith("-blind")
+
+
 def _entropy(counter: Counter) -> float:
     n = sum(counter.values())
     if n == 0 or len(counter) < 2:
@@ -80,9 +85,9 @@ def _plot_difficulty(results: dict[str, list[dict]], path: Path) -> None:
             ys = [k / n for k, n in zip(ks, ns)]
             ci = [wilson(k, n) for k, n in zip(ks, ns)]
             c = model_color(name)
-            label = name.replace("claude-", "").replace("-5-5", " 5.5") if key.split("-")[0] not in BASELINES else key
-            ax.plot(xs, ys, marker="o", label=label, color=c, linestyle=model_dash(name if key.split("-")[0] not in BASELINES else key))
-            if key.split("-")[0] not in BASELINES:
+            label = name.replace("claude-", "").replace("-5-5", " 5.5") if not is_control(key) else key
+            ax.plot(xs, ys, marker="o", label=label, color=c, linestyle=model_dash(name if not is_control(key) else key))
+            if not is_control(key):
                 ax.fill_between(xs, [v[0] for v in ci], [v[1] for v in ci], color=c, alpha=0.12, linewidth=0)
         ax.set_title(g.replace("_", " ") if g != "all" else "all generators", color=NAVY)
         ax.set_xlabel("difficulty level")
@@ -221,7 +226,7 @@ def build_report(data_dir: str) -> Path:
                                       sum(family(tmap[r["id"]]) == f for r in rs)) for f in fams)
             body.append(f"<tr><td>{_model_cell(key, rs)}</td>{cells}</tr>")
         body.append("</tbody></table></div>")
-        real = sorted(k for k in results if k.split("-")[0] not in BASELINES)
+        real = sorted(k for k in results if not is_control(k))
         pairs = []
         for a_, b_ in combinations(real, 2):
             A = {r["id"]: r["correct"] for r in results[a_]}
@@ -297,7 +302,7 @@ def build_report(data_dir: str) -> Path:
                 + "".join(f"<tr><td>{e(g.replace('_', ' '))}</td><td class=mono>{e(q)}</td><td class=num>{c}</td></tr>" for (g, q), c in sorted(qt.items()))
                 + "</tbody></table></div></details>")
 
-    model_keys = [k for k in results if k.split("-")[0] not in BASELINES]
+    model_keys = [k for k in results if not is_control(k)]
     if model_keys:
         from vtf.stats import primary_model
 

@@ -20,7 +20,7 @@ def _cache_key(task: dict, prompt: str) -> str:
 def run_eval(data_dir: str, model: Model, limit: int | None = None, workers: int = 4,
              generators: list[str] | None = None, difficulties: list[int] | None = None,
              qtypes: list[str] | None = None, per_qtype: int | None = None,
-             per_cell: int | None = None) -> dict:
+             per_cell: int | None = None, max_calls: int | None = None) -> dict:
     data = Path(data_dir)
     tasks = read_jsonl(data / "tasks.jsonl")
     if generators:
@@ -44,9 +44,20 @@ def run_eval(data_dir: str, model: Model, limit: int | None = None, workers: int
     cache = data / "responses" / model.key
     cache.mkdir(parents=True, exist_ok=True)
 
+    def cache_file(task):
+        prompt = build_prompt(task, model.prompt_style)
+        return cache / f"{task['id']}_{_cache_key(task, prompt)}.json"
+
+    if max_calls is not None:  # spending cap: cached answers are free, new model calls are limited
+        fresh = [t for t in tasks if not cache_file(t).exists()]
+        skip = {t["id"] for t in fresh[max_calls:]}
+        if skip:
+            print(f"  --max-calls {max_calls}: {len(fresh)} tasks need a model call, skipping {len(skip)}")
+        tasks = [t for t in tasks if t["id"] not in skip]
+
     def one(task):
         prompt = build_prompt(task, model.prompt_style)
-        cf = cache / f"{task['id']}_{_cache_key(task, prompt)}.json"
+        cf = cache_file(task)
         if cf.exists():
             rec = json.loads(cf.read_text())
         else:
@@ -103,3 +114,27 @@ def summarize(results: list[dict], key: str) -> dict:
          "by_difficulty": {d: acc(v) for d, v in sorted(by_diff.items())}}
     print(json.dumps(s, indent=2))
     return s
+
+
+def rescore(data_dir: str) -> dict:
+    """Re-grade every stored model reply with the current grader, without calling any model again.
+
+    Use it after a grader fix: results files keep the raw reply, so verdicts can be recomputed for free.
+    """
+    data = Path(data_dir)
+    tasks = {t["id"]: t for t in read_jsonl(data / "tasks.jsonl")}
+    changes = {}
+    for f in sorted((data / "results").glob("*.jsonl")):
+        rows, changed = read_jsonl(f), 0
+        for r in rows:
+            t = tasks.get(r["id"])
+            if t is None or r.get("error") is not None:
+                continue
+            correct, parsed = grade(t, r["raw"])
+            if correct != r["correct"]:
+                changed += 1
+            r["correct"], r["pred"] = correct, parsed
+        write_jsonl(f, rows)
+        changes[f.stem] = changed
+        print(f"  {f.stem}: {len(rows)} replies re-graded, {changed} verdicts changed")
+    return changes

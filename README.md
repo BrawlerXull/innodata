@@ -1,94 +1,122 @@
+<div align="center">
+
 # Visual Task Factory
 
-A reusable pipeline that **generates synthetic images and visual questions with independently verified answers**, then uses them to measure where multimodal AI models succeed or struggle. Built for Challenge 02 of the Innodata AI Hackathon 2026.
+### Synthetic visual reasoning tasks whose answers are proved twice, and a map of where vision models stop seeing
 
-**The problem:** businesses hand vision models charts, tables, gauges and diagrams, and a misread number is a silent error. Visual Task Factory tells a team which of these readings a model can be trusted with, and at what level of clutter it starts to fail, using fresh tasks whose answers are provably correct.
+[![tests](https://github.com/BrawlerXull/innodata/actions/workflows/tests.yml/badge.svg)](https://github.com/BrawlerXull/innodata/actions/workflows/tests.yml)
+![python](https://img.shields.io/badge/python-3.10%2B-1b2f6b)
+![tests](https://img.shields.io/badge/tests-94%20passing-1b2f6b)
+![mutants](https://img.shields.io/badge/mutants%20killed-31%2F31-1b2f6b)
+![labels](https://img.shields.io/badge/labels%20re--verified-980%2F980-1b2f6b)
+![licence](https://img.shields.io/badge/licence-MIT%20%2B%20CC%20BY%204.0-5b6678)
+[![docker](https://img.shields.io/badge/docker-ghcr.io%2Fbrawlerxull%2Finnodata-0d1117?logo=docker)](https://github.com/BrawlerXull/innodata/pkgs/container/innodata)
 
-**Live results:** https://visual-task-factory.vercel.app (certificate-style summary, [task explorer](https://visual-task-factory.vercel.app/explore.html), [full report](https://visual-task-factory.vercel.app/report/), [label audit](https://visual-task-factory.vercel.app/audit/)). It serves the [`samples/`](samples/) folder as a static site; redeploy with `vercel deploy samples --prod` (if Vercel rejects the git commit author, deploy a copy of the folder from outside the repo).
+**[▶ 3-minute demo](https://youtu.be/eDwBUAnHsMU)** · **[Full walkthrough (8½ min)](https://youtu.be/qGHS2aA8a7Y)** · **[Test your own model in the browser](https://visual-task-factory.vercel.app/play.html)** · **[Live results](https://visual-task-factory.vercel.app)** · **[Full report](https://visual-task-factory.vercel.app/report/)**
+<br>**[Technical write-up](docs/TECHNICAL.md)** · **[Evidence by judging criterion](docs/JUDGING.md)** · **[Dataset format](docs/DATASET.md)** · **[Solution deck (PDF)](docs/Visual-Task-Factory-Solution-Deck.pdf)**
 
-**Demo video:** [3-minute demo](https://youtu.be/eDwBUAnHsMU) · [full walkthrough, 8½ min](https://youtu.be/qGHS2aA8a7Y). Both follow the five judging criteria in order. **Solution deck:** [docs/Visual-Task-Factory-Solution-Deck.pdf](docs/Visual-Task-Factory-Solution-Deck.pdf).
+*Innodata AI Hackathon 2026 · Challenge 02: Visual Task Factory*
 
+</div>
+
+---
+
+Visual Task Factory **generates images from parameters** (bar charts, tables, clocks, crowds of objects, shapes, graphs and
+tangled wires) and asks questions about them. Every answer is computed from the parameters **and** re-derived from the
+rendered pixels by a second, independent code path; a task is kept only when the two agree. Candidates a careful human
+could not answer reliably are rejected with a logged reason. The verified tasks are then used to measure where
+multimodal models succeed, where they break, and **why** they fail.
+
+**The problem it solves:** businesses hand vision models charts, tables, gauges and diagrams, and a misread number is a
+silent error. Visual Task Factory tells a team which of these readings a model can be trusted with, and at what level of
+clutter it starts to fail, using fresh tasks whose answers are provably correct.
+
+## 60-second tour for judges
+
+| You want to… | Do this | Takes |
+|---|---|---|
+| See it work end to end, no API key | `pip install -e . && vtf demo --quick` → generate, validate, baselines, report, then a **PASS** summary | ~16 s |
+| See the results without installing anything | open the **[live results](https://visual-task-factory.vercel.app)**, or [`samples/report/index.html`](samples/report/index.html) | – |
+| Try a model of your own | the **[playground](https://visual-task-factory.vercel.app/play.html)**: pick Oracle (no key), or paste an Anthropic, OpenAI, Gemini or local-endpoint key; graded and compared with Claude on the same tasks | 1 min |
+| Check the shipped sample is valid | `vtf validate --data samples --out /tmp/v.json` → **317/317** re-verified from pixels, **50/50** regenerated images byte-identical | ~20 s |
+| Check the tests catch real bugs | `python scripts/mutate.py` → **31/31** seeded defects killed | ~15 s |
+| Run it in a clean box | `docker run --rm -v "$PWD/out:/app/data" ghcr.io/brawlerxull/innodata` → `out/demo/report/index.html` | ~20 s after the pull |
+| Read why it is built this way | [docs/TECHNICAL.md](docs/TECHNICAL.md), and [docs/JUDGING.md](docs/JUDGING.md) for evidence per criterion | – |
+
+## What we found
+
+<table>
+<tr>
+<td width="25%" align="center"><h2>99% vs 95%</h2><b>Opus 5.5 vs Haiku 5.5</b> on 980 verified tasks</td>
+<td width="25%" align="center"><h2>12%</h2>with the <b>image withheld</b>, below the 15% random guesser</td>
+<td width="25%" align="center"><h2>142–150</h2>objects where <b>Haiku's counting</b> drops below 50%</td>
+<td width="25%" align="center"><h2>14 / 14</h2>Haiku wire mistakes that <b>switched tracks at a crossing</b></td>
+</tr>
+</table>
+
+Opus beats Haiku on 47 tasks and loses on 3 (exact McNemar p = 4×10⁻¹¹). Without the image both models fall below chance,
+so the answers come from the pixels, not the question text. Opus and Sonnet keep counting past 50% up to 209–225 objects.
+On wires, 10.7 of Haiku's 14 wrong traces would land on a crossing wire by chance; all 14 did (exact p = 0.01).
+
+- **Labels you can trust.** 980/980 tasks re-derived from pixels by a second code path, 0 determinism failures, 316
+  ambiguous candidates rejected with logged reasons. The grader is checked by an oracle (100%), a random guesser (15%) and a
+  blind control (12%).
+- **Where models fail: counting large scenes.** Haiku declines steadily from about 60 objects and falls below 50% at
+  142–150 (confirmed with 36 scenes per point); Sonnet and Opus both hold out to 209–225.
+- **How they fail, attributed by code.** Every wrong answer gets one cause computed from the scene: Haiku over-counts
+  totals but under-counts colour subsets (p = 6×10⁻⁶), reads the hour hand as the minute hand on 4 clocks, picks the
+  runner-up bar or row on 4 rankings, and on every wrong wire trace ends on a wire that crosses the asked one.
+- **What matters less than expected.** Wire count: 3 vs 9 tangled wires barely changes accuracy once ambiguous crossings
+  are filtered. Step-by-step counting prompts: no significant gain for any model. Truncated chart axes that exaggerate
+  ratios up to 11.7×: Haiku 99% vs 100%, so the models read the axis labels.
+- **Failures audited.** Six apparent model failures were really dataset ambiguities (swappable clock hands, coloured
+  clutter, wire junctions, wire near-touches, tilted squares read as "diamonds", "dots" read as any small mark). Each is
+  fixed and has a regression test.
+
+### Leaderboard (reference run, 980 tasks = 7 generators × 7 levels × 20, seed 7)
+
+<!-- BEGIN:results-leaderboard -->
+| Model | What it is | Accuracy [95% CI] (n) |
+|---|---|---|
+| Claude Opus 5.5 | model (Claude Code) | **99% [99–100] (n=980)** |
+| Claude Haiku 5.5 | model (Claude Code) | **95% [93–96] (n=980)** |
+| Claude Sonnet 5.5 | model (Claude Code) | **95% [92–97] (n=272)** |
+| Oracle | control: the verified answer, through the grader | 100% [100–100] (n=980) |
+| Random guesser | control: guesses from the answer type only | 15% [13–17] (n=980) |
+| Claude Opus 5.5, no image | control: same model, image withheld | 12% [10–14] (n=980) |
+| Claude Haiku 5.5, no image | control: same model, image withheld | 12% [10–14] (n=980) |
+<!-- END:results-leaderboard -->
+
+Claude models were run through Claude Code (`--model claude-code`), with only the Read tool and the image in an empty
+folder. Sonnet ran on a stratified 272-task subset. Every number is generated from the results files by `vtf docs`.
+
+## Why this matters
+
+| | Typical visual benchmark | Visual Task Factory |
+|---|---|---|
+| Where the answer comes from | human or model labels | the scene parameters, confirmed from the pixels by a second code path |
+| Ambiguous items | stay in, and count as model errors | rejected before release, with the reason logged |
+| Can the question text give the answer away? | rarely measured | blind control: same model, no image, scores 12% (below chance) |
+| Training-data leakage | public images may have been seen | generated fresh from a seed |
+| Where the model breaks | one overall score | accuracy curves per knob, and bisection for the 50% point |
+| Why the model is wrong | read the replies by hand | one failure mode per wrong answer, computed from the scene |
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[seed + level] --> B[sample scene<br/>parameters]
+    B --> C[render PNG<br/>deterministic]
+    C --> D[question +<br/>answer from params]
+    D --> E{ambiguity<br/>filters}
+    E -- reject + log --> R[(rejected.jsonl)]
+    E --> F{independent verify<br/>from pixels}
+    F -- disagree --> R
+    F --> T[(tasks.jsonl<br/>public_tasks.jsonl)]
+    T --> M[models + controls<br/>oracle · random · blind]
+    M --> G[rule-based grader]
+    G --> S[report · diagnose ·<br/>sweeps · boundary]
 ```
-sample params ─► render PNG ─► ask question ─► ambiguity filter ─► verify answer from pixels ─► keep
- (seeded RNG)                 (answer comes    (could a human      (2nd, independent code path;
-                               from params)     answer it?)         must agree with the params)
-```
-
-**Contents:** [Key findings](#key-findings) · [Sample outputs](#sample-outputs) · [Quick start](#quick-start) · [Generators](#generators) · [Ambiguity filters](#ambiguity-filters) · [Results](#results-reference-run-980-tasks--7-generators--7-levels--20-seed-7) · [Experiments](#controlled-experiments-vtf-sweep-vtf-boundary) · [Engineering](#engineering-notes) · [Write-up](docs/TECHNICAL.md) · [Evidence by judging criterion](docs/JUDGING.md) · [Demo script](docs/DEMO.md)
-
-## Key findings
-
-| | |
-|---|---|
-| **Labels you can trust** | 980/980 tasks re-derived from pixels by a second, independent code path; 0 determinism failures; 316 ambiguous candidates rejected with logged reasons |
-| **Three-model ladder** | Claude Opus 5.5 975/980 (99%), Claude Haiku 5.5 95% [93–96] (all 980), Claude Sonnet 5.5 95% [92–97] (272 tasks). Opus beats both on shared tasks (47–3 vs Haiku, p = 4×10⁻¹¹; 13–0 vs Sonnet); Sonnet and Haiku are statistically tied on the main set (p = 0.34) |
-| **Where models fail** | Counting large scenes. Haiku declines steadily from about 60 objects and falls below 50% at **142–150** (confirmed with 36 scenes per point); Sonnet and Opus both hold out to **209–225**. So on counting, Sonnet behaves like Opus, not Haiku |
-| **How they fail** | Opus has no directional bias. From 100 objects up, Haiku **over-counts totals** (36 over vs 11 under, p = 0.0004) but **under-counts colour/kind subsets** (39 under vs 8 over, p = 6×10⁻⁶): it drops members of the set it is filtering for. Sonnet leans the other way on totals (12 under vs 3 over, p = 0.04) |
-| **What matters less than expected** | Number of tangled wires: 3 vs 9 wires barely changes accuracy once ambiguous crossings are filtered. Failures cluster at sharp bends next to another wire |
-| **What does not help** | Asking for step-by-step, region-by-region counting: Opus 69% → 76%, Sonnet 74% → 71%, Haiku 39% → 42% on the same 72 scenes at 100–225 objects; none significant |
-| **What does not fool them** | Truncated chart axes that exaggerate ratios up to 11.7×: Haiku 99% (normal axis) vs 100% (truncated) over 100 charts per arm; Opus and Sonnet 20/20 on both in a smaller run |
-| **Failures audited** | Six apparent model failures were really dataset ambiguities: swappable clock hands, coloured clutter, wire junctions, wire near-touches, rotated squares read as "diamonds", and "dots" read as any small mark. Each is fixed and covered by a regression test |
-
-## Sample outputs
-
-[`samples/`](samples/) holds outputs from the full 980-task run, so nothing needs to be run to see them. [`samples/gallery.png`](samples/gallery.png) shows one example per question family with each model's answer, and [docs/TECHNICAL.md](docs/TECHNICAL.md) is the technical write-up. [docs/DEMO.md](docs/DEMO.md) is a 3-minute demo script with commands.
-
-- [`samples/report/index.html`](samples/report/index.html): the report, with model results, accuracy by difficulty, validation evidence, variation metrics and failure galleries.
-- `validation.json`, `manifest.json` and `rejected.jsonl`: the full-run evidence.
-- `results/`: per-task model answers.
-- `tasks.jsonl` and `images/`: 314 tasks: every task all three models answered, every task any model got wrong, and 2 per generator per level.
-- `audit/index.html`: a human label audit. It lists first the "suspect" tasks that two or more models got wrong (`audit/suspects.jsonl`), the signature every dataset ambiguity so far has had, then 50 random tasks. Open it from a local server (`python -m http.server` inside `samples/`), mark the tasks, download `audit.json`, and run `vtf audit-summary`. See [`samples/README.md`](samples/README.md).
-
-## Quick start
-
-```bash
-python3.12 -m venv .venv && .venv/bin/pip install -e ".[claude,dev]"
-```
-
-```bash
-.venv/bin/vtf demo --out data/demo --n 980
-```
-
-The package installs a `vtf` command, and `python -m vtf` works the same way. Docker is also supported (built and tested in CI on every push):
-
-```bash
-docker build -t vtf . && docker run -v "$PWD/data:/app/data" vtf
-```
-
-On every push, CI runs `ruff` lint, the test suite, and a 70-task smoke run that must re-verify 100% with no determinism failures. A second CI job builds the Docker image and runs the tests and the smoke run inside it (`.github/workflows/tests.yml`). To run the tests in the image yourself: `docker run --rm --entrypoint pytest vtf -q`.
-
-Validation evidence (test log, full-run validation, mutation testing) is indexed in [docs/TECHNICAL.md § 11](docs/TECHNICAL.md#11-validation-evidence-index).
-
-`demo` runs offline (no API keys). It generates 980 tasks (7 generators × 7 levels × 20), validates them, runs the oracle and random baselines, and writes `data/demo/report/index.html`.
-
-To evaluate Claude **without an API key**, using your local Claude Code login:
-
-```bash
-.venv/bin/python -m vtf eval --data data/demo --model claude-code --per-qtype 4 --difficulties 5,6,7 --workers 6
-```
-
-`--per-cell N` evaluates the first N tasks of each generator × level cell, and `--per-qtype N` the N hardest tasks of each question type. `--qtypes`, `--generators` and `--difficulties` filter further. Summaries include 95% Wilson intervals. Results from several filtered runs accumulate in one results file.
-
-Each image is copied alone into an empty temp folder, which is where `claude -p` runs, and `Read` is the only tool available: no other built-in tools, no MCP servers, and no skills. So the model cannot see the answers or reach your connected services. Every tool call is logged, and any file read other than the image turns the answer into an error, so a leak can't pass silently. Add `--model-id haiku` or `--model-id sonnet` to pick a model. These answers come from Claude inside the Claude Code harness, not from a bare API call.
-
-Or with an API key:
-
-```bash
-export ANTHROPIC_API_KEY=...
-.venv/bin/python -m vtf eval --data data/demo --model claude --effort low --limit 100
-.venv/bin/python -m vtf report --data data/demo
-```
-
-| Command | What it does |
-|---|---|
-| `generate --out DIR --n N --seed S [--generators a,b]` | Build a verified dataset: `tasks.jsonl`, `images/`, `rejected.jsonl`, `manifest.json` |
-| `validate --data DIR` | Re-verify every task from its PNG, check image hashes, and regenerate a sample to prove byte-level determinism |
-| `eval --data DIR --model {oracle,random,claude-code,claude,openai,gemini,ollama} [--model-id X]` | Run a model with an on-disk response cache, grade deterministically, write `results/<model>.jsonl` |
-| `report --data DIR` | Variation metrics plus an HTML report: accuracy by generator and difficulty, rejection reasons, failure gallery |
-| `export --data DIR --out samples` | Copy a self-contained sample (report, gallery, validation evidence, model results, sampled tasks with images) |
-| `boundary --out DIR --generator G --param P --lo A --hi B --model M` | Adaptive bisection for the value where a model's accuracy crosses 50%; widens the range up to `--max-value` if needed |
-| `sweep --out DIR --generator G --param P --values a,b,... --models ...` | Controlled experiment: vary one setting (e.g. `n` objects, `truncated` axis), hold the rest fixed, evaluate models at each value, plot accuracy with 95% intervals |
-| `audit --data DIR` / `audit-summary --file audit.json` | Write a page for checking 50 random labels by eye; summarise the downloaded marks as a label-accuracy estimate with a 95% interval |
 
 ## Generators
 
@@ -114,7 +142,8 @@ Each generator has **7 difficulty levels**, controlled by real knobs: element co
 
 A task is kept only when the answer from the generator's parameters and the answer derived from the image agree.
 
-## Ambiguity filters
+<details>
+<summary><b>Ambiguity filters: what gets rejected, and why</b></summary>
 
 Candidates are rejected, with the reason logged to `rejected.jsonl`, when a careful human could not answer them reliably:
 
@@ -128,9 +157,25 @@ Candidates are rejected, with the reason logged to `rejected.jsonl`, when a care
 - **Tables:** ties in a ranked column, or overflowing text.
 - **Exact duplicate images** within a dataset.
 
-## Results (reference run: 980 tasks = 7 generators × 7 levels × 20, seed 7)
+</details>
 
-![Example tasks with each model's answer (red = wrong)](samples/gallery.png)
+## Validation evidence
+
+| Check | Result | Evidence |
+|---|---|---|
+| Pixel re-verification | **980/980** tasks re-derived from the image by a second code path | [`samples/validation.json`](samples/validation.json) |
+| Determinism | **0 failures**: regenerated images byte-identical (pinned in [`requirements-lock.txt`](requirements-lock.txt)) | `vtf validate` |
+| Shipped sample, re-checked from disk | **317/317** re-verified, **50/50** byte-identical, on every CI run | `vtf validate --data samples` |
+| Rejected candidates | 316 (24%), each with a stage and reason | [`samples/rejected.jsonl`](samples/rejected.jsonl) |
+| Harness sanity | oracle **100%**, random guesser **15%**, blind controls **12%** | [Leaderboard](#leaderboard-reference-run-980-tasks--7-generators--7-levels--20-seed-7) |
+| Test suite | **94 tests** | [`docs/evidence/pytest.txt`](docs/evidence/pytest.txt) |
+| Source mutation testing | **31/31** seeded defects in verifiers, filters, grader, statistics and pipeline killed; CI fails if one survives | [`docs/evidence/mutants.md`](docs/evidence/mutants.md) |
+| Data mutation testing | wrong labels caught **99.7%**; a stubbed verifier catches 0% | [`docs/evidence/mutation.txt`](docs/evidence/mutation.txt) |
+| Browser grader parity | the playground's JS grader agrees with the Python grader on every stored reply | `tests/test_grade_parity.py` |
+| CI | lint, tests, quick run, sample re-validation, mutation testing, playground in headless Chromium, Docker build + run + publish | [Actions](https://github.com/BrawlerXull/innodata/actions/workflows/tests.yml) |
+
+<details>
+<summary><b>Full validation table for the reference run</b></summary>
 
 <!-- BEGIN:results-validation -->
 | Check | Result |
@@ -143,8 +188,27 @@ Candidates are rejected, with the reason logged to `rejected.jsonl`, when a care
 | Boolean answers that are true | 48.4% |
 | Oracle through the grader / random baseline | 100% / 14.9% |
 <!-- END:results-validation -->
+</details>
 
-**Claude via Claude Code** (`--model claude-code`; uses the Claude Code plan, not API credits). Accuracy with 95% Wilson intervals. Every table in this section is generated from the results files by `vtf docs`:
+<details>
+<summary><b>What mutation testing found</b></summary>
+
+`scripts/mutate.py` seeds one single-line defect at a time into a temporary copy of the code (a verifier that accepts
+anything, a filter threshold set to zero, a grader that accepts off-by-one, a 90% interval labelled 95%, a blind control
+that leaks the image…) and runs the tests that cover it. The first run killed 28 of 31. The three survivors were real
+holes, each now closed by a direct test: the crowd re-detector's shape threshold was only exercised by a test that skips
+tasks failing verification, the "crossings at least 18 px apart" wire rule had no test of its own, and no grading test
+crossed 12 o'clock. Today every mutant is killed, and the CI job fails the build if one survives.
+</details>
+
+## Results
+
+<p align="center">
+  <img src="samples/gallery.png" width="100%" alt="One example task per question family, with each model's answer; wrong answers in red">
+  <br><sub>One task per question family from the reference run, with each model's answer (red = wrong).</sub>
+</p>
+
+**Accuracy by question family** (95% Wilson intervals):
 
 <!-- BEGIN:results-families -->
 | Question family | Claude Opus 5.5 | Claude Haiku 5.5 | Claude Sonnet 5.5 |
@@ -158,7 +222,7 @@ Candidates are rejected, with the reason logged to `rejected.jsonl`, when a care
 | **Overall** | **99% [99–100] (n=980)** | **95% [93–96] (n=980)** | **95% [92–97] (n=272)** |
 <!-- END:results-families -->
 
-Paired comparisons on the tasks both models answered (the stronger model listed first):
+**Paired comparisons** on the tasks both models answered (stronger model first):
 
 <!-- BEGIN:results-paired -->
 | Comparison (shared tasks) | n | only first right | only second right | exact McNemar p |
@@ -167,6 +231,48 @@ Paired comparisons on the tasks both models answered (the stronger model listed 
 | Claude Opus 5.5 vs Claude Sonnet 5.5 | 272 | 13 | 0 | 0.00024 |
 | Claude Sonnet 5.5 vs Claude Haiku 5.5 | 272 | 17 | 11 | 0.34 |
 <!-- END:results-paired -->
+
+**Blind control: what the question text alone gives away.** The same models with the image withheld, next to the random
+guesser. Yes/no questions sit at a coin flip (the factory balances true and false answers), and every other kind of
+question falls to near zero, so the tasks cannot be answered without looking.
+
+<!-- BEGIN:results-controls -->
+| Answer kind | Claude Opus 5.5, no image | Claude Haiku 5.5, no image | Random guesser |
+|---|---|---|---|
+| Yes / no | 51% [41–60] (n=95) | 51% [41–60] (n=95) | 51% [41–60] (n=95) |
+| Pick a label | 8% [6–12] (n=287) | 10% [7–14] (n=287) | 21% [17–26] (n=287) |
+| Count or integer | 9% [7–12] (n=499) | 8% [6–11] (n=499) | 7% [5–9] (n=499) |
+| Read a value | 4% [1–14] (n=47) | 0% [0–8] (n=47) | 9% [3–20] (n=47) |
+| Clock time | 0% [0–7] (n=52) | 0% [0–7] (n=52) | 0% [0–7] (n=52) |
+| **All** | **12% [10–14] (n=980)** | **12% [10–14] (n=980)** | **15% [13–17] (n=980)** |
+<!-- END:results-controls -->
+
+**Failure modes, assigned by code** (`vtf diagnose`). Each wrong answer is checked against the scene: "hands swapped"
+means the reply is exactly the time read with the hands exchanged, "switched at a crossing" means the reply's terminal
+belongs to a wire that really crosses the asked one.
+
+<!-- BEGIN:results-failure-modes -->
+| Failure mode (assigned by code) | Claude Opus 5.5 | Claude Haiku 5.5 | Claude Sonnet 5.5 |
+|---|---|---|---|
+| `jumped_at_crossing`: ended on a wire that crosses the asked wire (switched tracks at a crossing) | 3 | 14 | 4 |
+| `off_by_one_over`: count one too high | 2 | 2 | 6 |
+| `off_by_one_under`: count one too low | · | 5 | 2 |
+| `overcount`: count more than one too high | · | 5 | · |
+| `undercount`: count more than one too low | · | 5 | · |
+| `hands_swapped`: read the hour hand as the minute hand and vice versa | · | 4 | · |
+| `runner_up`: picked the item ranked next to the right one | · | 4 | · |
+| `wrong_item`: picked an item far from the right one in the ranking | · | 3 | · |
+| `wrong_hour`: minutes right, hour wrong | · | 2 | · |
+| `wrong_yes_no`: yes/no flipped | · | 1 | 1 |
+| `arithmetic`: sum or lookup wrong | · | 1 | · |
+| `mirror_not_undone`: read the reflected clock as if it were a normal one | · | · | 1 |
+| `misread_value`: read a numeric value off the chart wrongly | · | 1 | · |
+| `path_off_by_one`: shortest path one edge too long or short | · | 1 | · |
+| `wrong_time`: hour and minutes both wrong | · | 1 | · |
+| **Wrong answers** | **5** of 980 | **49** of 980 | **14** of 272 |
+
+- Claude Haiku 5.5: 14 of 14 wrong wire traces ended on a wire that crosses the asked one, against 10.7 expected if the wrong terminal were random (exact p = 0.01).
+<!-- END:results-failure-modes -->
 
 **What the results show:**
 
@@ -183,7 +289,8 @@ Paired comparisons on the tasks both models answered (the stronger model listed 
 
    See [docs/TECHNICAL.md](docs/TECHNICAL.md) §3, including the guard against overfitting filters to model failures.
 
-### Controlled experiments (`vtf sweep`, `vtf boundary`)
+<details>
+<summary><b>Controlled experiments: counting, line tracing, step-by-step prompts, truncated axes</b></summary>
 
 Each experiment varies one setting, holds everything else fixed, and runs the models on the same scenes. `vtf boundary` then searches adaptively, by bisection, for the value where a model's accuracy crosses 50%. It reuses every cached point, so it only pays for new values.
 
@@ -333,11 +440,120 @@ vtf sweep --out data/sweeps/bar_truncation --generator bar_chart --param truncat
 
 All model runs together cost about $141 at list price, on the Claude Code plan, including answers superseded when ambiguous questions were fixed. The full per-task results are in [`samples/results/`](samples/results/), and the write-up is in [docs/TECHNICAL.md](docs/TECHNICAL.md).
 
+</details>
+
+## Quick start
+
+```bash
+python3.12 -m venv .venv && .venv/bin/pip install -e ".[claude,dev]"
+.venv/bin/vtf demo --quick          # 98 tasks, ~16 s, no API key: generate, validate, baselines, report
+.venv/bin/vtf demo                  # the full 980-task reference run (~2 min)
+```
+
+`vtf demo` prints a summary box (tasks, re-verification, determinism, oracle and random accuracy, report path, PASS or
+FAIL) and writes `data/demo/report/index.html`. `python -m vtf` works the same as `vtf`.
+
+**Docker**: pull the image CI publishes on every push to `main`, or build it yourself:
+
+```bash
+docker run --rm -v "$PWD/out:/app/data" ghcr.io/brawlerxull/innodata                     # quick run, report in out/demo/
+docker run --rm -v "$PWD/out:/app/data" ghcr.io/brawlerxull/innodata demo --out data/demo  # full reference run
+docker run --rm ghcr.io/brawlerxull/innodata validate --data samples --out /tmp/v.json    # re-verify the shipped sample
+docker run --rm --entrypoint pytest ghcr.io/brawlerxull/innodata -q                       # tests inside the image
+
+docker build -t vtf . && docker run --rm -v "$PWD/out:/app/data" vtf                      # build from source
+```
+
+The image pins the exact library versions of the reference run, so regenerated images are byte-identical to `samples/`.
+
+### Evaluate a model
+
+```bash
+# Claude through your local Claude Code login (no API key; the model sees only the image, with the Read tool only)
+vtf eval --data data/demo --model claude-code --model-id haiku --per-qtype 4 --difficulties 5,6,7
+
+# Any API model: claude | openai | gemini | ollama (local open-weight VLMs)
+ANTHROPIC_API_KEY=... vtf eval --data data/demo --model claude --model-id claude-haiku-5-5 --max-calls 200
+vtf eval --data data/demo --model ollama --model-id qwen2.5vl:7b
+
+# Blind control: same model and question, image withheld
+vtf eval --data data/demo --model claude-code --model-id haiku --blind
+
+vtf report --data data/demo         # HTML report
+vtf diagnose --data data/demo       # failure mode for every wrong answer
+vtf rescore --data data/demo        # re-grade stored replies after a grader change, no model calls
+vtf docs --data data/demo           # regenerate every results table in this README from the data
+```
+
+Replies are cached on disk by prompt and image hash, so re-runs are free and runs can resume; `--max-calls` caps new
+calls. `--per-cell N`, `--per-qtype N`, `--generators`, `--difficulties` and `--qtypes` select stratified subsets, and
+results from several runs accumulate in one file. Claude Code runs copy each image alone into an empty temp folder with
+only the Read tool allowed (no other tools, MCP servers or skills); every tool call is logged and any other file read
+turns the answer into an error.
+
+### Test a model in the browser
+
+The [playground](https://visual-task-factory.vercel.app/play.html) (`samples/play.html`) runs a model on the sample tasks
+from the page: Anthropic, OpenAI, Gemini, any OpenAI-compatible endpoint (Ollama, vLLM, LM Studio, OpenRouter), or the
+no-key oracle and random baselines. The key goes straight from the browser to the provider (static site, no server).
+Replies are graded by `assets/grade.js`, a port of `vtf/grading.py` that CI checks against the Python grader on every
+stored reply, and compared with Opus, Sonnet and Haiku on exactly the same tasks, overall and per generator, with 95%
+intervals. A blind switch withholds the image, and results download as JSONL. Locally:
+`cd samples && python -m http.server` then open `http://localhost:8000/play.html`.
+
+<details>
+<summary><b>All commands</b></summary>
+
+| Command | What it does |
+|---|---|
+| `demo [--quick] [--out DIR]` | Offline end-to-end run: generate, validate, oracle and random baselines, report, PASS/FAIL summary |
+| `generate --out DIR --n N --seed S [--generators a,b]` | Build a verified dataset: `tasks.jsonl`, `public_tasks.jsonl`, `images/`, `rejected.jsonl`, `manifest.json` |
+| `validate --data DIR [--out FILE]` | Re-verify every task from its PNG, check image hashes, regenerate a sample to prove byte-level determinism |
+| `eval --data DIR --model M [--model-id X] [--blind] [--max-calls N]` | Run a model or control with an on-disk cache, grade by rule, write `results/<model>.jsonl` |
+| `rescore --data DIR` | Re-grade every stored reply with the current grader, without calling a model |
+| `diagnose --data DIR [--json FILE]` | Assign a failure mode to every wrong answer, computed from the scene |
+| `report --data DIR` | Variation metrics and an HTML report: accuracy by generator and level, rejections, failure gallery |
+| `export --data DIR --out samples` | Self-contained sample: site, playground, report, evidence, results, tasks with images |
+| `sweep --out DIR --generator G --param P --values a,b,… --models …` | Vary one knob with the rest fixed, evaluate models at each value, plot with 95% intervals |
+| `boundary --out DIR --generator G --param P --lo A --hi B --model M` | Bisection for the value where a model's accuracy crosses 50% |
+| `audit --data DIR` / `audit-summary --file audit.json` | Page for checking labels by eye; summarise the marks as a label-accuracy estimate |
+| `docs --data DIR` | Regenerate the results tables in README.md and docs/TECHNICAL.md from the data |
+</details>
+
+## Repository
+
+| Path | Contents |
+|---|---|
+| [`vtf/`](vtf/) | the factory (`factory.py`, `generators/`), validation, model adapters and blind control (`models.py`), grader, statistics, `diagnose.py`, sweeps, report, site and playground |
+| [`samples/`](samples/) | the results site and playground (served at the live URL), 317 sample tasks with images, `public_tasks.jsonl`, every model reply, full-run `validation.json`, `manifest.json`, `rejected.jsonl`, `failure_modes.json`, sweeps |
+| [`docs/`](docs/) | [TECHNICAL.md](docs/TECHNICAL.md) (design, assumptions, limits, reused components), [JUDGING.md](docs/JUDGING.md), [DATASET.md](docs/DATASET.md), [DEMO.md](docs/DEMO.md), [evidence/](docs/evidence/), the solution deck |
+| [`tests/`](tests/) | 94 tests: determinism, pixel re-verification, every guard, grader cases, statistics, JS/Python grader parity, playground end to end |
+| [`scripts/`](scripts/) | `mutate.py` (source mutation testing), `mutation_report.py` (data mutation testing) |
+| [`demo/`](demo/) | the scripts that recorded the demo videos |
+
 ## Engineering notes
 
-- **Deterministic:** each slot's seed is `sha256(seed, generator, slot, attempt)`. Fonts are loaded from matplotlib's bundled DejaVu, and PNGs are saved without timestamps, so the same seed gives the same bytes.
-- **Grading is rule-based:** integer, numeric with tolerance, boolean, enum (whole-word match against the known choices), and time (12-hour, circular tolerance). No LLM judge.
-- **Bias controls:** question types are picked least-used-first, and boolean answers are balanced per generator.
-- **Plugins:** a new generator implements `sample / render / questions / ambiguity / verify` (see `vtf/generators/base.py`) and is registered in `vtf/generators/__init__.py`.
-- **Cache:** model responses are cached under `responses/<model>/`, keyed by prompt plus image hash, so re-runs are free and reproducible.
-- **Tests:** `pytest` (65 tests) covers determinism, pixel re-verification, duplicates, grader cases, the ambiguity filters, and that **the verifier rejects deliberately corrupted answers for every generator**.
+- **Deterministic:** each slot's seed is `sha256(seed, generator, slot, attempt)`; fonts come from matplotlib's bundled
+  DejaVu and PNGs are saved without timestamps, so the same seed gives the same bytes on the pinned versions.
+- **Grading is rule-based:** integer, numeric with tolerance, boolean, enum (whole-word match against the known choices,
+  hedged answers rejected) and time (12-hour, circular tolerance). No LLM judge.
+- **Bias controls:** question types are picked least-used-first, and boolean answers are balanced per generator (the blind
+  control confirms it: 51% on yes/no).
+- **Plugins:** a new generator implements `sample / render / questions / ambiguity / verify` (`vtf/generators/base.py`)
+  and is registered in `vtf/generators/__init__.py`.
+- **What a model sees:** `public_tasks.jsonl` holds the question, answer type, choices and image, never the answer or
+  the scene parameters ([docs/DATASET.md](docs/DATASET.md)).
+
+## Models and tools
+
+- **Evaluated:** Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5 through Claude Code, plus oracle, random and blind controls.
+  Adapters also exist for the Anthropic, OpenAI and Gemini APIs and for Ollama. All model runs together cost about
+  $162 at list price on the Claude Code plan, including the blind controls.
+- **Libraries:** numpy, matplotlib, Pillow, scipy, networkx; pytest, ruff, Playwright (playground test).
+- **AI assistance:** the code was written with Claude Code (Anthropic) as a coding assistant. No model generates tasks or
+  answers: every answer comes from the scene parameters and is confirmed from the pixels. The demo narration was
+  synthesised with Deepgram text-to-speech.
+
+## Licence
+
+Code: [MIT](LICENSE). Generated data and results in `samples/` and `docs/evidence/`: CC BY 4.0.
