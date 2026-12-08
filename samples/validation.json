@@ -7,6 +7,7 @@
   "determinism_failures": [],
   "determinism_byte_identical": 50,
   "determinism_png_encoding_only": [],
+  "determinism_pixel_drift": {},
   "rejected_candidates": 316,
   "rejected_by_stage": {
     "sample": 39,

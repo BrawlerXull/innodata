@@ -206,7 +206,7 @@ def _header(st: State) -> Panel:
             Text(f"   {len(r.tasks)} tasks", style="bold")]
     if v:
         n_det = v.get("determinism_checked", 0)
-        det_ok = n_det - len(v.get("determinism_failures", []))
+        det_ok = n_det - len(v.get("determinism_failures", [])) - len(v.get("determinism_pixel_drift", {}))
         bits.append(Text(f"   re-verified from pixels {v.get('reverification_pass_rate', 0):.0%}"
                          f"   regenerated identically {det_ok}/{n_det}", style="green"))
     filt = [f"view: {VIEWS[st.view]}"] + ([f"generator: {st.gen}"] if st.gen else []) + \

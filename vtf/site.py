@@ -185,7 +185,8 @@ def write_index(out: Path, models: list[dict], rows: dict, tasks: list[dict]) ->
     n_tasks = val.get("tasks") or man.get("counts", {}).get("tasks", len(tasks))
     seed = man.get("config", {}).get("seed", "?")
     rate = val.get("reverification_pass_rate", 0)
-    det_n, det_fail = val.get("determinism_checked", 0), len(val.get("determinism_failures", []))
+    det_n = val.get("determinism_checked", 0)
+    det_fail = len(val.get("determinism_failures", [])) + len(val.get("determinism_pixel_drift", {}))
     gens = sorted({t["generator"] for t in tasks})
     sha = man.get("tasks_sha256", "")
 

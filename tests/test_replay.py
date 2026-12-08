@@ -114,6 +114,11 @@ def test_determinism_tells_png_encoding_from_pixel_changes(recorded, tmp_path):
     t["image_sha256"] = sha256_file(c / t["image"])
     write_jsonl(c / "tasks.jsonl", tasks)
     rep = validate(str(c), regen=len(tasks), out=str(tmp_path / "v.json"))
+    assert rep["determinism_pixel_drift"] == {t["id"]: 1} and not rep["determinism_failures"]
+
+    t["params"] = {**t["params"], "tampered": True}  # a different scene is a determinism failure, whatever the pixels
+    write_jsonl(c / "tasks.jsonl", tasks)
+    rep = validate(str(c), regen=len(tasks), out=str(tmp_path / "v.json"))
     assert rep["determinism_failures"] == [t["id"]]
 
 

@@ -218,11 +218,13 @@ def run_demo(out: str, n: int, seed: int) -> dict:
     v = validate(out, min(50, n))
     acc = {m: run_eval(out, make_model(m))["accuracy"] for m in ("oracle", "random")}
     build_report(out)
-    ok = v["reverification_pass_rate"] == 1.0 and not v["determinism_failures"] and not v["image_hash_mismatches"]
+    ok = (v["reverification_pass_rate"] == 1.0 and not v["determinism_failures"] and not v["image_hash_mismatches"]
+          and not v.get("determinism_pixel_drift"))  # one machine: every regenerated pixel must match
+    det_ok = v["determinism_checked"] - len(v["determinism_failures"]) - len(v.get("determinism_pixel_drift", {}))
     lines = [
         f"tasks generated          {v['tasks']}  ({v['rejected_candidates']} ambiguous or unverifiable candidates rejected)",
         f"re-verified from pixels  {v['tasks'] - len(v['reverification_failures'])}/{v['tasks']}",
-        f"determinism              {v['determinism_checked'] - len(v['determinism_failures'])}/{v['determinism_checked']}"
+        f"determinism              {det_ok}/{v['determinism_checked']}"
         f" regenerated with identical pixels ({v.get('determinism_byte_identical', '?')} also byte-identical)",
         f"oracle / random          {acc['oracle']}  /  {acc['random']}",
         f"report                   {out}/report/index.html",

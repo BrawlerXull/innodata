@@ -42,7 +42,7 @@ clutter it starts to fail, using fresh tasks whose answers are provably correct.
 | Browse every task and every answer | `vtf tui --data samples` → terminal dashboard: the image, each model's reply, its failure mode, the evidence ([screenshot](#terminal-dashboard)) | – |
 | See the results without installing anything | open the **[live results](https://visual-task-factory.vercel.app)**, or [`samples/report/index.html`](samples/report/index.html) | – |
 | Try a model of your own | the **[playground](https://visual-task-factory.vercel.app/play.html)**: pick Oracle (no key), or paste an Anthropic, OpenAI, Gemini or local-endpoint key; graded and compared with Claude on the same tasks | 1 min |
-| Check the shipped sample is valid | `vtf validate --data samples --out /tmp/v.json` → **317/317** re-verified from pixels, **50/50** regenerated with identical pixels | ~20 s |
+| Check the shipped sample is valid | `vtf validate --data samples --out /tmp/v.json` → **317/317** re-verified from pixels, **50/50** regenerated from the seed with the same scene (on another CPU a few anti-aliased edge pixels may differ, and are counted) | ~20 s |
 | Check the tests catch real bugs | `python scripts/mutate.py` → **35/35** seeded defects killed | ~30 s |
 | Run it in a clean box | `docker run --rm -v "$PWD/out:/app/data" ghcr.io/brawlerxull/innodata` → `out/demo/report/index.html` | ~20 s after the pull |
 | Read why it is built this way | [docs/TECHNICAL.md](docs/TECHNICAL.md), and [docs/JUDGING.md](docs/JUDGING.md) for evidence per criterion | – |
@@ -179,7 +179,7 @@ Candidates are rejected, with the reason logged to `rejected.jsonl`, when a care
 | Determinism, same machine | **0 failures**: regenerated images byte-identical, in every CI run on Linux, macOS and Windows (versions pinned in [`requirements-lock.txt`](requirements-lock.txt)) | `vtf validate` |
 | Determinism, across machines | Linux regenerating the macOS run: scenes, questions and answers identical for **980/980**; pixels identical for 946, the rest differ only at anti-aliased edges (at most 36 pixels, 0.013% of an image) | [`docs/evidence/cross-platform.md`](docs/evidence/cross-platform.md) |
 | Published scores, re-graded with no key | all 4,192 recorded Claude replies re-graded on a dataset regenerated from the seed; every published verdict equal, on macOS and in Linux CI | `vtf reproduce` |
-| Shipped sample, re-checked from disk | **317/317** re-verified, **50/50** regenerated with identical pixels, on every CI run | `vtf validate --data samples` |
+| Shipped sample, re-checked from disk | **317/317** re-verified, **50/50** regenerated with the same scene on every CI run (on Linux runners a few of the 50 can differ at anti-aliased edges; each is counted) | `vtf validate --data samples` |
 | Rejected candidates | 316 (24%), each with a stage and reason | [`samples/rejected.jsonl`](samples/rejected.jsonl) |
 | Harness sanity | oracle **100%**, random guesser **15%**, blind controls **12%** | [Leaderboard](#leaderboard-reference-run-980-tasks--7-generators--7-levels--20-seed-7) |
 | Test suite | **109 tests** | [`docs/evidence/pytest.txt`](docs/evidence/pytest.txt) |

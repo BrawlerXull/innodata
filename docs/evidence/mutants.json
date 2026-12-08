@@ -10,8 +10,8 @@
    "what": "numeric answer check accepts answers 5 off",
    "tests": "answers_match",
    "status": "killed",
-   "detail": "1 failed, 105 deselected in 1.03s",
-   "seconds": 1.5
+   "detail": "1 failed, 105 deselected in 1.68s",
+   "seconds": 2.6
   },
   {
    "id": "V2",
@@ -21,8 +21,8 @@
    "what": "time answer check accepts an hour off",
    "tests": "answers_match",
    "status": "killed",
-   "detail": "1 failed, 105 deselected in 1.05s",
-   "seconds": 1.6
+   "detail": "1 failed, 105 deselected in 1.67s",
+   "seconds": 2.6
   },
   {
    "id": "V3",
@@ -32,8 +32,8 @@
    "what": "bar verifier tolerates bars drawn at the wrong length",
    "tests": "bar_length_mismatch",
    "status": "killed",
-   "detail": "1 failed, 105 deselected in 1.13s",
-   "seconds": 1.7
+   "detail": "1 failed, 105 deselected in 2.16s",
+   "seconds": 3.0
   },
   {
    "id": "V4",
@@ -43,8 +43,8 @@
    "what": "crowd re-detector calls squares circles",
    "tests": "crowd_detector",
    "status": "killed",
-   "detail": "1 failed, 105 deselected in 1.18s",
-   "seconds": 1.8
+   "detail": "1 failed, 105 deselected in 2.17s",
+   "seconds": 3.0
   },
   {
    "id": "V5",
@@ -54,8 +54,8 @@
    "what": "shape re-detector calls squares circles",
    "tests": "shapes_detector",
    "status": "killed",
-   "detail": "1 failed, 105 deselected in 1.14s",
-   "seconds": 1.7
+   "detail": "1 failed, 105 deselected in 2.17s",
+   "seconds": 3.1
   },
   {
    "id": "V6",
@@ -65,8 +65,8 @@
    "what": "graph verifier sees an edge between every pair",
    "tests": "graph_reads_its_edges",
    "status": "killed",
-   "detail": "1 failed, 105 deselected in 1.09s",
-   "seconds": 1.7
+   "detail": "1 failed, 105 deselected in 2.16s",
+   "seconds": 3.0
   },
   {
    "id": "V7",
@@ -76,8 +76,8 @@
    "what": "wire verifier accepts any answer",
    "tests": "wire_verifier",
    "status": "killed",
-   "detail": "1 failed, 105 deselected in 0.98s",
-   "seconds": 1.5
+   "detail": "1 failed, 105 deselected in 1.57s",
+   "seconds": 2.5
   },
   {
    "id": "V8",
@@ -87,8 +87,8 @@
    "what": "table verifier ignores text that overflows its cell",
    "tests": "table_overflow",
    "status": "killed",
-   "detail": "1 failed, 105 deselected in 0.92s",
-   "seconds": 1.5
+   "detail": "1 failed, 105 deselected in 1.73s",
+   "seconds": 2.7
   },
   {
    "id": "V9",
@@ -98,8 +98,8 @@
    "what": "crowd verifier skips the recount of all objects",
    "tests": "crowd_recount",
    "status": "killed",
-   "detail": "1 failed, 105 deselected in 1.11s",
-   "seconds": 1.6
+   "detail": "1 failed, 105 deselected in 1.98s",
+   "seconds": 2.7
   },
   {
    "id": "A1",
@@ -109,8 +109,8 @@
    "what": "clock filter allows overlapping hands",
    "tests": "overlapping_hands",
    "status": "killed",
-   "detail": "1 failed, 105 deselected in 0.92s",
-   "seconds": 1.5
+   "detail": "1 failed, 105 deselected in 1.73s",
+   "seconds": 2.4
   },
   {
    "id": "A2",
@@ -120,8 +120,8 @@
    "what": "clock filter allows hand-swappable times",
    "tests": "hand_swappable",
    "status": "killed",
-   "detail": "1 failed, 105 deselected in 0.97s",
-   "seconds": 1.6
+   "detail": "1 failed, 105 deselected in 1.76s",
+   "seconds": 2.4
   },
   {
    "id": "A3",
@@ -131,8 +131,8 @@
    "what": "hour question allowed at :55 and later",
    "tests": "hour_question_near",
    "status": "killed",
-   "detail": "1 failed, 105 deselected in 0.93s",
-   "seconds": 1.5
+   "detail": "1 failed, 105 deselected in 1.88s",
+   "seconds": 2.6
   },
   {
    "id": "A4",
@@ -142,8 +142,8 @@
    "what": "bar filter allows a near-tie for the top bar",
    "tests": "indistinguishable_bars",
    "status": "killed",
-   "detail": "1 failed, 105 deselected in 0.96s",
-   "seconds": 1.5
+   "detail": "1 failed, 105 deselected in 2.13s",
+   "seconds": 3.1
   },
   {
    "id": "A5",
@@ -153,8 +153,8 @@
    "what": "crowd filter allows zero-count questions",
    "tests": "zero_count",
    "status": "killed",
-   "detail": "1 failed, 105 deselected in 0.94s",
-   "seconds": 1.5
+   "detail": "1 failed, 105 deselected in 2.34s",
+   "seconds": 3.1
   },
   {
    "id": "A6",
@@ -164,8 +164,8 @@
    "what": "shapes filter allows a near-tie for the largest shape",
    "tests": "largest_shape",
    "status": "killed",
-   "detail": "1 failed, 105 deselected in 0.93s",
-   "seconds": 1.5
+   "detail": "1 failed, 105 deselected in 2.50s",
+   "seconds": 3.3
   },
   {
    "id": "A7",
@@ -175,8 +175,8 @@
    "what": "shapes filter allows left/right questions on vertically aligned shapes",
    "tests": "horizontal_separation",
    "status": "killed",
-   "detail": "1 failed, 105 deselected in 0.92s",
-   "seconds": 1.5
+   "detail": "1 failed, 105 deselected in 2.42s",
+   "seconds": 3.2
   },
   {
    "id": "A8",
@@ -186,8 +186,8 @@
    "what": "table filter allows ties in a combined score",
    "tests": "table_ties",
    "status": "killed",
-   "detail": "1 failed, 105 deselected in 0.92s",
-   "seconds": 1.5
+   "detail": "1 failed, 105 deselected in 2.44s",
+   "seconds": 3.3
   },
   {
    "id": "A9",
@@ -197,8 +197,8 @@
    "what": "graph filter allows non-edges that look drawn",
    "tests": "phantom_edge",
    "status": "killed",
-   "detail": "1 failed, 105 deselected in 0.97s",
-   "seconds": 1.5
+   "detail": "1 failed, 105 deselected in 2.54s",
+   "seconds": 3.4
   },
   {
    "id": "A10",
@@ -208,8 +208,8 @@
    "what": "wire filter allows bunched crossings",
    "tests": "crossings_must_not_bunch",
    "status": "killed",
-   "detail": "1 failed, 105 deselected in 0.94s",
-   "seconds": 1.5
+   "detail": "1 failed, 105 deselected in 2.48s",
+   "seconds": 4.3
   },
   {
    "id": "G1",
@@ -219,8 +219,8 @@
    "what": "enum grader accepts hedged answers (\"A or B\")",
    "tests": "test_grade",
    "status": "killed",
-   "detail": "1 failed, 16 passed, 88 deselected in 0.94s",
-   "seconds": 1.5
+   "detail": "1 failed, 16 passed, 88 deselected in 2.98s",
+   "seconds": 4.5
   },
   {
    "id": "G2",
@@ -230,8 +230,8 @@
    "what": "time grader forgets that 11:58 and 12:02 are 4 minutes apart",
    "tests": "test_grade",
    "status": "killed",
-   "detail": "1 failed, 11 passed, 88 deselected in 0.92s",
-   "seconds": 1.5
+   "detail": "1 failed, 11 passed, 88 deselected in 3.52s",
+   "seconds": 4.6
   },
   {
    "id": "G3",
@@ -241,8 +241,8 @@
    "what": "numeric grader accepts off-by-one",
    "tests": "test_grade",
    "status": "killed",
-   "detail": "1 failed, 2 passed, 88 deselected in 0.94s",
-   "seconds": 1.5
+   "detail": "1 failed, 2 passed, 88 deselected in 3.53s",
+   "seconds": 4.6
   },
   {
    "id": "G4",
@@ -252,8 +252,8 @@
    "what": "\"no ...\" graded as true",
    "tests": "test_grade",
    "status": "killed",
-   "detail": "1 failed, 12 passed, 88 deselected in 1.00s",
-   "seconds": 1.5
+   "detail": "1 failed, 12 passed, 88 deselected in 3.60s",
+   "seconds": 4.7
   },
   {
    "id": "G5",
@@ -263,8 +263,8 @@
    "what": "parser takes the first JSON answer in a reasoned reply instead of the final one",
    "tests": "reasoned_reply",
    "status": "killed",
-   "detail": "1 failed, 105 deselected in 0.93s",
-   "seconds": 1.5
+   "detail": "1 failed, 105 deselected in 3.46s",
+   "seconds": 4.5
   },
   {
    "id": "S1",
@@ -274,8 +274,8 @@
    "what": "Wilson interval at 90% instead of 95%",
    "tests": "wilson",
    "status": "killed",
-   "detail": "1 failed, 104 deselected in 0.94s",
-   "seconds": 1.5
+   "detail": "1 failed, 104 deselected in 1.47s",
+   "seconds": 2.7
   },
   {
    "id": "S2",
@@ -285,8 +285,8 @@
    "what": "Fisher test drops the observed table",
    "tests": "fisher",
    "status": "killed",
-   "detail": "1 failed, 105 deselected in 0.91s",
-   "seconds": 1.4
+   "detail": "1 failed, 105 deselected in 1.40s",
+   "seconds": 2.2
   },
   {
    "id": "P1",
@@ -296,8 +296,8 @@
    "what": "failed API calls counted as wrong answers",
    "tests": "errored_calls",
    "status": "killed",
-   "detail": "1 failed, 105 deselected in 0.92s",
-   "seconds": 1.5
+   "detail": "1 failed, 105 deselected in 1.37s",
+   "seconds": 2.2
   },
   {
    "id": "P2",
@@ -307,8 +307,8 @@
    "what": "random baseline peeks at the gold answer",
    "tests": "random_baseline",
    "status": "killed",
-   "detail": "1 failed, 105 deselected in 0.99s",
-   "seconds": 1.5
+   "detail": "1 failed, 105 deselected in 1.32s",
+   "seconds": 2.1
   },
   {
    "id": "P3",
@@ -318,8 +318,8 @@
    "what": "duplicate images allowed into a dataset",
    "tests": "duplicate",
    "status": "killed",
-   "detail": "1 failed, 1 passed, 104 deselected in 5.45s",
-   "seconds": 5.9
+   "detail": "1 failed, 1 passed, 104 deselected in 6.84s",
+   "seconds": 7.4
   },
   {
    "id": "P4",
@@ -329,8 +329,8 @@
    "what": "validator ignores an image that changed on disk",
    "tests": "validate_detects",
    "status": "killed",
-   "detail": "1 failed, 105 deselected in 2.15s",
-   "seconds": 2.7
+   "detail": "1 failed, 105 deselected in 2.65s",
+   "seconds": 3.3
   },
   {
    "id": "P5",
@@ -340,8 +340,8 @@
    "what": "blind control leaks the image to the model",
    "tests": "blind_control",
    "status": "killed",
-   "detail": "1 failed, 105 deselected in 1.00s",
-   "seconds": 1.5
+   "detail": "1 failed, 105 deselected in 1.17s",
+   "seconds": 1.8
   },
   {
    "id": "R1",
@@ -351,8 +351,8 @@
    "what": "replay ignores a changed image",
    "tests": "replay",
    "status": "killed",
-   "detail": "1 failed, 1 passed, 97 deselected in 1.79s",
-   "seconds": 2.3
+   "detail": "1 failed, 1 passed, 97 deselected in 2.11s",
+   "seconds": 2.7
   },
   {
    "id": "R2",
@@ -362,19 +362,19 @@
    "what": "replay mode calls the model instead of the recorded replies",
    "tests": "replay",
    "status": "killed",
-   "detail": "1 failed, 97 deselected in 1.72s",
-   "seconds": 2.2
+   "detail": "1 failed, 97 deselected in 2.03s",
+   "seconds": 2.6
   },
   {
    "id": "R3",
    "file": "vtf/validate.py",
-   "old": "(encoding_only if same else det_fail).append(t[\"id\"])",
-   "new": "encoding_only.append(t[\"id\"])",
+   "old": "if n == 0:",
+   "new": "if n <= 1:",
    "what": "determinism check calls changed pixels a compression difference",
    "tests": "determinism_tells",
    "status": "killed",
-   "detail": "1 failed, 105 deselected in 3.20s",
-   "seconds": 3.6
+   "detail": "1 failed, 105 deselected in 4.15s",
+   "seconds": 4.6
   },
   {
    "id": "R4",
@@ -384,8 +384,8 @@
    "what": "text layout depends on whether libraqm is installed",
    "tests": "text_layout",
    "status": "killed",
-   "detail": "1 failed, 105 deselected in 0.83s",
-   "seconds": 1.2
+   "detail": "1 failed, 105 deselected in 1.04s",
+   "seconds": 1.7
   }
  ]
 }

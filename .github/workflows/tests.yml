@@ -35,7 +35,8 @@ jobs:
       - name: Re-verify the shipped sample from disk (pixels, hashes, regeneration from the seed)
         run: |
           vtf validate --data samples --out out/samples-validation.json
-          python -c "import json; v=json.load(open('out/samples-validation.json')); assert v['reverification_pass_rate']==1.0 and not v['determinism_failures'] and not v['image_hash_mismatches'], v"
+          # the sample was made on macOS: scenes must match exactly; a few anti-aliased edge pixels may move on this CPU
+          python -c "import json; v=json.load(open('out/samples-validation.json')); d=v['determinism_pixel_drift']; assert v['reverification_pass_rate']==1.0 and not v['determinism_failures'] and not v['image_hash_mismatches'] and all(0 < n <= 260 for n in d.values()), v; print('edge-pixel drift:', d or 'none')"
       - name: Terminal dashboard snapshot
         run: vtf tui --data samples --once --tab run | tail -n 25
       - uses: actions/upload-artifact@v4
@@ -144,7 +145,7 @@ jobs:
       - name: Default command inside the image (quick end-to-end run)
         run: |
           mkdir -p out && docker run --rm -v "$PWD/out:/app/data" vtf
-          python3 -c "import json; v=json.load(open('out/demo/validation.json')); assert v['reverification_pass_rate']==1.0 and not v['determinism_failures'], v"
+          python3 -c "import json; v=json.load(open('out/demo/validation.json')); assert v['reverification_pass_rate']==1.0 and not v['determinism_failures'] and not v['determinism_pixel_drift'], v"
           test -f out/demo/report/index.html
       - name: Re-verify the shipped sample inside the image
         run: docker run --rm vtf validate --data samples --out /tmp/v.json
