@@ -315,8 +315,8 @@ No dataset, benchmark or pretrained model is reused. Every image and label is ge
 |---|---|
 | Pixel re-verification of all 980 tasks, image hashes, determinism check, rejection counts | [`samples/validation.json`](../samples/validation.json), log in [`docs/evidence/validate.txt`](evidence/validate.txt) |
 | Every rejected candidate with its stage and reason | [`samples/rejected.jsonl`](../samples/rejected.jsonl) |
-| Test log: 94 tests, including determinism, re-verification, grading, every verifier check and ambiguity filter, JS/Python grader parity and the playground end to end | [`docs/evidence/pytest.txt`](evidence/pytest.txt) |
-| **Source mutation testing**: 31 single-line defects seeded one at a time into verifiers, ambiguity filters, grader, statistics and pipeline; all 31 killed, and CI fails if any survives | [`docs/evidence/mutants.md`](evidence/mutants.md), produced by [`scripts/mutate.py`](../scripts/mutate.py) |
+| Test log: 107 tests, including determinism, re-verification, grading, every verifier check and ambiguity filter, keyless replay (and that it fails closed), the terminal dashboard in a pseudo-terminal, JS/Python grader parity and the playground end to end | [`docs/evidence/pytest.txt`](evidence/pytest.txt) |
+| **Source mutation testing**: 34 single-line defects seeded one at a time into verifiers, ambiguity filters, grader, statistics, pipeline and replay; all 34 killed, and CI fails if any survives | [`docs/evidence/mutants.md`](evidence/mutants.md), produced by [`scripts/mutate.py`](../scripts/mutate.py) |
 | **Data mutation testing**: wrong labels, wrong images and a broken verifier, introduced on purpose | [`docs/evidence/mutation.txt`](evidence/mutation.txt), produced by [`scripts/mutation_report.py`](../scripts/mutation_report.py); the wrong-label check also runs on every push as `test_verifier_catches_wrong_answers` |
 | Failure cases | report galleries ([`samples/report/`](../samples/report/index.html)), per-task replies in [`samples/results/`](../samples/results/) |
 | Documented manual fixes | section 3: dataset ambiguities found by auditing model failures, each turned into a rule and a regression test |

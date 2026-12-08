@@ -12,6 +12,7 @@ of the reference run in the same format. Every file is plain JSON or JSON Lines 
   manifest.json        config, library versions, SHA-256 of tasks.jsonl and of every image
   validation.json      written by `vtf validate`: re-verification, hashes, determinism
   responses/<model>/   on-disk reply cache, keyed by task id + hash(prompt + image)
+  replay/<model>.jsonl recorded replies for keyless re-grading (shipped in samples/)
   results/<model>.jsonl  graded replies, one file per model or control
   report/              written by `vtf report`
 ```
@@ -60,6 +61,19 @@ handed to an evaluation harness as is.
 `raw` is the model's full reply, so `vtf rescore` can re-grade it after a grader change without calling the model.
 `error` is set when the call failed; failed calls are excluded from accuracy, never counted as wrong. Controls use the
 same format: `oracle`, `random`, and `<model>-blind` (the same model with the image withheld).
+
+## Recorded replies (`samples/replay/<model>.jsonl`)
+
+```json
+{"id": "wires-00195", "prompt": "82a313d34c1d2f48", "pixels": "449a2afc160ad2b2", "key": "85a87337ebf1",
+ "raw": "{\"answer\": \"H\"}", "latency_s": 11.434, "cost_usd": 0.00304}
+```
+
+Every reply a Claude model gave on the full reference run, without tool traces (760 KB for 4,192 replies). `prompt` is
+a hash of the exact prompt and `pixels` a hash of the decoded image pixels (size + RGBA), so it does not depend on how a
+PNG compressor packed them; `key` is the on-disk cache key the reply was stored under. `vtf eval --replay` and
+`vtf reproduce` grade these replies on a regenerated dataset only after checking both hashes for every task; one
+differing pixel or prompt character stops the run with exit code 2 and nothing graded.
 
 ## Rejected candidate (`rejected.jsonl`)
 

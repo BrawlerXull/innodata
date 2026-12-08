@@ -84,8 +84,9 @@ def test_interactive_session_in_a_pseudo_terminal():
 
     master, slave = pty.openpty()
     fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 40, 140, 0, 0))
+    env = {**os.environ, "COLUMNS": "140", "LINES": "40", "TERM": "xterm-256color"}  # CI runners report no size
     p = subprocess.Popen([sys.executable, "-m", "vtf", "tui", "--data", str(SAMPLES)],
-                         stdin=slave, stdout=slave, stderr=slave, close_fds=True)
+                         stdin=slave, stdout=slave, stderr=slave, close_fds=True, env=env)
     os.close(slave)
     out = bytearray()
 

@@ -6,11 +6,12 @@
 
 [![tests](https://github.com/BrawlerXull/innodata/actions/workflows/tests.yml/badge.svg)](https://github.com/BrawlerXull/innodata/actions/workflows/tests.yml)
 ![python](https://img.shields.io/badge/python-3.10%2B-1b2f6b)
-![tests](https://img.shields.io/badge/tests-94%20passing-1b2f6b)
-![mutants](https://img.shields.io/badge/mutants%20killed-31%2F31-1b2f6b)
+![tests](https://img.shields.io/badge/tests-107%20passing-1b2f6b)
+![mutants](https://img.shields.io/badge/mutants%20killed-34%2F34-1b2f6b)
 ![labels](https://img.shields.io/badge/labels%20re--verified-980%2F980-1b2f6b)
 ![licence](https://img.shields.io/badge/licence-MIT%20%2B%20CC%20BY%204.0-5b6678)
 [![docker](https://img.shields.io/badge/docker-ghcr.io%2Fbrawlerxull%2Finnodata-0d1117?logo=docker)](https://github.com/BrawlerXull/innodata/pkgs/container/innodata)
+[![Open in GitHub Codespaces](https://img.shields.io/badge/Open%20in-Codespaces-0d1117?logo=github)](https://codespaces.new/BrawlerXull/innodata?quickstart=1)
 
 **[▶ 3-minute demo](https://youtu.be/eDwBUAnHsMU)** · **[Full walkthrough (8½ min)](https://youtu.be/qGHS2aA8a7Y)** · **[Test your own model in the browser](https://visual-task-factory.vercel.app/play.html)** · **[Live results](https://visual-task-factory.vercel.app)** · **[Full report](https://visual-task-factory.vercel.app/report/)**
 <br>**[Technical write-up](docs/TECHNICAL.md)** · **[Evidence by judging criterion](docs/JUDGING.md)** · **[Dataset format](docs/DATASET.md)** · **[Solution deck (PDF)](docs/Visual-Task-Factory-Solution-Deck.pdf)**
@@ -35,13 +36,24 @@ clutter it starts to fail, using fresh tasks whose answers are provably correct.
 
 | You want to… | Do this | Takes |
 |---|---|---|
-| See it work end to end, no API key | `pip install -e . && vtf demo --quick` → generate, validate, baselines, report, then a **PASS** summary | ~16 s |
+| Skip installing anything | **[Open in Codespaces](https://codespaces.new/BrawlerXull/innodata?quickstart=1)**: everything below is ready in the terminal | ~2 min to start |
+| See it work end to end, no API key | `pip install -e ".[dev,tui]" && vtf demo --quick` → generate, validate, baselines, report, then a **PASS** summary | ~16 s |
+| Check our Claude numbers, no API key | `vtf reproduce` → regenerates all 980 tasks from the seed, re-grades all **4,192** recorded Claude replies on them, and every verdict equals the published one. Fails closed if one pixel differs | ~2 min |
+| Browse every task and every answer | `vtf tui --data samples` → terminal dashboard: the image, each model's reply, its failure mode, the evidence ([screenshot](#terminal-dashboard)) | – |
 | See the results without installing anything | open the **[live results](https://visual-task-factory.vercel.app)**, or [`samples/report/index.html`](samples/report/index.html) | – |
 | Try a model of your own | the **[playground](https://visual-task-factory.vercel.app/play.html)**: pick Oracle (no key), or paste an Anthropic, OpenAI, Gemini or local-endpoint key; graded and compared with Claude on the same tasks | 1 min |
-| Check the shipped sample is valid | `vtf validate --data samples --out /tmp/v.json` → **317/317** re-verified from pixels, **50/50** regenerated images byte-identical | ~20 s |
-| Check the tests catch real bugs | `python scripts/mutate.py` → **31/31** seeded defects killed | ~15 s |
+| Check the shipped sample is valid | `vtf validate --data samples --out /tmp/v.json` → **317/317** re-verified from pixels, **50/50** regenerated with identical pixels | ~20 s |
+| Check the tests catch real bugs | `python scripts/mutate.py` → **34/34** seeded defects killed | ~30 s |
 | Run it in a clean box | `docker run --rm -v "$PWD/out:/app/data" ghcr.io/brawlerxull/innodata` → `out/demo/report/index.html` | ~20 s after the pull |
 | Read why it is built this way | [docs/TECHNICAL.md](docs/TECHNICAL.md), and [docs/JUDGING.md](docs/JUDGING.md) for evidence per criterion | – |
+
+```mermaid
+flowchart LR
+    A["Codespaces, Docker,<br/>or pip install"] --> B["vtf demo --quick<br/>factory works: PASS"]
+    B --> C["vtf reproduce<br/>our scores, no key"]
+    C --> D["vtf tui / live site<br/>every task and answer"]
+    D --> E["playground<br/>your own model"]
+```
 
 ## What we found
 
@@ -445,10 +457,16 @@ All model runs together cost about $141 at list price, on the Claude Code plan, 
 ## Quick start
 
 ```bash
-python3.12 -m venv .venv && .venv/bin/pip install -e ".[claude,dev]"
+python3.12 -m venv .venv && .venv/bin/pip install -e ".[claude,dev,tui]"
 .venv/bin/vtf demo --quick          # 98 tasks, ~16 s, no API key: generate, validate, baselines, report
 .venv/bin/vtf demo                  # the full 980-task reference run (~2 min)
+.venv/bin/vtf reproduce             # the published Claude scores, re-graded from recorded replies, no key (~2 min)
+.venv/bin/vtf tui --data samples    # browse it all in the terminal
 ```
+
+Or open it in **[GitHub Codespaces](https://codespaces.new/BrawlerXull/innodata?quickstart=1)**: the
+[devcontainer](.devcontainer/devcontainer.json) installs the pinned versions, the dashboard and Node (for the grader
+parity test), so every command in this README runs as is.
 
 `vtf demo` prints a summary box (tasks, re-verification, determinism, oracle and random accuracy, report path, PASS or
 FAIL) and writes `data/demo/report/index.html`. `python -m vtf` works the same as `vtf`.
@@ -459,12 +477,44 @@ FAIL) and writes `data/demo/report/index.html`. `python -m vtf` works the same a
 docker run --rm -v "$PWD/out:/app/data" ghcr.io/brawlerxull/innodata                     # quick run, report in out/demo/
 docker run --rm -v "$PWD/out:/app/data" ghcr.io/brawlerxull/innodata demo --out data/demo  # full reference run
 docker run --rm ghcr.io/brawlerxull/innodata validate --data samples --out /tmp/v.json    # re-verify the shipped sample
+docker run --rm ghcr.io/brawlerxull/innodata reproduce                                   # published Claude scores, no key
+docker run --rm -it ghcr.io/brawlerxull/innodata tui --data samples                      # terminal dashboard
 docker run --rm --entrypoint pytest ghcr.io/brawlerxull/innodata -q                       # tests inside the image
 
 docker build -t vtf . && docker run --rm -v "$PWD/out:/app/data" vtf                      # build from source
 ```
 
 The image pins the exact library versions of the reference run, so regenerated images are byte-identical to `samples/`.
+
+### Terminal dashboard
+
+`vtf tui --data samples` (or any dataset folder) opens a read-only dashboard: every task with a ✓/✗ per model, the
+image drawn in the terminal, every model's and control's reply with the failure mode code assigned to it, the
+verification evidence, and the leaderboard. `w` shows only tasks some model got wrong (then: every model wrong), `g`
+and `d` filter by generator and level, `1`–`4` switch views, `?` lists the keys. It works over SSH and in Codespaces;
+`--once` prints a single snapshot (CI runs it on Linux, macOS and Windows) and `--svg` saves one.
+
+<p align="center"><img src="docs/img/tui-answers.png" width="100%" alt="vtf tui: the task list with a tick or cross per model on the left; on the right a level-7 wire-tracing task, each model's answer, and the failure mode jumped_at_crossing for Haiku"></p>
+
+<details>
+<summary>The image view</summary>
+<p align="center"><img src="docs/img/tui-image.png" width="100%" alt="vtf tui image view: the same wire-tracing task drawn in the terminal with half-block characters"></p>
+</details>
+
+### What needs a key or the network
+
+| Command | Network | API key | If it is missing |
+|---|---|---|---|
+| `demo`, `generate`, `validate`, `report`, `diagnose`, `rescore`, `tui`, `docs`, `export`, `audit` | no | no | – |
+| `reproduce`, `eval --replay samples/replay` | no | no | exits 2 if an image or prompt differs from the recorded one; nothing is graded |
+| `eval --model oracle` / `random` | no | no | – |
+| `eval --model claude-code` | yes | no (your Claude Code login) | the call is recorded as an error and left out of accuracy |
+| `eval --model claude` / `openai` / `gemini` | yes | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` (+ `OPENAI_BASE_URL` for any compatible server) / `GEMINI_API_KEY` | the SDK refuses before any task runs |
+| `eval --model ollama` | local only | no (`OLLAMA_HOST`) | calls fail and are recorded as errors |
+| [playground](https://visual-task-factory.vercel.app/play.html) | browser → provider | the provider's, kept in the page | oracle and random need none |
+
+Keys go in the environment or in `.env` (copy [`.env.example`](.env.example); variables already set win; `.env` is
+git-ignored). Failed calls are never counted as wrong answers, and `--max-calls N` caps spending.
 
 ### Evaluate a model
 
@@ -507,9 +557,11 @@ intervals. A blind switch withholds the image, and results download as JSONL. Lo
 | Command | What it does |
 |---|---|
 | `demo [--quick] [--out DIR]` | Offline end-to-end run: generate, validate, oracle and random baselines, report, PASS/FAIL summary |
+| `reproduce [--data DIR]` | No key: regenerate the reference run from its seed, re-grade every recorded Claude reply (`samples/replay/`), compare each verdict with the published one |
+| `tui [--data DIR] [--once] [--task ID] [--wrong]` | Terminal dashboard: tasks, image, every model's reply and failure mode, evidence, leaderboard |
 | `generate --out DIR --n N --seed S [--generators a,b]` | Build a verified dataset: `tasks.jsonl`, `public_tasks.jsonl`, `images/`, `rejected.jsonl`, `manifest.json` |
-| `validate --data DIR [--out FILE]` | Re-verify every task from its PNG, check image hashes, regenerate a sample to prove byte-level determinism |
-| `eval --data DIR --model M [--model-id X] [--blind] [--max-calls N]` | Run a model or control with an on-disk cache, grade by rule, write `results/<model>.jsonl` |
+| `validate --data DIR [--out FILE]` | Re-verify every task from its PNG, check image hashes, regenerate a sample from the seed and compare pixels and bytes |
+| `eval --data DIR --model M [--model-id X] [--blind] [--max-calls N] [--replay DIR]` | Run a model or control with an on-disk cache, grade by rule, write `results/<model>.jsonl`; `--replay` grades recorded replies instead of calling the model |
 | `rescore --data DIR` | Re-grade every stored reply with the current grader, without calling a model |
 | `diagnose --data DIR [--json FILE]` | Assign a failure mode to every wrong answer, computed from the scene |
 | `report --data DIR` | Variation metrics and an HTML report: accuracy by generator and level, rejections, failure gallery |
@@ -524,10 +576,10 @@ intervals. A blind switch withholds the image, and results download as JSONL. Lo
 
 | Path | Contents |
 |---|---|
-| [`vtf/`](vtf/) | the factory (`factory.py`, `generators/`), validation, model adapters and blind control (`models.py`), grader, statistics, `diagnose.py`, sweeps, report, site and playground |
-| [`samples/`](samples/) | the results site and playground (served at the live URL), 317 sample tasks with images, `public_tasks.jsonl`, every model reply, full-run `validation.json`, `manifest.json`, `rejected.jsonl`, `failure_modes.json`, sweeps |
+| [`vtf/`](vtf/) | the factory (`factory.py`, `generators/`), validation, model adapters and blind control (`models.py`), evaluation and replay (`evaluate.py`), grader, statistics, `diagnose.py`, sweeps, report, site and playground, terminal dashboard (`tui.py`) |
+| [`samples/`](samples/) | the results site and playground (served at the live URL), 317 sample tasks with images, `public_tasks.jsonl`, every model reply (and `replay/`, every reply on the full run for `vtf reproduce`), full-run `validation.json`, `manifest.json`, `rejected.jsonl`, `failure_modes.json`, sweeps |
 | [`docs/`](docs/) | [TECHNICAL.md](docs/TECHNICAL.md) (design, assumptions, limits, reused components), [JUDGING.md](docs/JUDGING.md), [DATASET.md](docs/DATASET.md), [DEMO.md](docs/DEMO.md), [evidence/](docs/evidence/), the solution deck |
-| [`tests/`](tests/) | 94 tests: determinism, pixel re-verification, every guard, grader cases, statistics, JS/Python grader parity, playground end to end |
+| [`tests/`](tests/) | 107 tests: determinism, pixel re-verification, every guard, grader cases, statistics, keyless replay, the terminal dashboard in a real pseudo-terminal, JS/Python grader parity, playground end to end |
 | [`scripts/`](scripts/) | `mutate.py` (source mutation testing), `mutation_report.py` (data mutation testing) |
 | [`demo/`](demo/) | the scripts that recorded the demo videos |
 

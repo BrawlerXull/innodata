@@ -252,8 +252,8 @@ def _answers(st: State, t: dict) -> Table:
     tb.add_column("model", no_wrap=True)
     tb.add_column("answer", no_wrap=True)
     tb.add_column("", width=1)
-    tb.add_column("failure mode (by code)", ratio=1)
-    tb.add_column("reply", ratio=2, overflow="ellipsis", no_wrap=True)
+    tb.add_column("failure mode (by code)", no_wrap=True)
+    tb.add_column("reply", ratio=1, overflow="ellipsis", no_wrap=True)
     for m in r.models:
         row = r.results[m].get(t["id"])
         if row is None:
@@ -262,10 +262,13 @@ def _answers(st: State, t: dict) -> Table:
         raw = " ".join(str(row.get("raw") or "").split())
         tb.add_row(Text(r.labels[m], style=_color(r.labels[m])), _fmt(row.get("pred")),
                    Text(OK, style="green") if row["correct"] else Text(BAD, style="bold red"),
-                   Text(MODES.get(mode, mode), style="yellow") if mode else "", Text(raw, style="dim"))
+                   Text(mode, style="yellow") if mode else "", Text(raw, style="dim"))
     if not tb.row_count:
         return Text("No model has answered this task.", style="dim")
-    return tb
+    seen = sorted({classify(t, r[t["id"]]) for m in r.models if (r := st.run.results[m]).get(t["id"])
+                   and not r[t["id"]]["correct"]})
+    notes = [Text.assemble((k, "yellow"), (f": {MODES.get(k, '')}", "dim")) for k in seen]
+    return Group(tb, *notes)
 
 
 def _evidence(t: dict) -> Group:

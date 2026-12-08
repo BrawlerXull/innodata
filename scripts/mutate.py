@@ -130,6 +130,9 @@ MUTANTS = [
     Mutant("R3", "vtf/validate.py", "(encoding_only if same else det_fail).append(t[\"id\"])",
            "encoding_only.append(t[\"id\"])", "determinism check calls changed pixels a compression difference",
            "determinism_tells"),
+    Mutant("R4", "vtf/util.py", "return ImageFont.truetype(str(path), size, layout_engine=ImageFont.Layout.BASIC)",
+           "return ImageFont.truetype(str(path), size)", "text layout depends on whether libraqm is installed",
+           "text_layout"),
 ]
 
 

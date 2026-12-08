@@ -127,3 +127,14 @@ def test_dotenv_fills_missing_variables_only(tmp_path, monkeypatch):
     assert os.environ["VTF_TEST_A"] == "from-shell" and os.environ["VTF_TEST_B"] == "quoted"
     assert loaded == ["VTF_TEST_B"] and "VTF_TEST_C" not in os.environ
     monkeypatch.delenv("VTF_TEST_B")
+
+
+def test_text_layout_does_not_depend_on_installed_libraries():
+    """Pillow switches to Raqm wherever libraqm is installed (most Linux systems), which moves glyphs; pinning the
+    basic engine is what lets Linux regenerate the pixels macOS rendered (checked end to end by `vtf reproduce` in CI)."""
+    from PIL import ImageFont
+
+    from vtf.util import font
+
+    assert font(14).layout_engine == ImageFont.Layout.BASIC
+    assert font(20, bold=True).layout_engine == ImageFont.Layout.BASIC

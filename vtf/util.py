@@ -58,12 +58,16 @@ def hamming(a: int, b: int) -> int:
 
 @cache
 def font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
-    """DejaVu ships with matplotlib, so rendering is identical on every machine with the same deps."""
+    """DejaVu ships with matplotlib, so every machine draws the same glyphs.
+
+    The layout engine is pinned to Pillow's basic one: where libraqm is installed (most Linux systems) Pillow would
+    otherwise switch to Raqm, which places glyphs differently, and the same seed would give different pixels.
+    """
     import matplotlib
 
     name = "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"
     path = Path(matplotlib.get_data_path()) / "fonts" / "ttf" / name
-    return ImageFont.truetype(str(path), size)
+    return ImageFont.truetype(str(path), size, layout_engine=ImageFont.Layout.BASIC)
 
 
 def write_jsonl(path: str | os.PathLike, rows) -> None:
