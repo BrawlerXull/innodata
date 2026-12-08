@@ -12,7 +12,7 @@
       <dl class="fields">
         <div class="field"><dt>Tasks issued</dt><dd>980<small>7 generators × 7 levels</small></dd></div>
         <div class="field"><dt>Answers re-derived from pixels</dt><dd>100%<small>980 of 980</small></dd></div>
-        <div class="field"><dt>Regenerated from seed, byte-identical</dt><dd>50/50<small>0 drift</small></dd></div>
+        <div class="field"><dt>Regenerated from seed, same pixels</dt><dd>50/50<small>0 drift · 50 byte-identical</small></dd></div>
         <div class="field"><dt>Candidates rejected at inspection</dt><dd>316<small>each with a logged reason</small></dd></div>
       </dl>
       <div class="actions">
@@ -39,7 +39,7 @@
 <section class="sec" id="procedure" aria-labelledby="proc-h"><div class="wrap">
   <div class="sec-head"><h2 id="proc-h">How each answer is made certain</h2>
   <p class="lede">The answer is never typed in. It falls out of the scene parameters, and a separate measurement of the finished image must agree. The values below are the specimen task's own.</p></div>
-  <ol class="chain"><li><h3>Seed</h3><p>A run seed and the task slot derive a stable 63-bit seed. Same seed, same task, on any machine.</p><span class=val>seed 7 → bar_chart-00042</span></li><li><h3>Parameters</h3><p>The seeded generator samples a scene. These parameters are the ground truth.</p><span class=val>{&quot;axis_min&quot;: 0, &quot;categories&quot;: [&quot;Leh&quot;, &quot;Agra&quot;, &quot;Bhuj&quot;, &quot;Goa&quot;, &quot;Puri&quot;, &quot;Munnar&quot;, &quot;Alwar&quot;, &quot;Tezpur&quot;, &quot;Gaya&quot;, &quot;Indore&quot;, &quot;Jai…</span></li><li><h3>Render</h3><p>The scene is drawn with bundled fonts and saved without metadata, so the PNG is byte-identical.</p><span class=val>sha256 cbd14e8eadb43e72…</span></li><li><h3>Measure</h3><p>A second, independent code path reads the answer back from the pixels alone.</p><span class=val>pixel-measured bar lengths -&gt; recomputed answer</span></li><li><h3>Accept</h3><p>The task is kept only if both answers agree and no careful reader could answer it differently.</p><span class=val>15.17 ≈ 15.14 → kept</span></li></ol>
+  <ol class="chain"><li><h3>Seed</h3><p>A run seed and the task slot derive a stable 63-bit seed. Same seed, same task, on any machine.</p><span class=val>seed 7 → bar_chart-00042</span></li><li><h3>Parameters</h3><p>The seeded generator samples a scene. These parameters are the ground truth.</p><span class=val>{&quot;axis_min&quot;: 0, &quot;categories&quot;: [&quot;Leh&quot;, &quot;Agra&quot;, &quot;Bhuj&quot;, &quot;Goa&quot;, &quot;Puri&quot;, &quot;Munnar&quot;, &quot;Alwar&quot;, &quot;Tezpur&quot;, &quot;Gaya&quot;, &quot;Indore&quot;, &quot;Jai…</span></li><li><h3>Render</h3><p>The scene is drawn with bundled fonts and saved without metadata, so the same seed gives the same pixels.</p><span class=val>sha256 cbd14e8eadb43e72…</span></li><li><h3>Measure</h3><p>A second, independent code path reads the answer back from the pixels alone.</p><span class=val>pixel-measured bar lengths -&gt; recomputed answer</span></li><li><h3>Accept</h3><p>The task is kept only if both answers agree and no careful reader could answer it differently.</p><span class=val>15.17 ≈ 15.14 → kept</span></li></ol>
 </div></section>
 
 <section class="sec" id="rejected" aria-labelledby="rej-h"><div class="wrap">

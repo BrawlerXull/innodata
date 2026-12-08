@@ -14,3 +14,7 @@ pyparsing==3.3.3
 python-dateutil==4.0.0
 pytest==9.2.0
 anthropic==2.15.0
+rich==15.0.0
+pygments==2.21.0
+markdown-it-py==4.3.0
+mdurl==0.1.2

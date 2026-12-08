@@ -1,0 +1,5 @@
+# Checked-in data is compared by hash: keep line endings as committed on every OS, never touch binaries.
+* text=auto eol=lf
+*.png binary
+*.pdf binary
+*.woff2 binary

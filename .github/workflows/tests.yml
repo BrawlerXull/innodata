@@ -25,17 +25,19 @@ jobs:
         with:
           node-version: "20"
       - name: Install (pinned versions of the reference run)
-        run: pip install -r requirements-lock.txt && pip install -e ".[dev]" ruff
+        run: pip install -r requirements-lock.txt && pip install -e ".[dev,tui]" ruff
       - name: Lint
         run: ruff check vtf tests scripts
-      - name: Tests (unit, guards, JS/Python grader parity)
+      - name: Tests (unit, guards, replay, terminal dashboard, JS/Python grader parity)
         run: pytest -q --ignore tests/test_playground.py
       - name: Quick end-to-end run (generate, validate, oracle + random, report)
         run: vtf demo --quick --out out/demo
-      - name: Re-verify the shipped sample from disk (pixels, hashes, byte-identical regeneration)
+      - name: Re-verify the shipped sample from disk (pixels, hashes, regeneration from the seed)
         run: |
           vtf validate --data samples --out out/samples-validation.json
           python -c "import json; v=json.load(open('out/samples-validation.json')); assert v['reverification_pass_rate']==1.0 and not v['determinism_failures'] and not v['image_hash_mismatches'], v"
+      - name: Terminal dashboard snapshot
+        run: vtf tui --data samples --once --tab run | tail -n 25
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -59,6 +61,51 @@ jobs:
         with:
           name: mutation
           path: out/
+
+  reproduce:
+    name: reproduce the published Claude scores with no key (Linux regenerates what macOS recorded)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-lock.txt && pip install -e .
+      - name: Regenerate all 980 tasks from the seed, replay every recorded reply, compare every verdict
+        run: vtf reproduce --data out/reproduce
+
+  portability:
+    name: tests on ${{ matrix.os }}, Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, python: "3.10" }
+          - { os: ubuntu-latest, python: "3.13" }
+          - { os: macos-latest, python: "3.12" }
+          - { os: windows-latest, python: "3.12" }
+    env:
+      PYTHONUTF8: "1"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install (latest compatible versions, not the lock file)
+        run: pip install -e ".[dev,tui]"
+      - run: pytest -q --ignore tests/test_playground.py
+      - run: vtf demo --quick --out out/demo
+      - name: Terminal dashboard snapshot (piped output; Windows consoles default to cp1252)
+        run: vtf tui --data samples --once --task wires-00195 --tab answers | tail -n 20
 
   playground:
     name: browser playground end to end (headless Chromium)
@@ -90,6 +137,8 @@ jobs:
           test -f out/demo/report/index.html
       - name: Re-verify the shipped sample inside the image
         run: docker run --rm vtf validate --data samples --out /tmp/v.json
+      - name: Terminal dashboard inside the image
+        run: docker run --rm vtf tui --data samples --once | tail -n 5
       - name: Publish to GitHub Container Registry
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |

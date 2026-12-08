@@ -2,11 +2,32 @@
 from __future__ import annotations
 
 import argparse
+import os
+from pathlib import Path
 
 from vtf.generators import REGISTRY
 
 
+def load_dotenv(path: str = ".env") -> list[str]:
+    """Read KEY=value lines from ./.env into the environment (see .env.example). Variables already set win."""
+    p = Path(path)
+    if not p.is_file():
+        return []
+    loaded = []
+    for line in p.read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.removeprefix("export ").split("=", 1)
+        k, v = k.strip(), v.strip().strip("'\"")
+        if k and v and k not in os.environ:
+            os.environ[k] = v
+            loaded.append(k)
+    return loaded
+
+
 def main(argv=None):
+    load_dotenv()
     ap = argparse.ArgumentParser(prog="vtf", description="Visual Task Factory: verified visual QA tasks for VLM evaluation")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
@@ -32,6 +53,9 @@ def main(argv=None):
     e.add_argument("--blind", action="store_true",
                    help="blind control: withhold the image, so the score shows what the question text alone gives away")
     e.add_argument("--max-calls", type=int, help="spending cap: at most this many new (uncached) model calls")
+    e.add_argument("--replay", metavar="DIR",
+                   help="no key, no model calls: grade the replies recorded in DIR (e.g. samples/replay); "
+                        "exits 2 if any task's image or prompt differs from the one the reply was recorded on")
     e.add_argument("--limit", type=int)
     e.add_argument("--workers", type=int, default=4)
     e.add_argument("--generators")
@@ -91,6 +115,22 @@ def main(argv=None):
     rs = sub.add_parser("rescore", help="re-grade stored model replies with the current grader (no model calls)")
     rs.add_argument("--data", required=True)
 
+    rp = sub.add_parser("reproduce", help="no key: regenerate the reference run and re-grade every recorded Claude reply")
+    rp.add_argument("--data", default="data/reproduce", help="dataset folder; generated from the reference config if missing")
+    rp.add_argument("--replay", default="samples/replay")
+    rp.add_argument("--expected", default="samples/results", help="published results to compare verdicts with")
+    rp.add_argument("--manifest", default="samples/manifest.json", help="reference config (n, seed, levels)")
+
+    tu = sub.add_parser("tui", help="terminal dashboard: browse tasks, images, every model's reply and its failure mode")
+    tu.add_argument("--data", default="samples")
+    tu.add_argument("--once", action="store_true", help="print one snapshot and exit (CI, pipes, Windows consoles)")
+    tu.add_argument("--task", help="start on this task id")
+    tu.add_argument("--tab", default="image", choices=["image", "answers", "evidence", "run"])
+    tu.add_argument("--wrong", action="store_true", help="start on the tasks some model got wrong")
+    tu.add_argument("--width", type=int)
+    tu.add_argument("--height", type=int)
+    tu.add_argument("--svg", help="save the snapshot as an SVG screenshot")
+
     dx = sub.add_parser("diagnose", help="attribute every wrong answer to a failure mode, by code")
     dx.add_argument("--data", required=True)
     dx.add_argument("--json", help="also write the breakdown to this file")
@@ -115,8 +155,8 @@ def main(argv=None):
         from vtf.models import make_model
         diffs = [int(x) for x in a.difficulties.split(",")] if a.difficulties else None
         qts = a.qtypes.split(",") if a.qtypes else None
-        model = make_model(a.model, a.model_id, a.effort, a.prompt_style, blind=a.blind)
-        run_eval(a.data, model, a.limit, a.workers, gens, diffs, qts, a.per_qtype, a.per_cell, a.max_calls)
+        model = make_model(a.model, a.model_id, a.effort, a.prompt_style, blind=a.blind, recorded=bool(a.replay))
+        run_eval(a.data, model, a.limit, a.workers, gens, diffs, qts, a.per_qtype, a.per_cell, a.max_calls, a.replay)
     elif a.cmd == "report":
         from vtf.report import build_report
         build_report(a.data)
@@ -148,6 +188,12 @@ def main(argv=None):
     elif a.cmd == "rescore":
         from vtf.evaluate import rescore
         rescore(a.data)
+    elif a.cmd == "reproduce":
+        from vtf.evaluate import reproduce
+        reproduce(a.data, a.replay, a.expected, a.manifest)
+    elif a.cmd == "tui":
+        from vtf.tui import tui
+        tui(a.data, a.once, a.task, a.tab, 1 if a.wrong else 0, a.width, a.height, a.svg)
     elif a.cmd == "diagnose":
         from vtf.diagnose import diagnose
         diagnose(a.data, a.json)
@@ -175,7 +221,7 @@ def run_demo(out: str, n: int, seed: int) -> dict:
         f"tasks generated          {v['tasks']}  ({v['rejected_candidates']} ambiguous or unverifiable candidates rejected)",
         f"re-verified from pixels  {v['tasks'] - len(v['reverification_failures'])}/{v['tasks']}",
         f"determinism              {v['determinism_checked'] - len(v['determinism_failures'])}/{v['determinism_checked']}"
-        " regenerated images byte-identical",
+        f" regenerated with identical pixels ({v.get('determinism_byte_identical', '?')} also byte-identical)",
         f"oracle / random          {acc['oracle']}  /  {acc['random']}",
         f"report                   {out}/report/index.html",
         f"time                     {time.time() - t0:.0f} s",

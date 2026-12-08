@@ -13,3 +13,8 @@ dist/
 .impeccable/questions/
 .taste-skill/
 demo/*.mp4
+
+# secrets (see .env.example)
+.env
+.env.*
+!.env.example

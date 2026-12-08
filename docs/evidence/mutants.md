@@ -1,8 +1,8 @@
 # Source mutation testing
 
-`python scripts/mutate.py` seeds 31 single-line defects, one at a time, into a temporary copy of the code and runs the tests that cover it. A mutant is **killed** when a test fails.
+`python scripts/mutate.py` seeds 34 single-line defects, one at a time, into a temporary copy of the code and runs the tests that cover it. A mutant is **killed** when a test fails.
 
-**Result: 31/31 killed.**
+**Result: 34/34 killed.**
 
 | id | file | defect | result |
 |---|---|---|---|
@@ -37,3 +37,6 @@
 | P3 | `vtf/factory.py` | duplicate images allowed into a dataset | killed |
 | P4 | `vtf/validate.py` | validator ignores an image that changed on disk | killed |
 | P5 | `vtf/models.py` | blind control leaks the image to the model | killed |
+| R1 | `vtf/evaluate.py` | replay ignores a changed image | killed |
+| R2 | `vtf/evaluate.py` | replay mode calls the model instead of the recorded replies | killed |
+| R3 | `vtf/validate.py` | determinism check calls changed pixels a compression difference | killed |

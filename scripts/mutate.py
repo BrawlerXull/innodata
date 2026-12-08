@@ -123,6 +123,13 @@ MUTANTS = [
     Mutant("P5", "vtf/models.py", "return self.inner.answer(None, prompt + BLIND_NOTE, task)",
            "return self.inner.answer(image_path, prompt + BLIND_NOTE, task)", "blind control leaks the image to the model",
            "blind_control"),
+    Mutant("R1", "vtf/evaluate.py", 'or pixel_sha256(data / t["image"])[:16] != recorded[t["id"]]["pixels"]]', "]",
+           "replay ignores a changed image", "replay"),
+    Mutant("R2", "vtf/evaluate.py", "if replay is not None:", "if False:",
+           "replay mode calls the model instead of the recorded replies", "replay"),
+    Mutant("R3", "vtf/validate.py", "(encoding_only if same else det_fail).append(t[\"id\"])",
+           "encoding_only.append(t[\"id\"])", "determinism check calls changed pixels a compression difference",
+           "determinism_tells"),
 ]
 
 
@@ -179,6 +186,9 @@ def main() -> int:
     for r in res:
         print(f"{r['id']:>4}  {r['status']:<9} {r['seconds']:>6}s  {r['what']}")
     print(f"\n{killed}/{len(res)} mutants killed ({rate:.0%}) in {time.time() - t0:.0f}s")
+    for f in (a.json, a.md):
+        if f:
+            Path(f).parent.mkdir(parents=True, exist_ok=True)
     if a.json:
         Path(a.json).write_text(json.dumps({"killed": killed, "total": len(res), "mutants": res}, indent=1))
     if a.md:

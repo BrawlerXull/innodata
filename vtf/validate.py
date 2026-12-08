@@ -9,7 +9,7 @@ from pathlib import Path
 
 from vtf.factory import make_task
 from vtf.generators import QA, REGISTRY
-from vtf.util import read_jsonl, sha256_file
+from vtf.util import pixel_sha256, read_jsonl, sha256_file
 
 
 def validate(data_dir: str, regen: int = 50, out: str | None = None) -> dict:
@@ -29,18 +29,22 @@ def validate(data_dir: str, regen: int = 50, out: str | None = None) -> dict:
         if gen.ambiguity(t["params"], t["render_meta"], qa) or not gen.verify(str(img), t["params"], t["render_meta"], qa).ok:
             reverify_fail.append(t["id"])
 
-    # 2) determinism: regenerate a sample of slots from (seed, slot) and compare bytes
+    # 2) determinism: regenerate a sample of slots from (seed, slot) and compare bytes; if the bytes differ, compare
+    #    the decoded pixels, since PNG compressors may pack identical pixels differently on another CPU
     rng = random.Random(0)
     sample = rng.sample(tasks, min(regen, len(tasks)))
-    det_fail = []
+    det_fail, encoding_only = [], []
     with tempfile.TemporaryDirectory() as tmp:
         for t in sample:
             gen = REGISTRY[t["generator"]]
             slot = int(t["id"].rsplit("-", 1)[1])
             # usage counters influence question choice, so we compare the *scene* (image bytes + params)
             r = make_task(gen, slot, t["difficulty"], t["seed"], Path(tmp), Counter(), Counter(), [])
-            if r is None or r["image_sha256"] != t["image_sha256"] or json.loads(json.dumps(r["params"])) != t["params"]:
+            if r is None or json.loads(json.dumps(r["params"])) != t["params"]:
                 det_fail.append(t["id"])
+            elif r["image_sha256"] != t["image_sha256"]:
+                same = pixel_sha256(Path(tmp) / Path(r["image"]).name) == pixel_sha256(data / t["image"])
+                (encoding_only if same else det_fail).append(t["id"])
 
     rejected = read_jsonl(data / "rejected.jsonl")
     report = {
@@ -50,6 +54,8 @@ def validate(data_dir: str, regen: int = 50, out: str | None = None) -> dict:
         "reverification_pass_rate": round(1 - len(reverify_fail) / max(1, len(tasks)), 4),
         "determinism_checked": len(sample),
         "determinism_failures": det_fail,
+        "determinism_byte_identical": len(sample) - len(det_fail) - len(encoding_only),
+        "determinism_png_encoding_only": encoding_only,
         "rejected_candidates": len(rejected),
         "rejected_by_stage": dict(Counter(r["stage"] for r in rejected)),
         "rejected_by_generator": dict(Counter(r["generator"] for r in rejected)),

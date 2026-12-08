@@ -94,6 +94,10 @@ def export_samples(data_dir: str, out_dir: str, per_cell: int = 2) -> Path:
             rows = [r for r in rows if r["id"] in keep]
         write_jsonl(out / "results" / f"{key}.jsonl", rows)
 
+    from vtf.evaluate import build_replay
+
+    build_replay(str(data), str(out / "replay"))  # every real reply on the full run, for keyless `vtf eval --replay`
+
     for name in ("manifest.json", "validation.json", "rejected.jsonl"):
         if (data / name).exists():
             shutil.copy2(data / name, out / name)
@@ -135,6 +139,7 @@ python -m vtf demo --out data/demo --n {manifest['config']['n']} --seed {manifes
 | `index.html`, `explore.html` | Results site: certificate-style summary and a task explorer with every model's answer (`assets/`, `data/tasks.json`); serve this folder as a static site (`vercel deploy samples`) |
 | `play.html` | Playground: run any vision model (Anthropic, OpenAI, Gemini, any OpenAI-compatible endpoint, or the no-key oracle and random baselines) on these tasks from the browser, graded by `assets/grade.js` (a port of `vtf/grading.py`, checked against it in CI) and compared with the reference models on the same tasks |
 | `public_tasks.jsonl` | The same tasks as a model sees them: question, answer type, choices and image, without the answer or scene parameters |
+| `replay/<model>.jsonl` | Every reply the Claude models gave on the **full run** (raw text, hashes of the prompt and of the image's pixels, latency, cost). `vtf eval --replay samples/replay` re-grades them on a freshly regenerated dataset with no key and no model call, and exits 2 if any image or prompt differs |
 | `failure_modes.json` | Every wrong answer in the full run with one cause assigned by code (`vtf diagnose`), plus the wire-crossing chance test |
 | `report/index.html` | HTML report for the **full run**: model results, accuracy by difficulty, validation evidence, variation metrics, failure galleries |
 | `tasks.jsonl` + `images/` | {len(sub)} tasks: {per_cell} per generator per level, every task all models answered, every task any model got wrong, and every image the report shows ({', '.join(f'{g} {n}' for g, n in sorted(by_gen.items()))}) |

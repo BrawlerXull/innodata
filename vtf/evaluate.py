@@ -20,7 +20,7 @@ def _cache_key(task: dict, prompt: str) -> str:
 def run_eval(data_dir: str, model: Model, limit: int | None = None, workers: int = 4,
              generators: list[str] | None = None, difficulties: list[int] | None = None,
              qtypes: list[str] | None = None, per_qtype: int | None = None,
-             per_cell: int | None = None, max_calls: int | None = None) -> dict:
+             per_cell: int | None = None, max_calls: int | None = None, replay: str | None = None) -> dict:
     data = Path(data_dir)
     tasks = read_jsonl(data / "tasks.jsonl")
     if generators:
@@ -42,11 +42,16 @@ def run_eval(data_dir: str, model: Model, limit: int | None = None, workers: int
     if limit:
         tasks = tasks[:limit]
     cache = data / "responses" / model.key
-    cache.mkdir(parents=True, exist_ok=True)
 
     def cache_file(task):
         prompt = build_prompt(task, model.prompt_style)
         return cache / f"{task['id']}_{_cache_key(task, prompt)}.json"
+
+    recorded = None
+    if replay is not None:  # keyless: answer only from recorded replies, never call the model
+        recorded, tasks = _check_replay(replay, model.key, tasks, model.prompt_style, data)
+    else:
+        cache.mkdir(parents=True, exist_ok=True)
 
     if max_calls is not None:  # spending cap: cached answers are free, new model calls are limited
         fresh = [t for t in tasks if not cache_file(t).exists()]
@@ -58,7 +63,11 @@ def run_eval(data_dir: str, model: Model, limit: int | None = None, workers: int
     def one(task):
         prompt = build_prompt(task, model.prompt_style)
         cf = cache_file(task)
-        if cf.exists():
+        if recorded is not None:
+            r = recorded[task["id"]]
+            rec = {"raw": r["raw"], "error": None, "latency_s": r.get("latency_s"),
+                   "meta": {"cost_usd": r.get("cost_usd"), "replayed": True}}
+        elif cf.exists():
             rec = json.loads(cf.read_text())
         else:
             t0 = time.time()
@@ -93,6 +102,132 @@ def run_eval(data_dir: str, model: Model, limit: int | None = None, workers: int
     merged.update({r["id"]: r for r in results})
     write_jsonl(out / f"{model.key}.jsonl", sorted(merged.values(), key=lambda r: r["id"]))
     return summarize(results, model.key)
+
+
+class ReplayMismatch(SystemExit):
+    """Raised (exit code 2) when a recorded reply does not belong to the task as it is now."""
+
+    def __init__(self, msg: str):
+        super().__init__(2)
+        self.msg = msg
+
+
+def _prompt_sha(task: dict, style: str) -> str:
+    return hashlib.sha256(build_prompt(task, style).encode()).hexdigest()[:16]
+
+
+def _check_replay(replay: str, key: str, tasks: list[dict], style: str, data: Path) -> tuple[dict, list[dict]]:
+    """Load <replay>/<key>.jsonl and check it fits these tasks exactly; fail closed otherwise.
+
+    Each recorded reply carries a hash of the prompt it answered and of the decoded pixels of the image it saw.
+    If one pixel of a regenerated image or one character of a prompt differs, nothing is replayed (exit code 2).
+    Pixels rather than file bytes, so the check holds on any OS: PNG compressors may pack the same pixels
+    differently on another CPU.
+    """
+    from vtf.util import pixel_sha256
+
+    path = Path(replay) / f"{key}.jsonl"
+    if not path.exists():
+        have = sorted(p.stem for p in Path(replay).glob("*.jsonl"))
+        _fail(f"no recorded replies for {key!r} in {replay}; recorded models: {', '.join(have) or 'none'}")
+    recorded = {r["id"]: r for r in read_jsonl(path)}
+    ids = {t["id"] for t in tasks}
+    missing = sorted(set(recorded) - ids)
+    tasks = [t for t in tasks if t["id"] in recorded]
+    bad = [t["id"] for t in tasks if _prompt_sha(t, style) != recorded[t["id"]]["prompt"]
+           or pixel_sha256(data / t["image"])[:16] != recorded[t["id"]]["pixels"]]
+    if bad:
+        _fail(f"{len(bad)} of {len(tasks)} tasks differ from the ones the replies were recorded on "
+              f"(image or prompt changed), e.g. {', '.join(bad[:5])}. Nothing was replayed.")
+    if not tasks:
+        _fail(f"none of the {len(recorded)} recorded tasks are in this dataset")
+    note = f"; {len(missing)} recorded tasks are not in this dataset (filtered or smaller run)" if missing else ""
+    print(f"  replay {key}: {len(tasks)} recorded replies match their tasks (same prompt, same pixels){note}")
+    return recorded, tasks
+
+
+def _fail(msg: str):
+    print(f"  replay failed: {msg}")
+    raise ReplayMismatch(msg)
+
+
+def build_replay(data_dir: str, out_dir: str, style: str = "direct") -> dict[str, int]:
+    """Write <out>/<model>.jsonl for every real model and blind control: id, prompt and pixel hashes, raw reply,
+    latency, cost. `key` is the on-disk cache key the reply was stored under, kept for cross-checking.
+
+    Small enough to ship (no tool traces), and enough for `vtf eval --replay` to reproduce every score
+    without a key or a model call.
+    """
+    data, out = Path(data_dir), Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    from vtf.util import pixel_sha256
+
+    tasks = {t["id"]: t for t in read_jsonl(data / "tasks.jsonl")}
+    pixels = {}
+    counts = {}
+    for f in sorted((data / "results").glob("*.jsonl")):
+        if f.stem in ("oracle", "random"):
+            continue
+        rows = []
+        for r in read_jsonl(f):
+            if r.get("error") is not None or r["id"] not in tasks:
+                continue
+            t = tasks[r["id"]]
+            if t["id"] not in pixels:
+                pixels[t["id"]] = pixel_sha256(data / t["image"])[:16]
+            rows.append({"id": r["id"], "key": _cache_key(t, build_prompt(t, style)), "prompt": _prompt_sha(t, style),
+                         "pixels": pixels[t["id"]],
+                         "raw": r["raw"], "latency_s": r.get("latency_s"),
+                         "cost_usd": (r.get("meta") or {}).get("cost_usd")})
+        write_jsonl(out / f"{f.stem}.jsonl", rows)
+        counts[f.stem] = len(rows)
+    return counts
+
+
+def reproduce(data_dir: str, replay: str, expected: str, manifest: str) -> dict:
+    """Regenerate the reference run (if needed), replay every recorded model on it, and compare each verdict with
+    the published one. Exit 2 if any image or prompt differs (nothing replayed), 1 if any verdict differs."""
+    import time
+
+    from vtf.models import Recorded
+
+    t0 = time.time()
+    data = Path(data_dir)
+    if not (data / "tasks.jsonl").exists():
+        from vtf.factory import generate
+
+        cfg = json.loads(Path(manifest).read_text())["config"]
+        print(f"  regenerating the reference run: n={cfg['n']} seed={cfg['seed']} levels={cfg['levels']} -> {data}")
+        generate(str(data), cfg["n"], cfg["seed"], cfg.get("generators"), quiet=True, levels=cfg["levels"])
+    keys = sorted(p.stem for p in Path(replay).glob("*.jsonl"))
+    if not keys:
+        _fail(f"no recorded replies in {replay}")
+    rows, ok = [], True
+    import contextlib
+    import io
+
+    for key in keys:
+        log = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(log):
+                s = run_eval(str(data), Recorded(key), workers=8, replay=replay)
+        finally:
+            print("\n".join(x for x in log.getvalue().splitlines() if "replay" in x))
+        mine = {r["id"]: r["correct"] for r in read_jsonl(data / "results" / f"{key}.jsonl")}
+        published = {r["id"]: r["correct"] for r in read_jsonl(Path(expected) / f"{key}.jsonl") if r.get("error") is None}
+        common = set(mine) & set(published)
+        diff = sorted(i for i in common if mine[i] != published[i])
+        ok &= not diff and bool(common)
+        rows.append((key, s["n"], s["accuracy"].split(" (")[0], f"{len(common) - len(diff)}/{len(common)}"))
+    w = max(len(r[0]) for r in rows)
+    lines = [f"{'model':<{w}}  {'replayed':>8}  {'accuracy [95% CI]':<18}  verdicts equal to published"] + \
+            [f"{k:<{w}}  {n:>8}  {acc:<18}  {same}" for k, n, acc, same in rows] + \
+            ["", f"no API key, no model call; {time.time() - t0:.0f} s; RESULT " + ("PASS" if ok else "FAIL")]
+    width = max(map(len, lines)) + 4
+    print("\n+" + "-" * width + "+\n" + "\n".join(f"|  {s:<{width - 2}}|" for s in lines) + "\n+" + "-" * width + "+")
+    if not ok:
+        raise SystemExit(1)
+    return {r[0]: r[1:] for r in rows}
 
 
 def summarize(results: list[dict], key: str) -> dict:

@@ -5,6 +5,8 @@
   "reverification_pass_rate": 1.0,
   "determinism_checked": 50,
   "determinism_failures": [],
+  "determinism_byte_identical": 50,
+  "determinism_png_encoding_only": [],
   "rejected_candidates": 316,
   "rejected_by_stage": {
     "sample": 39,

@@ -23,6 +23,7 @@ openai = ["openai"]
 gemini = ["google-genai"]
 dev = ["pytest>=8.0"]
 play = ["playwright"]  # end-to-end test of the browser playground
+tui = ["rich>=13"]  # vtf tui, the terminal dashboard
 
 [project.scripts]
 vtf = "vtf.cli:main"

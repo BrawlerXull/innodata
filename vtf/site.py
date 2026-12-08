@@ -219,7 +219,7 @@ def write_index(out: Path, models: list[dict], rows: dict, tasks: list[dict]) ->
         ("Seed", "A run seed and the task slot derive a stable 63-bit seed. Same seed, same task, on any machine.",
          f"seed {seed} → {sp['id'] if sp else ''}"),
         ("Parameters", "The seeded generator samples a scene. These parameters are the ground truth.", params),
-        ("Render", "The scene is drawn with bundled fonts and saved without metadata, so the PNG is byte-identical.",
+        ("Render", "The scene is drawn with bundled fonts and saved without metadata, so the same seed gives the same pixels.",
          f"sha256 {sp['image_sha256'][:16]}…" if sp else ""),
         ("Measure", "A second, independent code path reads the answer back from the pixels alone.",
          f"{(sp.get('verification') or {}).get('method', '')}" if sp else ""),
@@ -329,7 +329,7 @@ def write_index(out: Path, models: list[dict], rows: dict, tasks: list[dict]) ->
       <dl class="fields">
         <div class="field"><dt>Tasks issued</dt><dd>{n_tasks}<small>{len(gens)} generators × 7 levels</small></dd></div>
         <div class="field"><dt>Answers re-derived from pixels</dt><dd>{rate:.0%}<small>{round(rate * n_tasks)} of {n_tasks}</small></dd></div>
-        <div class="field"><dt>Regenerated from seed, byte-identical</dt><dd>{det_n - det_fail}/{det_n}<small>{det_fail} drift</small></dd></div>
+        <div class="field"><dt>Regenerated from seed, same pixels</dt><dd>{det_n - det_fail}/{det_n}<small>{det_fail} drift · {val.get('determinism_byte_identical', det_n - det_fail)} byte-identical</small></dd></div>
         <div class="field"><dt>Candidates rejected at inspection</dt><dd>{val.get('rejected_candidates', '–')}<small>each with a logged reason</small></dd></div>
       </dl>
       <div class="actions">

@@ -17,6 +17,19 @@ def derive_seed(*parts) -> int:
     return int.from_bytes(h[:8], "big") & ((1 << 63) - 1)
 
 
+def pixel_sha256(path: str | os.PathLike) -> str:
+    """SHA-256 of the decoded pixels (size + RGBA bytes), independent of how the PNG was compressed.
+
+    PNG compressors (zlib, zlib-ng) may pack the same pixels differently on different CPUs, so file hashes are
+    compared on one platform and pixel hashes across platforms.
+    """
+    from PIL import Image
+
+    with Image.open(path) as im:
+        rgba = im.convert("RGBA")
+        return hashlib.sha256(f"{rgba.size}".encode() + rgba.tobytes()).hexdigest()
+
+
 def sha256_file(path: str | os.PathLike) -> str:
     h = hashlib.sha256()
     with open(path, "rb") as f:

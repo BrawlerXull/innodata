@@ -252,11 +252,22 @@ class Blind(Model):
 MODELS = {m.name: m for m in (Oracle, RandomGuess, Claude, ClaudeCode, OpenAIChat, Gemini, Ollama)}
 
 
+class Recorded(Model):
+    """Stands in for a model during `vtf eval --replay`: same key, no SDK, no credentials, never called."""
+
+    def __init__(self, name: str, model_id=None, effort=None):
+        super().__init__(model_id, effort)
+        self.name = name
+
+    def answer(self, image_path, prompt, task):
+        raise RuntimeError("replay mode never calls a model")
+
+
 def make_model(name: str, model_id: str | None = None, effort: str | None = None,
-               prompt_style: str = "direct", blind: bool = False) -> Model:
+               prompt_style: str = "direct", blind: bool = False, recorded: bool = False) -> Model:
     if name not in MODELS:
         raise SystemExit(f"unknown model {name!r}; choose from {sorted(MODELS)}")
-    m = MODELS[name](model_id, effort)
+    m = Recorded(name, model_id, effort) if recorded else MODELS[name](model_id, effort)
     m.prompt_style = prompt_style
     if blind:
         m = Blind(m)

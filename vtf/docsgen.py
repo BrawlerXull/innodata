@@ -179,7 +179,8 @@ def validation_table(data: Path) -> str:
     rows = [
         ("Re-verification from pixels", f"**{round(v['reverification_pass_rate'] * n)}/{n} ({v['reverification_pass_rate']:.0%})**"),
         ("Determinism (slots regenerated from `seed`, `slot`)",
-         f"**{len(v['determinism_failures'])} failures** in {v['determinism_checked']}, byte-identical PNGs"),
+         f"**{len(v['determinism_failures'])} failures** in {v['determinism_checked']}: identical pixels, "
+         f"{v.get('determinism_byte_identical', v['determinism_checked'] - len(v['determinism_failures']))} also byte-identical"),
         ("Rejected candidates", f"{rej}, {rej / (n + rej):.0%} of all candidates ({stages})"),
         ("Unique images", f"{len({t['image_sha256'] for t in tasks})} / {n}"
          + (f", near-duplicate rate (dHash ≤ 3 bits) {var['near_duplicate_rate']:.2%}" if var else "")),
