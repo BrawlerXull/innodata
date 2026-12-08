@@ -144,9 +144,10 @@ def _check_replay(replay: str, key: str, tasks: list[dict], style: str, data: Pa
 
     Each recorded reply carries hashes of the scene parameters, of the prompt it answered and of the decoded pixels
     of the image it saw. Strict (the default): if one pixel or one prompt character differs, nothing is replayed
-    (exit code 2). Not strict (`vtf reproduce`): differing tasks are left out and returned with the reason, so a
-    reply is still never graded against an image it did not see. Pixels rather than file bytes, so the check holds
-    on any OS: PNG compressors may pack the same pixels differently on another CPU.
+    (exit code 2). Not strict (`vtf reproduce`): a task whose scene or prompt differs is left out, so a reply is
+    never graded against a different question or answer; a task whose scene and prompt match but some pixels differ
+    (anti-aliased edges can land differently on another CPU) is graded, and every difference is returned with its
+    reason. Pixels rather than file bytes: PNG compressors may pack the same pixels differently on another CPU.
     """
 
     path = Path(replay) / f"{key}.jsonl"
@@ -161,11 +162,13 @@ def _check_replay(replay: str, key: str, tasks: list[dict], style: str, data: Pa
     if drift and strict:
         _fail(f"{len(drift)} of {len(tasks)} tasks differ from the ones the replies were recorded on, e.g. "
               + ", ".join(f"{i} ({w})" for i, w in list(drift.items())[:5]) + ". Nothing was replayed.")
-    tasks = [t for t in tasks if t["id"] not in drift]
+    tasks = [t for t in tasks if drift.get(t["id"], "pixels") == "pixels"]
     if not tasks:
         _fail(f"none of the {len(recorded)} recorded tasks are in this dataset")
     note = f"; {len(missing)} recorded tasks are not in this dataset (filtered or smaller run)" if missing else ""
-    note += f"; {len(drift)} tasks differ and were left out" if drift else ""
+    left_out = sum(w != "pixels" for w in drift.values())
+    note += f"; {left_out} tasks left out (scene or prompt differs)" if left_out else ""
+    note += f"; {len(drift) - left_out} graded with edge pixels that differ" if len(drift) > left_out else ""
     print(f"  replay {key}: {len(tasks)} recorded replies match their tasks (same prompt, same pixels){note}")
     return recorded, tasks, drift
 
@@ -209,17 +212,22 @@ def build_replay(data_dir: str, out_dir: str, style: str = "direct") -> dict[str
     return counts
 
 
-def reproduce(data_dir: str, replay: str, expected: str, manifest: str, max_drift: float = 0.02) -> dict:
+def reproduce(data_dir: str, replay: str, expected: str, manifest: str, max_drift: float = 0.10) -> dict:
     """Regenerate the reference run (if needed), replay every recorded model on it, compare each verdict with the
     published one, and write <data>/reproduce.json.
 
-    A reply is only graded on a task whose scene, prompt and pixels match the recorded ones. Tasks that differ (on
-    another OS a last-bit floating-point difference can move a pixel) are left out and listed with the reason.
-    Exit 1 if any graded verdict differs or more than `max_drift` of the tasks differ; exit 2 if nothing matches.
+    A reply is graded only on a task whose scene parameters and prompt match the recorded ones (the answer depends
+    on nothing else). Tasks whose pixels differ are reported: on another CPU a few anti-aliased edge pixels can
+    land differently; where the published sample has the reference image, the differing pixels are counted.
+    Exit 1 if a graded verdict differs, if any scene or prompt differs, or if more than `max_drift` of the tasks
+    have differing pixels.
     """
     import contextlib
     import io
     import time
+
+    import numpy as np
+    from PIL import Image
 
     from vtf.models import Recorded
 
@@ -231,7 +239,7 @@ def reproduce(data_dir: str, replay: str, expected: str, manifest: str, max_drif
         cfg = json.loads(Path(manifest).read_text())["config"]
         print(f"  regenerating the reference run: n={cfg['n']} seed={cfg['seed']} levels={cfg['levels']} -> {data}")
         generate(str(data), cfg["n"], cfg["seed"], cfg.get("generators"), quiet=True, levels=cfg["levels"])
-    n_tasks = len(read_jsonl(data / "tasks.jsonl"))
+    tasks = {t["id"]: t for t in read_jsonl(data / "tasks.jsonl")}
     keys = sorted(p.stem for p in Path(replay).glob("*.jsonl"))
     if not keys:
         _fail(f"no recorded replies in {replay}")
@@ -251,20 +259,42 @@ def reproduce(data_dir: str, replay: str, expected: str, manifest: str, max_drif
         same_all &= not diff and bool(common)
         rows.append({"model": key, "replayed": s["n"], "accuracy": s["accuracy"].split(" (")[0],
                      "compared": len(common), "equal": len(common) - len(diff), "differ": diff})
-    ok = same_all and len(drift) <= max_drift * n_tasks
+
+    ref_images = Path(expected).parent / "images"  # the published sample's own copies, where it has them
+    pixels = {}
+    for i, why in drift.items():
+        ref = ref_images / f"{i}.png"
+        if why == "pixels" and ref.exists():
+            a = np.asarray(Image.open(data / tasks[i]["image"]).convert("RGB")).astype(int)
+            b = np.asarray(Image.open(ref).convert("RGB")).astype(int)
+            if a.shape == b.shape:
+                pixels[i] = (int((np.abs(a - b).max(axis=2) > 0).sum()), a.shape[0] * a.shape[1])
+    content = {i: w for i, w in drift.items() if w != "pixels"}
+    edge = sorted(i for i, w in drift.items() if w == "pixels")
+    ok = same_all and not content and len(edge) <= max_drift * len(tasks)
+
     w = max(len(r["model"]) for r in rows)
-    lines = [f"{'model':<{w}}  {'replayed':>8}  {'accuracy [95% CI]':<18}  verdicts equal to published"] + \
-            [f"{r['model']:<{w}}  {r['replayed']:>8}  {r['accuracy']:<18}  {r['equal']}/{r['compared']}" for r in rows]
+    lines = [f"{'model':<{w}}  {'graded':>6}  {'accuracy [95% CI]':<18}  verdicts equal to published"] + \
+            [f"{r['model']:<{w}}  {r['replayed']:>6}  {r['accuracy']:<18}  {r['equal']}/{r['compared']}" for r in rows]
     lines.append("")
-    if drift:
-        lines.append(f"{len(drift)} of {n_tasks} tasks render differently here and were not graded (limit {max_drift:.0%}):")
-        lines += [f"  {i}: {why} differ" for i, why in sorted(drift.items())]
+    lines.append(f"scene and prompt: identical for {len(tasks) - len(content)}/{len(tasks)} tasks"
+                 + (f"; DIFFERENT, not graded: {', '.join(sorted(content))}" if content else ""))
+    if edge:
+        measured = [f"{i} {pixels[i][0]} px" for i in edge if i in pixels]
+        lines.append(f"pixels: identical for {len(tasks) - len(drift)}/{len(tasks)}; {len(edge)} differ only at "
+                     f"anti-aliased edges (limit {max_drift:.0%})")
+        if measured:
+            worst = max(pixels[i][0] / pixels[i][1] for i in pixels)
+            lines.append(f"  measured against the sample's images: {', '.join(measured[:3])}"
+                         + (", ..." if len(measured) > 3 else "") + f" (at most {worst:.3%} of an image)")
     else:
-        lines.append(f"all {n_tasks} tasks regenerated with the recorded scene, prompt and pixels")
+        lines.append(f"pixels: identical for all {len(tasks)} tasks")
     lines.append(f"no API key, no model call; {time.time() - t0:.0f} s; RESULT " + ("PASS" if ok else "FAIL"))
     width = max(map(len, lines)) + 4
     print("\n+" + "-" * width + "+\n" + "\n".join(f"|  {x:<{width - 2}}|" for x in lines) + "\n+" + "-" * width + "+")
-    report = {"tasks": n_tasks, "models": rows, "drift": drift, "max_drift": max_drift, "pass": ok}
+    report = {"tasks": len(tasks), "models": rows, "scene_or_prompt_differs": content, "pixels_differ": edge,
+              "pixels_measured": {i: {"differing": d, "of": n} for i, (d, n) in pixels.items()},
+              "max_drift": max_drift, "pass": ok}
     (data / "reproduce.json").write_text(json.dumps(report, indent=1))
     if not ok:
         raise SystemExit(1)

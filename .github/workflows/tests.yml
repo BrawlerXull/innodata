@@ -78,7 +78,7 @@ jobs:
         if: always()
         run: |
           mkdir -p out/drift
-          python -c "import json,shutil; r=json.load(open('out/reproduce/reproduce.json')); [shutil.copy(f'out/reproduce/images/{i}.png', 'out/drift/') for i in r['drift']]" || true
+          python -c "import json,shutil; r=json.load(open('out/reproduce/reproduce.json')); [shutil.copy(f'out/reproduce/images/{i}.png', 'out/drift/') for i in r['pixels_differ']]" || true
           cp out/reproduce/reproduce.json out/drift/ || true
       - uses: actions/upload-artifact@v4
         if: always()

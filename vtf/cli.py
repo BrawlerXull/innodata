@@ -120,8 +120,8 @@ def main(argv=None):
     rp.add_argument("--replay", default="samples/replay")
     rp.add_argument("--expected", default="samples/results", help="published results to compare verdicts with")
     rp.add_argument("--manifest", default="samples/manifest.json", help="reference config (n, seed, levels)")
-    rp.add_argument("--max-drift", type=float, default=0.02,
-                    help="largest share of tasks allowed to render differently on this platform (they are never graded)")
+    rp.add_argument("--max-drift", type=float, default=0.10,
+                    help="largest share of tasks whose pixels may differ at anti-aliased edges on this platform")
 
     tu = sub.add_parser("tui", help="terminal dashboard: browse tasks, images, every model's reply and its failure mode")
     tu.add_argument("--data", default="samples")

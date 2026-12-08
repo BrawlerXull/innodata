@@ -6,8 +6,8 @@
 
 [![tests](https://github.com/BrawlerXull/innodata/actions/workflows/tests.yml/badge.svg)](https://github.com/BrawlerXull/innodata/actions/workflows/tests.yml)
 ![python](https://img.shields.io/badge/python-3.10%2B-1b2f6b)
-![tests](https://img.shields.io/badge/tests-107%20passing-1b2f6b)
-![mutants](https://img.shields.io/badge/mutants%20killed-34%2F34-1b2f6b)
+![tests](https://img.shields.io/badge/tests-109%20passing-1b2f6b)
+![mutants](https://img.shields.io/badge/mutants%20killed-35%2F35-1b2f6b)
 ![labels](https://img.shields.io/badge/labels%20re--verified-980%2F980-1b2f6b)
 ![licence](https://img.shields.io/badge/licence-MIT%20%2B%20CC%20BY%204.0-5b6678)
 [![docker](https://img.shields.io/badge/docker-ghcr.io%2Fbrawlerxull%2Finnodata-0d1117?logo=docker)](https://github.com/BrawlerXull/innodata/pkgs/container/innodata)
@@ -38,12 +38,12 @@ clutter it starts to fail, using fresh tasks whose answers are provably correct.
 |---|---|---|
 | Skip installing anything | **[Open in Codespaces](https://codespaces.new/BrawlerXull/innodata?quickstart=1)**: everything below is ready in the terminal | ~2 min to start |
 | See it work end to end, no API key | `pip install -e ".[dev,tui]" && vtf demo --quick` → generate, validate, baselines, report, then a **PASS** summary | ~16 s |
-| Check our Claude numbers, no API key | `vtf reproduce` → regenerates all 980 tasks from the seed, re-grades all **4,192** recorded Claude replies on them, and every verdict equals the published one. Fails closed if one pixel differs | ~2 min |
+| Check our Claude numbers, no API key | `vtf reproduce` → regenerates all 980 tasks from the seed, re-grades all **4,192** recorded Claude replies on them, and every verdict equals the published one. A reply is graded only where the scene and prompt match exactly | ~2 min |
 | Browse every task and every answer | `vtf tui --data samples` → terminal dashboard: the image, each model's reply, its failure mode, the evidence ([screenshot](#terminal-dashboard)) | – |
 | See the results without installing anything | open the **[live results](https://visual-task-factory.vercel.app)**, or [`samples/report/index.html`](samples/report/index.html) | – |
 | Try a model of your own | the **[playground](https://visual-task-factory.vercel.app/play.html)**: pick Oracle (no key), or paste an Anthropic, OpenAI, Gemini or local-endpoint key; graded and compared with Claude on the same tasks | 1 min |
 | Check the shipped sample is valid | `vtf validate --data samples --out /tmp/v.json` → **317/317** re-verified from pixels, **50/50** regenerated with identical pixels | ~20 s |
-| Check the tests catch real bugs | `python scripts/mutate.py` → **34/34** seeded defects killed | ~30 s |
+| Check the tests catch real bugs | `python scripts/mutate.py` → **35/35** seeded defects killed | ~30 s |
 | Run it in a clean box | `docker run --rm -v "$PWD/out:/app/data" ghcr.io/brawlerxull/innodata` → `out/demo/report/index.html` | ~20 s after the pull |
 | Read why it is built this way | [docs/TECHNICAL.md](docs/TECHNICAL.md), and [docs/JUDGING.md](docs/JUDGING.md) for evidence per criterion | – |
 
@@ -176,15 +176,17 @@ Candidates are rejected, with the reason logged to `rejected.jsonl`, when a care
 | Check | Result | Evidence |
 |---|---|---|
 | Pixel re-verification | **980/980** tasks re-derived from the image by a second code path | [`samples/validation.json`](samples/validation.json) |
-| Determinism | **0 failures**: regenerated images byte-identical (pinned in [`requirements-lock.txt`](requirements-lock.txt)) | `vtf validate` |
-| Shipped sample, re-checked from disk | **317/317** re-verified, **50/50** byte-identical, on every CI run | `vtf validate --data samples` |
+| Determinism, same machine | **0 failures**: regenerated images byte-identical, in every CI run on Linux, macOS and Windows (versions pinned in [`requirements-lock.txt`](requirements-lock.txt)) | `vtf validate` |
+| Determinism, across machines | Linux regenerating the macOS run: scenes, questions and answers identical for **980/980**; pixels identical for 946, the rest differ only at anti-aliased edges (at most 36 pixels, 0.013% of an image) | [`docs/evidence/cross-platform.md`](docs/evidence/cross-platform.md) |
+| Published scores, re-graded with no key | all 4,192 recorded Claude replies re-graded on a dataset regenerated from the seed; every published verdict equal, on macOS and in Linux CI | `vtf reproduce` |
+| Shipped sample, re-checked from disk | **317/317** re-verified, **50/50** regenerated with identical pixels, on every CI run | `vtf validate --data samples` |
 | Rejected candidates | 316 (24%), each with a stage and reason | [`samples/rejected.jsonl`](samples/rejected.jsonl) |
 | Harness sanity | oracle **100%**, random guesser **15%**, blind controls **12%** | [Leaderboard](#leaderboard-reference-run-980-tasks--7-generators--7-levels--20-seed-7) |
-| Test suite | **94 tests** | [`docs/evidence/pytest.txt`](docs/evidence/pytest.txt) |
-| Source mutation testing | **31/31** seeded defects in verifiers, filters, grader, statistics and pipeline killed; CI fails if one survives | [`docs/evidence/mutants.md`](docs/evidence/mutants.md) |
+| Test suite | **109 tests** | [`docs/evidence/pytest.txt`](docs/evidence/pytest.txt) |
+| Source mutation testing | **35/35** seeded defects in verifiers, filters, grader, statistics, pipeline and replay killed; CI fails if one survives | [`docs/evidence/mutants.md`](docs/evidence/mutants.md) |
 | Data mutation testing | wrong labels caught **99.7%**; a stubbed verifier catches 0% | [`docs/evidence/mutation.txt`](docs/evidence/mutation.txt) |
 | Browser grader parity | the playground's JS grader agrees with the Python grader on every stored reply | `tests/test_grade_parity.py` |
-| CI | lint, tests, quick run, sample re-validation, mutation testing, playground in headless Chromium, Docker build + run + publish | [Actions](https://github.com/BrawlerXull/innodata/actions/workflows/tests.yml) |
+| CI | lint, tests, quick run, sample re-validation, mutation testing, keyless reproduction on Linux, tests on Linux (Python 3.10–3.13), macOS and Windows, playground in headless Chromium, Docker build + run + publish | [Actions](https://github.com/BrawlerXull/innodata/actions/workflows/tests.yml) |
 
 <details>
 <summary><b>Full validation table for the reference run</b></summary>
@@ -484,7 +486,7 @@ docker run --rm --entrypoint pytest ghcr.io/brawlerxull/innodata -q             
 docker build -t vtf . && docker run --rm -v "$PWD/out:/app/data" vtf                      # build from source
 ```
 
-The image pins the exact library versions of the reference run, so regenerated images are byte-identical to `samples/`.
+The image pins the exact library versions of the reference run. Scenes, questions and answers regenerate identically on any machine; a few anti-aliased edge pixels can differ between CPUs ([cross-platform evidence](docs/evidence/cross-platform.md)).
 
 ### Terminal dashboard
 
@@ -506,7 +508,7 @@ and `d` filter by generator and level, `1`–`4` switch views, `?` lists the key
 | Command | Network | API key | If it is missing |
 |---|---|---|---|
 | `demo`, `generate`, `validate`, `report`, `diagnose`, `rescore`, `tui`, `docs`, `export`, `audit` | no | no | – |
-| `reproduce`, `eval --replay samples/replay` | no | no | exits 2 if an image or prompt differs from the recorded one; nothing is graded |
+| `reproduce`, `eval --replay samples/replay` | no | no | a reply is never graded on a task whose scene or prompt differs; `eval --replay` also refuses any pixel difference (exit 2) |
 | `eval --model oracle` / `random` | no | no | – |
 | `eval --model claude-code` | yes | no (your Claude Code login) | the call is recorded as an error and left out of accuracy |
 | `eval --model claude` / `openai` / `gemini` | yes | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` (+ `OPENAI_BASE_URL` for any compatible server) / `GEMINI_API_KEY` | the SDK refuses before any task runs |
@@ -579,14 +581,15 @@ intervals. A blind switch withholds the image, and results download as JSONL. Lo
 | [`vtf/`](vtf/) | the factory (`factory.py`, `generators/`), validation, model adapters and blind control (`models.py`), evaluation and replay (`evaluate.py`), grader, statistics, `diagnose.py`, sweeps, report, site and playground, terminal dashboard (`tui.py`) |
 | [`samples/`](samples/) | the results site and playground (served at the live URL), 317 sample tasks with images, `public_tasks.jsonl`, every model reply (and `replay/`, every reply on the full run for `vtf reproduce`), full-run `validation.json`, `manifest.json`, `rejected.jsonl`, `failure_modes.json`, sweeps |
 | [`docs/`](docs/) | [TECHNICAL.md](docs/TECHNICAL.md) (design, assumptions, limits, reused components), [JUDGING.md](docs/JUDGING.md), [DATASET.md](docs/DATASET.md), [DEMO.md](docs/DEMO.md), [evidence/](docs/evidence/), the solution deck |
-| [`tests/`](tests/) | 107 tests: determinism, pixel re-verification, every guard, grader cases, statistics, keyless replay, the terminal dashboard in a real pseudo-terminal, JS/Python grader parity, playground end to end |
+| [`tests/`](tests/) | 109 tests: determinism, pixel re-verification, every guard, grader cases, statistics, keyless replay, the terminal dashboard in a real pseudo-terminal, JS/Python grader parity, playground end to end |
 | [`scripts/`](scripts/) | `mutate.py` (source mutation testing), `mutation_report.py` (data mutation testing) |
 | [`demo/`](demo/) | the scripts that recorded the demo videos |
 
 ## Engineering notes
 
 - **Deterministic:** each slot's seed is `sha256(seed, generator, slot, attempt)`; fonts come from matplotlib's bundled
-  DejaVu and PNGs are saved without timestamps, so the same seed gives the same bytes on the pinned versions.
+  DejaVu, text uses Pillow's basic layout engine wherever it runs, and PNGs are saved without timestamps: the same seed
+  gives the same bytes on one machine, and the same scenes, questions and answers on any machine.
 - **Grading is rule-based:** integer, numeric with tolerance, boolean, enum (whole-word match against the known choices,
   hedged answers rejected) and time (12-hour, circular tolerance). No LLM judge.
 - **Bias controls:** question types are picked least-used-first, and boolean answers are balanced per generator (the blind

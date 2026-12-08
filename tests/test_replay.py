@@ -146,20 +146,31 @@ def test_text_layout_does_not_depend_on_installed_libraries(monkeypatch):
         font.cache_clear()
 
 
-def test_reproduce_leaves_out_tasks_that_render_differently_and_says_why(recorded, tmp_path):
+def test_reproduce_grades_edge_pixel_drift_but_never_a_different_scene(recorded, tmp_path):
     from vtf.evaluate import reproduce
 
     d, _ = recorded
     c = _fresh_copy(d, tmp_path / "c")
-    t = read_jsonl(c / "tasks.jsonl")[4]
+    tasks = read_jsonl(c / "tasks.jsonl")
+    t = tasks[4]
     im = Image.open(c / t["image"]).convert("RGB")
     im.putpixel((3, 3), (1, 2, 3) if im.getpixel((3, 3)) != (1, 2, 3) else (4, 5, 6))
     im.save(c / t["image"])
     rep = reproduce(str(c), str(d / "replay"), str(d / "results"), "unused", max_drift=0.1)
-    assert rep["pass"] and rep["drift"] == {t["id"]: "pixels"}
-    assert rep["models"][0]["replayed"] == 13 and rep["models"][0]["equal"] == 13
-    assert t["id"] not in {r["id"] for r in read_jsonl(c / "results" / "claude-code-haiku.jsonl")}  # never graded
-    assert json.loads((c / "reproduce.json").read_text())["drift"] == {t["id"]: "pixels"}
-    with pytest.raises(SystemExit) as e:  # more drift than allowed fails the run
+    assert rep["pass"] and rep["pixels_differ"] == [t["id"]] and not rep["scene_or_prompt_differs"]
+    assert rep["models"][0]["replayed"] == 14 and rep["models"][0]["equal"] == 14  # same scene: same answer key
+    assert json.loads((c / "reproduce.json").read_text())["pixels_differ"] == [t["id"]]
+    with pytest.raises(SystemExit) as e:  # more pixel drift than allowed fails the run
         reproduce(str(c), str(d / "replay"), str(d / "results"), "unused", max_drift=0.0)
     assert e.value.code == 1
+
+    c2 = _fresh_copy(d, tmp_path / "c2")  # a different scene is never graded, and fails the run
+    tasks = read_jsonl(c2 / "tasks.jsonl")
+    other = tasks[5]
+    other["params"] = {**other["params"], "tampered": True}
+    write_jsonl(c2 / "tasks.jsonl", tasks)
+    with pytest.raises(SystemExit):
+        reproduce(str(c2), str(d / "replay"), str(d / "results"), "unused", max_drift=0.1)
+    rep = json.loads((c2 / "reproduce.json").read_text())
+    assert rep["scene_or_prompt_differs"] == {other["id"]: "scene"}
+    assert other["id"] not in {r["id"] for r in read_jsonl(c2 / "results" / "claude-code-haiku.jsonl")}

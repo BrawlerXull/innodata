@@ -33,7 +33,7 @@ of the reference run in the same format. Every file is plain JSON or JSON Lines 
 
 | Field | Meaning |
 |---|---|
-| `id` | `<generator>-<slot>`; the slot number and `seed` regenerate the scene byte for byte |
+| `id` | `<generator>-<slot>`; the slot number and `seed` regenerate the same scene, question and answer on any machine |
 | `difficulty` | level 1–7; each generator's knobs scale with it |
 | `qtype`, `question` | question type and its wording |
 | `answer`, `answer_type` | the ground truth, computed from `params`. Types: `int`, `float`, `bool`, `enum` (one of `choices`), `time` (12-hour `H:MM`) |
@@ -65,15 +65,16 @@ same format: `oracle`, `random`, and `<model>-blind` (the same model with the im
 ## Recorded replies (`samples/replay/<model>.jsonl`)
 
 ```json
-{"id": "wires-00195", "prompt": "82a313d34c1d2f48", "pixels": "449a2afc160ad2b2", "key": "85a87337ebf1",
- "raw": "{\"answer\": \"H\"}", "latency_s": 11.434, "cost_usd": 0.00304}
+{"id": "wires-00195", "scene": "06116ecc387976e1", "prompt": "82a313d34c1d2f48", "pixels": "449a2afc160ad2b2",
+ "key": "85a87337ebf1", "raw": "{\"answer\": \"H\"}", "latency_s": 11.434, "cost_usd": 0.00304}
 ```
 
 Every reply a Claude model gave on the full reference run, without tool traces (760 KB for 4,192 replies). `prompt` is
-a hash of the exact prompt and `pixels` a hash of the decoded image pixels (size + RGBA), so it does not depend on how a
-PNG compressor packed them; `key` is the on-disk cache key the reply was stored under. `vtf eval --replay` and
-`vtf reproduce` grade these replies on a regenerated dataset only after checking both hashes for every task; one
-differing pixel or prompt character stops the run with exit code 2 and nothing graded.
+a hash of the exact prompt, `scene` of the scene parameters (and so of the answer), and `pixels` of the decoded image
+pixels (size + RGBA), which does not depend on how a PNG compressor packed them; `key` is the on-disk cache key the
+reply was stored under. `vtf eval --replay` refuses any difference (exit code 2, nothing graded). `vtf reproduce` never
+grades a reply on a task whose scene or prompt differs, and lists tasks whose pixels differ at anti-aliased edges on
+another CPU ([cross-platform evidence](evidence/cross-platform.md)).
 
 ## Rejected candidate (`rejected.jsonl`)
 
