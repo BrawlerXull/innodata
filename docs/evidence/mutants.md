@@ -1,8 +1,8 @@
 # Source mutation testing
 
-`python scripts/mutate.py` seeds 34 single-line defects, one at a time, into a temporary copy of the code and runs the tests that cover it. A mutant is **killed** when a test fails.
+`python scripts/mutate.py` seeds 35 single-line defects, one at a time, into a temporary copy of the code and runs the tests that cover it. A mutant is **killed** when a test fails.
 
-**Result: 34/34 killed.**
+**Result: 35/35 killed.**
 
 | id | file | defect | result |
 |---|---|---|---|
@@ -40,3 +40,4 @@
 | R1 | `vtf/evaluate.py` | replay ignores a changed image | killed |
 | R2 | `vtf/evaluate.py` | replay mode calls the model instead of the recorded replies | killed |
 | R3 | `vtf/validate.py` | determinism check calls changed pixels a compression difference | killed |
+| R4 | `vtf/util.py` | text layout depends on whether libraqm is installed | killed |

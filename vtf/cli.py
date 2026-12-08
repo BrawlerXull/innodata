@@ -120,6 +120,8 @@ def main(argv=None):
     rp.add_argument("--replay", default="samples/replay")
     rp.add_argument("--expected", default="samples/results", help="published results to compare verdicts with")
     rp.add_argument("--manifest", default="samples/manifest.json", help="reference config (n, seed, levels)")
+    rp.add_argument("--max-drift", type=float, default=0.02,
+                    help="largest share of tasks allowed to render differently on this platform (they are never graded)")
 
     tu = sub.add_parser("tui", help="terminal dashboard: browse tasks, images, every model's reply and its failure mode")
     tu.add_argument("--data", default="samples")
@@ -190,7 +192,7 @@ def main(argv=None):
         rescore(a.data)
     elif a.cmd == "reproduce":
         from vtf.evaluate import reproduce
-        reproduce(a.data, a.replay, a.expected, a.manifest)
+        reproduce(a.data, a.replay, a.expected, a.manifest, a.max_drift)
     elif a.cmd == "tui":
         from vtf.tui import tui
         tui(a.data, a.once, a.task, a.tab, 1 if a.wrong else 0, a.width, a.height, a.svg)

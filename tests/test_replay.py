@@ -129,12 +129,37 @@ def test_dotenv_fills_missing_variables_only(tmp_path, monkeypatch):
     monkeypatch.delenv("VTF_TEST_B")
 
 
-def test_text_layout_does_not_depend_on_installed_libraries():
+def test_text_layout_does_not_depend_on_installed_libraries(monkeypatch):
     """Pillow switches to Raqm wherever libraqm is installed (most Linux systems), which moves glyphs; pinning the
-    basic engine is what lets Linux regenerate the pixels macOS rendered (checked end to end by `vtf reproduce` in CI)."""
+    basic engine is what lets Linux regenerate the pixels macOS rendered (checked end to end by `vtf reproduce` in CI).
+    Simulate a machine with Raqm, so the test means the same everywhere."""
     from PIL import ImageFont
 
     from vtf.util import font
 
-    assert font(14).layout_engine == ImageFont.Layout.BASIC
-    assert font(20, bold=True).layout_engine == ImageFont.Layout.BASIC
+    monkeypatch.setattr(ImageFont.core, "HAVE_RAQM", True, raising=False)
+    font.cache_clear()
+    try:
+        assert font(14).layout_engine == ImageFont.Layout.BASIC
+        assert font(20, bold=True).layout_engine == ImageFont.Layout.BASIC
+    finally:
+        font.cache_clear()
+
+
+def test_reproduce_leaves_out_tasks_that_render_differently_and_says_why(recorded, tmp_path):
+    from vtf.evaluate import reproduce
+
+    d, _ = recorded
+    c = _fresh_copy(d, tmp_path / "c")
+    t = read_jsonl(c / "tasks.jsonl")[4]
+    im = Image.open(c / t["image"]).convert("RGB")
+    im.putpixel((3, 3), (1, 2, 3) if im.getpixel((3, 3)) != (1, 2, 3) else (4, 5, 6))
+    im.save(c / t["image"])
+    rep = reproduce(str(c), str(d / "replay"), str(d / "results"), "unused", max_drift=0.1)
+    assert rep["pass"] and rep["drift"] == {t["id"]: "pixels"}
+    assert rep["models"][0]["replayed"] == 13 and rep["models"][0]["equal"] == 13
+    assert t["id"] not in {r["id"] for r in read_jsonl(c / "results" / "claude-code-haiku.jsonl")}  # never graded
+    assert json.loads((c / "reproduce.json").read_text())["drift"] == {t["id"]: "pixels"}
+    with pytest.raises(SystemExit) as e:  # more drift than allowed fails the run
+        reproduce(str(c), str(d / "replay"), str(d / "results"), "unused", max_drift=0.0)
+    assert e.value.code == 1

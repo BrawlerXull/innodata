@@ -74,6 +74,17 @@ jobs:
       - run: pip install -r requirements-lock.txt && pip install -e .
       - name: Regenerate all 980 tasks from the seed, replay every recorded reply, compare every verdict
         run: vtf reproduce --data out/reproduce
+      - name: Keep the report and any image that rendered differently
+        if: always()
+        run: |
+          mkdir -p out/drift
+          python -c "import json,shutil; r=json.load(open('out/reproduce/reproduce.json')); [shutil.copy(f'out/reproduce/images/{i}.png', 'out/drift/') for i in r['drift']]" || true
+          cp out/reproduce/reproduce.json out/drift/ || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reproduce-linux
+          path: out/drift/
 
   portability:
     name: tests on ${{ matrix.os }}, Python ${{ matrix.python }}

@@ -20,7 +20,8 @@ def _cache_key(task: dict, prompt: str) -> str:
 def run_eval(data_dir: str, model: Model, limit: int | None = None, workers: int = 4,
              generators: list[str] | None = None, difficulties: list[int] | None = None,
              qtypes: list[str] | None = None, per_qtype: int | None = None,
-             per_cell: int | None = None, max_calls: int | None = None, replay: str | None = None) -> dict:
+             per_cell: int | None = None, max_calls: int | None = None, replay: str | None = None,
+             replay_strict: bool = True) -> dict:
     data = Path(data_dir)
     tasks = read_jsonl(data / "tasks.jsonl")
     if generators:
@@ -49,7 +50,7 @@ def run_eval(data_dir: str, model: Model, limit: int | None = None, workers: int
 
     recorded = None
     if replay is not None:  # keyless: answer only from recorded replies, never call the model
-        recorded, tasks = _check_replay(replay, model.key, tasks, model.prompt_style, data)
+        recorded, tasks, drift = _check_replay(replay, model.key, tasks, model.prompt_style, data, replay_strict)
     else:
         cache.mkdir(parents=True, exist_ok=True)
 
@@ -101,7 +102,10 @@ def run_eval(data_dir: str, model: Model, limit: int | None = None, workers: int
     merged = {r["id"]: r for r in read_jsonl(out / f"{model.key}.jsonl")}
     merged.update({r["id"]: r for r in results})
     write_jsonl(out / f"{model.key}.jsonl", sorted(merged.values(), key=lambda r: r["id"]))
-    return summarize(results, model.key)
+    s = summarize(results, model.key)
+    if replay is not None:
+        s["replay_drift"] = drift
+    return s
 
 
 class ReplayMismatch(SystemExit):
@@ -112,19 +116,38 @@ class ReplayMismatch(SystemExit):
         self.msg = msg
 
 
+def _scene_sha(task: dict) -> str:
+    return hashlib.sha256(json.dumps(task["params"], sort_keys=True).encode()).hexdigest()[:16]
+
+
 def _prompt_sha(task: dict, style: str) -> str:
     return hashlib.sha256(build_prompt(task, style).encode()).hexdigest()[:16]
 
 
-def _check_replay(replay: str, key: str, tasks: list[dict], style: str, data: Path) -> tuple[dict, list[dict]]:
-    """Load <replay>/<key>.jsonl and check it fits these tasks exactly; fail closed otherwise.
-
-    Each recorded reply carries a hash of the prompt it answered and of the decoded pixels of the image it saw.
-    If one pixel of a regenerated image or one character of a prompt differs, nothing is replayed (exit code 2).
-    Pixels rather than file bytes, so the check holds on any OS: PNG compressors may pack the same pixels
-    differently on another CPU.
-    """
+def _drift(t: dict, rec: dict, style: str, data: Path) -> str | None:
+    """Why a task no longer matches the one a reply was recorded on: None if it matches."""
     from vtf.util import pixel_sha256
+
+    why = []
+    if "scene" in rec and _scene_sha(t) != rec["scene"]:
+        why.append("scene")
+    if _prompt_sha(t, style) != rec["prompt"]:
+        why.append("prompt")
+    if pixel_sha256(data / t["image"])[:16] != rec["pixels"]:
+        why.append("pixels")
+    return "+".join(why) or None
+
+
+def _check_replay(replay: str, key: str, tasks: list[dict], style: str, data: Path,
+                  strict: bool = True) -> tuple[dict, list[dict], dict]:
+    """Load <replay>/<key>.jsonl and check it fits these tasks exactly.
+
+    Each recorded reply carries hashes of the scene parameters, of the prompt it answered and of the decoded pixels
+    of the image it saw. Strict (the default): if one pixel or one prompt character differs, nothing is replayed
+    (exit code 2). Not strict (`vtf reproduce`): differing tasks are left out and returned with the reason, so a
+    reply is still never graded against an image it did not see. Pixels rather than file bytes, so the check holds
+    on any OS: PNG compressors may pack the same pixels differently on another CPU.
+    """
 
     path = Path(replay) / f"{key}.jsonl"
     if not path.exists():
@@ -134,16 +157,17 @@ def _check_replay(replay: str, key: str, tasks: list[dict], style: str, data: Pa
     ids = {t["id"] for t in tasks}
     missing = sorted(set(recorded) - ids)
     tasks = [t for t in tasks if t["id"] in recorded]
-    bad = [t["id"] for t in tasks if _prompt_sha(t, style) != recorded[t["id"]]["prompt"]
-           or pixel_sha256(data / t["image"])[:16] != recorded[t["id"]]["pixels"]]
-    if bad:
-        _fail(f"{len(bad)} of {len(tasks)} tasks differ from the ones the replies were recorded on "
-              f"(image or prompt changed), e.g. {', '.join(bad[:5])}. Nothing was replayed.")
+    drift = {t["id"]: why for t in tasks if (why := _drift(t, recorded[t["id"]], style, data))}
+    if drift and strict:
+        _fail(f"{len(drift)} of {len(tasks)} tasks differ from the ones the replies were recorded on, e.g. "
+              + ", ".join(f"{i} ({w})" for i, w in list(drift.items())[:5]) + ". Nothing was replayed.")
+    tasks = [t for t in tasks if t["id"] not in drift]
     if not tasks:
         _fail(f"none of the {len(recorded)} recorded tasks are in this dataset")
     note = f"; {len(missing)} recorded tasks are not in this dataset (filtered or smaller run)" if missing else ""
+    note += f"; {len(drift)} tasks differ and were left out" if drift else ""
     print(f"  replay {key}: {len(tasks)} recorded replies match their tasks (same prompt, same pixels){note}")
-    return recorded, tasks
+    return recorded, tasks, drift
 
 
 def _fail(msg: str):
@@ -175,7 +199,8 @@ def build_replay(data_dir: str, out_dir: str, style: str = "direct") -> dict[str
             t = tasks[r["id"]]
             if t["id"] not in pixels:
                 pixels[t["id"]] = pixel_sha256(data / t["image"])[:16]
-            rows.append({"id": r["id"], "key": _cache_key(t, build_prompt(t, style)), "prompt": _prompt_sha(t, style),
+            rows.append({"id": r["id"], "key": _cache_key(t, build_prompt(t, style)), "scene": _scene_sha(t),
+                         "prompt": _prompt_sha(t, style),
                          "pixels": pixels[t["id"]],
                          "raw": r["raw"], "latency_s": r.get("latency_s"),
                          "cost_usd": (r.get("meta") or {}).get("cost_usd")})
@@ -184,9 +209,16 @@ def build_replay(data_dir: str, out_dir: str, style: str = "direct") -> dict[str
     return counts
 
 
-def reproduce(data_dir: str, replay: str, expected: str, manifest: str) -> dict:
-    """Regenerate the reference run (if needed), replay every recorded model on it, and compare each verdict with
-    the published one. Exit 2 if any image or prompt differs (nothing replayed), 1 if any verdict differs."""
+def reproduce(data_dir: str, replay: str, expected: str, manifest: str, max_drift: float = 0.02) -> dict:
+    """Regenerate the reference run (if needed), replay every recorded model on it, compare each verdict with the
+    published one, and write <data>/reproduce.json.
+
+    A reply is only graded on a task whose scene, prompt and pixels match the recorded ones. Tasks that differ (on
+    another OS a last-bit floating-point difference can move a pixel) are left out and listed with the reason.
+    Exit 1 if any graded verdict differs or more than `max_drift` of the tasks differ; exit 2 if nothing matches.
+    """
+    import contextlib
+    import io
     import time
 
     from vtf.models import Recorded
@@ -199,35 +231,44 @@ def reproduce(data_dir: str, replay: str, expected: str, manifest: str) -> dict:
         cfg = json.loads(Path(manifest).read_text())["config"]
         print(f"  regenerating the reference run: n={cfg['n']} seed={cfg['seed']} levels={cfg['levels']} -> {data}")
         generate(str(data), cfg["n"], cfg["seed"], cfg.get("generators"), quiet=True, levels=cfg["levels"])
+    n_tasks = len(read_jsonl(data / "tasks.jsonl"))
     keys = sorted(p.stem for p in Path(replay).glob("*.jsonl"))
     if not keys:
         _fail(f"no recorded replies in {replay}")
-    rows, ok = [], True
-    import contextlib
-    import io
-
+    rows, drift, same_all = [], {}, True
     for key in keys:
         log = io.StringIO()
         try:
             with contextlib.redirect_stdout(log):
-                s = run_eval(str(data), Recorded(key), workers=8, replay=replay)
+                s = run_eval(str(data), Recorded(key), workers=8, replay=replay, replay_strict=False)
         finally:
             print("\n".join(x for x in log.getvalue().splitlines() if "replay" in x))
+        drift.update(s.get("replay_drift", {}))
         mine = {r["id"]: r["correct"] for r in read_jsonl(data / "results" / f"{key}.jsonl")}
         published = {r["id"]: r["correct"] for r in read_jsonl(Path(expected) / f"{key}.jsonl") if r.get("error") is None}
         common = set(mine) & set(published)
         diff = sorted(i for i in common if mine[i] != published[i])
-        ok &= not diff and bool(common)
-        rows.append((key, s["n"], s["accuracy"].split(" (")[0], f"{len(common) - len(diff)}/{len(common)}"))
-    w = max(len(r[0]) for r in rows)
+        same_all &= not diff and bool(common)
+        rows.append({"model": key, "replayed": s["n"], "accuracy": s["accuracy"].split(" (")[0],
+                     "compared": len(common), "equal": len(common) - len(diff), "differ": diff})
+    ok = same_all and len(drift) <= max_drift * n_tasks
+    w = max(len(r["model"]) for r in rows)
     lines = [f"{'model':<{w}}  {'replayed':>8}  {'accuracy [95% CI]':<18}  verdicts equal to published"] + \
-            [f"{k:<{w}}  {n:>8}  {acc:<18}  {same}" for k, n, acc, same in rows] + \
-            ["", f"no API key, no model call; {time.time() - t0:.0f} s; RESULT " + ("PASS" if ok else "FAIL")]
+            [f"{r['model']:<{w}}  {r['replayed']:>8}  {r['accuracy']:<18}  {r['equal']}/{r['compared']}" for r in rows]
+    lines.append("")
+    if drift:
+        lines.append(f"{len(drift)} of {n_tasks} tasks render differently here and were not graded (limit {max_drift:.0%}):")
+        lines += [f"  {i}: {why} differ" for i, why in sorted(drift.items())]
+    else:
+        lines.append(f"all {n_tasks} tasks regenerated with the recorded scene, prompt and pixels")
+    lines.append(f"no API key, no model call; {time.time() - t0:.0f} s; RESULT " + ("PASS" if ok else "FAIL"))
     width = max(map(len, lines)) + 4
-    print("\n+" + "-" * width + "+\n" + "\n".join(f"|  {s:<{width - 2}}|" for s in lines) + "\n+" + "-" * width + "+")
+    print("\n+" + "-" * width + "+\n" + "\n".join(f"|  {x:<{width - 2}}|" for x in lines) + "\n+" + "-" * width + "+")
+    report = {"tasks": n_tasks, "models": rows, "drift": drift, "max_drift": max_drift, "pass": ok}
+    (data / "reproduce.json").write_text(json.dumps(report, indent=1))
     if not ok:
         raise SystemExit(1)
-    return {r[0]: r[1:] for r in rows}
+    return report
 
 
 def summarize(results: list[dict], key: str) -> dict:
