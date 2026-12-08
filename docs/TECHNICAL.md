@@ -78,7 +78,7 @@ Reference run: **980 tasks** (7 generators × 7 levels × 20, seed 7). All table
 | Check | Result |
 |---|---|
 | Re-verification from pixels | **980/980 (100%)** |
-| Determinism (slots regenerated from `seed`, `slot`) | **0 failures** in 50, byte-identical PNGs |
+| Determinism (slots regenerated from `seed`, `slot`) | **0 failures** in 50: identical pixels, 50 also byte-identical |
 | Rejected candidates | 316, 24% of all candidates (ambiguity 189, no valid question 60, sample 39, verify 28) |
 | Unique images | 980 / 980, near-duplicate rate (dHash ≤ 3 bits) 0.22% |
 | Coverage | 7 generators, 21 skills, 40 question types; question-type balance (normalised entropy) ≥ 0.93 |

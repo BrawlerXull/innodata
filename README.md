@@ -112,6 +112,8 @@ folder. Sonnet ran on a stratified 272-task subset. Every number is generated fr
 | Training-data leakage | public images may have been seen | generated fresh from a seed |
 | Where the model breaks | one overall score | accuracy curves per knob, and bisection for the 50% point |
 | Why the model is wrong | read the replies by hand | one failure mode per wrong answer, computed from the scene |
+| Checking the published scores | trust the paper, or pay to rerun the models | `vtf reproduce`: rebuild every task from the seed and re-grade every recorded reply, no key, ~2 min |
+| Does it run on my machine? | often one author's setup | CI on Linux, macOS and Windows; Docker image; Codespaces; cross-platform drift measured and published |
 
 ## How it works
 
@@ -128,6 +130,9 @@ flowchart LR
     T --> M[models + controls<br/>oracle · random · blind]
     M --> G[rule-based grader]
     G --> S[report · diagnose ·<br/>sweeps · boundary]
+    M --> P[(replay/<br/>recorded replies)]
+    P --> X[vtf reproduce<br/>no key]
+    S --> U[site · playground ·<br/>vtf tui]
 ```
 
 ## Generators
@@ -195,7 +200,7 @@ Candidates are rejected, with the reason logged to `rejected.jsonl`, when a care
 | Check | Result |
 |---|---|
 | Re-verification from pixels | **980/980 (100%)** |
-| Determinism (slots regenerated from `seed`, `slot`) | **0 failures** in 50, byte-identical PNGs |
+| Determinism (slots regenerated from `seed`, `slot`) | **0 failures** in 50: identical pixels, 50 also byte-identical |
 | Rejected candidates | 316, 24% of all candidates (ambiguity 189, no valid question 60, sample 39, verify 28) |
 | Unique images | 980 / 980, near-duplicate rate (dHash ≤ 3 bits) 0.22% |
 | Coverage | 7 generators, 21 skills, 40 question types; question-type balance (normalised entropy) ≥ 0.93 |
@@ -580,9 +585,10 @@ intervals. A blind switch withholds the image, and results download as JSONL. Lo
 |---|---|
 | [`vtf/`](vtf/) | the factory (`factory.py`, `generators/`), validation, model adapters and blind control (`models.py`), evaluation and replay (`evaluate.py`), grader, statistics, `diagnose.py`, sweeps, report, site and playground, terminal dashboard (`tui.py`) |
 | [`samples/`](samples/) | the results site and playground (served at the live URL), 317 sample tasks with images, `public_tasks.jsonl`, every model reply (and `replay/`, every reply on the full run for `vtf reproduce`), full-run `validation.json`, `manifest.json`, `rejected.jsonl`, `failure_modes.json`, sweeps |
-| [`docs/`](docs/) | [TECHNICAL.md](docs/TECHNICAL.md) (design, assumptions, limits, reused components), [JUDGING.md](docs/JUDGING.md), [DATASET.md](docs/DATASET.md), [DEMO.md](docs/DEMO.md), [evidence/](docs/evidence/), the solution deck |
+| [`docs/`](docs/) | [TECHNICAL.md](docs/TECHNICAL.md) (design, assumptions, limits, reused components), [JUDGING.md](docs/JUDGING.md), [DATASET.md](docs/DATASET.md), [DEMO.md](docs/DEMO.md), [evidence/](docs/evidence/) (test log, mutants, cross-platform), the solution deck |
 | [`tests/`](tests/) | 109 tests: determinism, pixel re-verification, every guard, grader cases, statistics, keyless replay, the terminal dashboard in a real pseudo-terminal, JS/Python grader parity, playground end to end |
 | [`scripts/`](scripts/) | `mutate.py` (source mutation testing), `mutation_report.py` (data mutation testing) |
+| [`.devcontainer/`](.devcontainer/), [`Dockerfile`](Dockerfile), [`.env.example`](.env.example) | Codespaces setup, the pinned image CI publishes to GHCR, and the keys the model adapters read |
 | [`demo/`](demo/) | the scripts that recorded the demo videos |
 
 ## Engineering notes
@@ -598,6 +604,14 @@ intervals. A blind switch withholds the image, and results download as JSONL. Lo
   and is registered in `vtf/generators/__init__.py`.
 - **What a model sees:** `public_tasks.jsonl` holds the question, answer type, choices and image, never the answer or
   the scene parameters ([docs/DATASET.md](docs/DATASET.md)).
+- **Replay that cannot be fooled:** every recorded reply carries hashes of its scene, prompt and decoded pixels.
+  `vtf eval --replay` refuses any difference (exit 2); `vtf reproduce` grades a reply only where the scene and prompt
+  match, and counts edge pixels that moved on another CPU
+  ([cross-platform evidence](docs/evidence/cross-platform.md)).
+- **Tests that are tested:** 35 single-line bugs are planted one at a time in verifiers, filters, grader, statistics,
+  pipeline and replay; CI fails unless every one is caught ([`scripts/mutate.py`](scripts/mutate.py)).
+- **Configuration:** keys come from the environment or `.env` ([`.env.example`](.env.example)); nothing else is needed
+  for the offline commands. Failed model calls are recorded as errors, never counted as wrong answers.
 
 ## Models and tools
 
